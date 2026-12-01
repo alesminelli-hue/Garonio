@@ -386,7 +386,7 @@ function hdTiles() {
       f: [E('incolto')], o: [E('incolto')],
       c: [E('erbaSecca')],
       a: [E('asfalto')],
-      q: [E('acciottolato')],
+      q: [E('pietre')],
       r: [E('arato')],
       y: [E('raccolto')],
       s: ['terra', 'terra', 'fangoso'].map(E),

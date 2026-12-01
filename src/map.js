@@ -27,8 +27,8 @@ export const CANAL = { z0: 3, z1: 6, bridges: [{ x0: 118, x1: 120 }] };
 // type: 'asfalto' (veloce) | 'sterrato' (medio). Le strade possono uscire dalla mappa.
 export const ROADS = [
   { id: 'provinciale', name: 'Strada provinciale', type: 'asfalto', width: 4, points: [[-6, 54], [MAP_W + 6, 54]] },
-  { id: 'capezzagna', name: 'Capezzagna dei campi', type: 'sterrato', width: 2, points: [[23, 29], [153, 29]] },
-  { id: 'via-mulino', name: 'Via del Mulino', type: 'sterrato', width: 2, points: [[23, 29], [23, 54]] },
+  { id: 'capezzagna', name: 'Capezzagna dei campi', type: 'sterrato', width: 2, points: [[24, 29], [153, 29]] },
+  { id: 'via-mulino', name: 'Via del Mulino', type: 'sterrato', width: 2, points: [[24, 29], [24, 54]] },  // nel varco tra kebab e municipio
   { id: 'via-campi', name: 'Via dei Campi', type: 'sterrato', width: 2, points: [[74, 29], [74, 54]] },
   { id: 'via-est', name: 'Strada dell\'argine', type: 'sterrato', width: 2, points: [[153, 29], [153, 54]] },
   { id: 'vialetto', name: 'Vialetto di casa', type: 'sterrato', width: 2, points: [[74, 54], [74, 68.5]] },
@@ -77,8 +77,8 @@ export const ZONES = [
   { tile: 'p', x0: 93, x1: 109, z0: 39, z1: 42, name: 'Aia del Potato' },
   { tile: 'p', x0: 29, x1: 44, z0: 39, z1: 42, name: 'Aia del Postman' },
   { tile: 'p', x0: 134, x1: 152, z0: 38, z1: 42, name: 'Cortile del ranch' },
-  { tile: 'q', x0: 3, x1: 13, z0: 74, z1: 75, name: 'Sagrato della chiesa' },
-  { tile: 'q', x0: 3, x1: 18, z0: 98, z1: 101, name: 'Cortile del castello' },
+  { tile: 'q', x0: 1.5, x1: 9, z0: 74.4, z1: 75.4, name: 'Sagrato della chiesa' },  // davanti alla chiesa nuova (x0 1.2, 8 caselle)
+  { tile: 'q', x0: 5.5, x1: 14.5, z0: 97, z1: 102, name: 'Cortile del castello' },  // davanti al portone del castello nuovo (x0 2.5, 15 caselle)
   { tile: 'p', x0: 51, x1: 69, z0: 50, z1: 52, name: 'Piazzale del meccanico' },
   // Parco Oglio: il fiume esce dal laghetto e attraversa il bosco fino al bordo est
   ...[[39, 42, 87, 102], [39, 76, 99, 102], [73, 76, 95, 102], [73, 105, 95, 98], [102, 105, 95, 103], [102, 136, 100, 103], [133, 136, 96, 103], [133, 160, 96, 99]]
