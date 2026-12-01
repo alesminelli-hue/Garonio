@@ -42,6 +42,21 @@ NEMICI = {
     'ratto': (5, (314, 481, 604, 589), (721, 481, 1011, 589)),
     'ratto_fogna': (5, (286, 593, 618, 754), (701, 593, 1032, 753)),
 }
+# foglio dei boss (boss_1.png, una figura per casella, già girata verso Garonio): (riga, colonna) -> id
+RIGHE = [(7, 159), (160, 313), (313, 467), (469, 621), (622, 765)]
+COLONNE = [0, 187, 367, 550, 727, 908, 1108, 1360]
+COLONNE5 = [120, 331, 549, 773, 990, 1200]
+BOSS = {
+    (1, 2): 'boss_tasso', (1, 3): 'boss_piccione', (1, 4): 'boss_malato', (1, 5): 'boss_brutus', (1, 6): 'boss_faina',
+    (2, 0): 'boss_dorifora', (2, 1): 'boss_ladro', (2, 2): 'boss_informatore', (2, 3): 'boss_critico', (2, 4): 'boss_spaventapasseri',
+    (2, 5): 'boss_pipistrellone', (2, 6): 'boss_rottamaio',
+    (3, 0): 'boss_sifone', (3, 1): 'boss_teppisti', (3, 2): 'boss_toro', (3, 3): 'boss_calabroni', (3, 4): 'boss_culturista',
+    (3, 5): 'boss_siluro', (3, 6): 'boss_armatura',
+    (4, 0): 'boss_buttafuori', (4, 1): 'boss_mountain', (4, 2): 'boss_gennaro', (4, 3): 'boss_palude', (4, 4): 'boss_bossmm',
+}
+for (r, c), nome in BOSS.items():
+    cc = COLONNE5 if r == 4 else COLONNE
+    NEMICI[nome] = ('b1', (cc[c], RIGHE[r][0], cc[c + 1], RIGHE[r][1]), None)
 
 
 def ritaglia(a, m, r):
@@ -71,7 +86,7 @@ def main():
     pezzi = []
     for nome, (f, *fot) in NEMICI.items():
         if f not in fogli:
-            a = np.array(Image.open(f'{O}nemici_{f}.png').convert('RGB')).astype(int)
+            a = np.array(Image.open(f'{O}boss_1.png' if f == 'b1' else f'{O}nemici_{f}.png').convert('RGB')).astype(int)
             m = maschera_tinta(a, 45, buco=50, area_buco=12)
             r_, g_, b_ = a[..., 0], a[..., 1], a[..., 2]
             rosa = (r_ > g_ + 70) & (b_ > g_ + 70)   # magenta sbavato sui bordi (spruzzi, anello della gazza)
@@ -82,7 +97,9 @@ def main():
         imgs = []
         for r in [x for x in fot if x]:
             rgb, al = ritaglia(a, m, r)
-            imgs.append(rimpicciolisci(rgb, al, max(2, round(al.shape[1] * K)), max(2, round(al.shape[0] * K))))
+            img = rimpicciolisci(rgb, al, max(2, round(al.shape[1] * K)), max(2, round(al.shape[0] * K)))
+            if f == 'b1': img = img[:, ::-1].copy()   # i boss guardano già verso Garonio: il gioco li specchia, quindi li giro qui
+            imgs.append(img)
         W, H = max(i.shape[1] for i in imgs), max(i.shape[0] for i in imgs)
         for k, img in enumerate(imgs):   # stessa tela, in basso al centro
             t = np.zeros((H, W, 4), np.uint8); h, w = img.shape[:2]

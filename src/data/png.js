@@ -322,7 +322,7 @@ export const PNG = {
   },
   conte: {
     nome: 'Il Conte della Bassa', ruolo: 'Ultimo nobile del paese. Castello enorme, conto in banca piccolo.',
-    posti: [{ ore: [10, 21], interno: 'castello', x: 17.0, z: 2.6 }],   // davanti al trono
+    posti: [{ ore: [10, 21], interno: 'castello', x: 15.0, z: 2.5 }],   // davanti al trono
     aspetto: { sprite: 'conte', w: 17, h: 24, skin: '#f0d0b8', hair: '#f4f0e4', hairStyle: 'long', shirt: '#1e1e24', pants: '#1e1e24', boots: '#111', eyes: 'normal' },
     amicizia: [-30, 60, 0],
     saluti: [

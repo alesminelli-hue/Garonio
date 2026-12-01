@@ -185,7 +185,9 @@ export class World {
     // tetto: a capanna (di serie), a cuspide (campanile, torri) o piatto coi merli (castello)
     // con la facciata disegnata il tetto 3D non sporge davanti (la gronda coprirebbe la facciata)
     const fac = mf?.f;
-    const o = fac ? 0.02 : 0.3, rh = b.d * 0.45;
+    // col kit: tetto più basso e quasi a filo dei muri (prima sporgeva tutto intorno e copriva la facciata)
+    const kit = !!hd.muroTile;
+    const o = fac ? 0.02 : kit ? 0.08 : 0.3, rh = b.d * (kit ? 0.3 : 0.45);
     const rt = PIX.toTexture(hd.roof, true);
     rt.repeat.set(hd.roofRepeat || 1, hd.roofRepeat || 1);
     let roof;
@@ -212,7 +214,12 @@ export class World {
       shape.moveTo(-b.d / 2 - o, 0); shape.lineTo(b.d / 2 + o, 0); shape.lineTo(0, rh); shape.lineTo(-b.d / 2 - o, 0);
       const geo = new THREE.ExtrudeGeometry(shape, { depth: b.w + o * 2, bevelEnabled: false });
       geo.rotateY(Math.PI / 2);
-      roof = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: rt }));
+      const tegole = new THREE.MeshLambertMaterial({ map: rt });
+      if (kit) {
+        // i due triangoli ai lati (gruppo 0 della geometria) col muro dell'edificio: una casella da 64 px ogni 2 caselle di mondo
+        const mt = PIX.toTexture(hd.muroTile, true); mt.repeat.set(0.5, 0.5);
+        roof = new THREE.Mesh(geo, [new THREE.MeshLambertMaterial({ map: mt }), tegole]);
+      } else roof = new THREE.Mesh(geo, tegole);
       roof.position.set(b.x0 - o, bh, b.z0 + b.d / 2);
     }
     this.scene.add(roof);
@@ -234,7 +241,7 @@ export class World {
     }
     // px: margine in più sui fianchi, perché lo sprite (braccia comprese) è più largo del raggio di collisione
     this.solids.push({ x0: b.x0, z0: b.z0, x1: b.x0 + b.w, z1: b.z0 + b.d, px: SPALLE });
-    b.mats = [...box.material, roof.material, ...(facMat ? [facMat] : [])];
+    b.mats = [...box.material, ...[roof.material].flat(), ...(facMat ? [facMat] : [])];
     b.mats.forEach(m => { m.transparent = true; });
     // porta: true (o uno spostamento sulla x) = edificio di facciata in cui però si entra (src/dentro.js)
     if (!b.decor || b.porta) b.door = { x: b.x0 + b.w / 2 + (typeof b.porta === 'number' ? b.porta : 0), z: b.z0 + b.d + 0.5 };
