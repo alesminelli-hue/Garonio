@@ -100,19 +100,19 @@ export const ZONES = [
 export const BUILDINGS = [
   { id: 'casa', label: 'CASA', x0: 62, z0: 61, w: 7, d: 5, h: 2.8, wall: 'casa', roof: '#b8432e', windows: 2 },
   { id: 'officina', label: 'DEPOSITO', x0: 80, z0: 60, w: 7, d: 6, h: 3, wall: 'metallo', roof: '#6a7078', windows: 1 },
-  { id: 'bar', label: 'BAR', x0: 10, z0: 45, w: 7, d: 5, h: 2.8, wall: 'bar', roof: '#3a7a4a', windows: 2 },
+  { id: 'bar', label: 'BAR', x0: 8.1, z0: 45, w: 7, d: 5, h: 2.8, wall: 'bar', roof: '#3a7a4a', windows: 2 },
   { id: 'maiali', label: 'MAIALI', x0: 128, z0: 62, w: 12, d: 6, h: 2.6, wall: 'metallo', roof: '#8a4a32', windows: 0 },
   { id: 'magazzino', label: 'BUBETTO', x0: 41, z0: 44, w: 8, d: 5.5, h: 3.2, wall: 'metallo', roof: '#4a7a5a', windows: 1 },
   { id: 'gallinaio', label: '', x0: 82, z0: 73.5, w: 2.5, d: 2, h: 1.4, wall: 'legno', roof: '#7a4a26', windows: 0, noDoor: true },
   // edifici del paese esplorabili (interni in src/data/interni.js, personaggi in src/data/png.js)
-  { id: 'chiesa', label: '', x0: 2.5, z0: 68, w: 8, d: 6.4, h: 4.2, wall: '#efe2c4', roof: '#a8462e', windows: 2 },
-  { id: 'farmacia', label: 'FARMACIA', x0: 13.5, z0: 69.4, w: 6, d: 5, h: 2.8, wall: '#ece6d6', roof: '#a83a2a', windows: 1 },
+  { id: 'chiesa', label: '', x0: 1.2, z0: 68, w: 8, d: 6.4, h: 4.2, wall: '#efe2c4', roof: '#a8462e', windows: 2 },
+  { id: 'farmacia', label: 'FARMACIA', x0: 14, z0: 69.4, w: 6, d: 5, h: 2.8, wall: '#ece6d6', roof: '#a83a2a', windows: 1 },
   { id: 'dottore', label: 'STUDIO MEDICO', x0: 23, z0: 67.4, w: 6, d: 5, h: 3, wall: '#e4ecf0', roof: '#8a3a2a', windows: 2 },
-  { id: 'pizzeria', label: 'BELLA NAPOLI', x0: 30.5, z0: 67.4, w: 6, d: 5, h: 2.8, wall: '#f0d8a8', roof: '#b8432e', windows: 1 },
-  { id: 'kebab', label: 'KEBAB', x0: 17.6, z0: 45.5, w: 4, d: 4, h: 2.8, wall: '#f4e4b8', roof: '#5a4a3a', windows: 0 },
+  { id: 'pizzeria', label: 'BELLA NAPOLI', x0: 32.5, z0: 67.4, w: 6, d: 5, h: 2.8, wall: '#f0d8a8', roof: '#b8432e', windows: 1 },
+  { id: 'kebab', label: 'KEBAB', x0: 19, z0: 45.5, w: 4, d: 4, h: 2.8, wall: '#f4e4b8', roof: '#5a4a3a', windows: 0 },
   { id: 'meccanico', label: 'DA ZENO', x0: 52, z0: 44.4, w: 8, d: 6, h: 3.2, wall: 'metallo', roof: '#3a5a8a', windows: 1 },
   { id: 'palestra', label: 'PALESTRA', x0: 61, z0: 44.6, w: 7, d: 5.8, h: 3.2, wall: '#d0ccc0', roof: '#4a4a52', windows: 1 },
-  { id: 'castello', label: 'CASTELLO', x0: 5.5, z0: 91, w: 9, d: 7, h: 4.5, wall: '#a8a090', roof: '#8a8476', windows: 0, tetto: 'merli' },
+  { id: 'castello', label: 'CASTELLO', x0: 2.5, z0: 91, w: 15, d: 7, h: 4.5, wall: '#a8a090', roof: '#8a8476', windows: 0, tetto: 'merli' },
   { id: 'campanile', label: '', x0: 10.7, z0: 70.4, w: 2, d: 2, h: 7.5, wall: '#b4583a', roof: '#7a3a2a', windows: 0, decor: true, noDoor: true, tetto: 'cuspide' },
   { id: 'torre-sx', label: '', x0: 2.5, z0: 92, w: 3, d: 3, h: 6.5, wall: '#9a9484', roof: '#7a3a2a', windows: 0, decor: true, noDoor: true, tetto: 'cuspide' },
   { id: 'torre-dx', label: '', x0: 14.5, z0: 92, w: 3, d: 3, h: 6.5, wall: '#9a9484', roof: '#7a3a2a', windows: 0, decor: true, noDoor: true, tetto: 'cuspide' },
@@ -120,10 +120,10 @@ export const BUILDINGS = [
   { id: 'capannone2', porta: true, label: '', x0: 142, z0: 62, w: 10, d: 6, h: 2.6, wall: 'metallo', roof: '#8a4a32', windows: 0, decor: true },
   { id: 'fienile', porta: true, label: 'FIENILE', x0: 51, z0: 19, w: 7, d: 5, h: 3.2, wall: 'legno', roof: '#7a4a26', windows: 0, decor: true },
   { id: 'alimentari', porta: true, label: 'ALIMENTARI', x0: 1, z0: 45, w: 7, d: 5, h: 2.8, wall: '#e8c070', roof: '#b8432e', windows: 1, decor: true },
-  { id: 'casa-rosa', porta: true, label: '', x0: 30, z0: 44, w: 6, d: 6, h: 3.4, wall: '#e8a8a0', roof: '#a83a2a', windows: 2, decor: true },
+  { id: 'casa-rosa', porta: true, label: '', x0: 33.2, z0: 44, w: 6, d: 6, h: 3.4, wall: '#e8a8a0', roof: '#a83a2a', windows: 2, decor: true },
   { id: 'casa-azzurra', porta: true, label: '', x0: 3, z0: 62, w: 6, d: 4, h: 2.8, wall: '#a8c8e0', roof: '#8a3a2a', windows: 2, decor: true },
   { id: 'tabacchi', porta: true, label: 'TABACCHI', x0: 13, z0: 62, w: 6, d: 4, h: 2.8, wall: '#f0e0b0', roof: '#b8432e', windows: 1, decor: true },
-  { id: 'municipio', porta: true, label: 'MUNICIPIO', x0: 24.6, z0: 44.4, w: 5, d: 5, h: 3.2, wall: '#e8dcc0', roof: '#8a3a2a', windows: 1, decor: true }, // ufficio multe (src/vigilessa.js)
+  { id: 'municipio', porta: true, label: 'MUNICIPIO', x0: 25.4, z0: 44.4, w: 5, d: 5, h: 3.2, wall: '#e8dcc0', roof: '#8a3a2a', windows: 1, decor: true }, // ufficio multe (src/vigilessa.js)
   { id: 'paradiso', label: 'NIGHT WELCOME', x0: 44, z0: 61, w: 8, d: 5, h: 3, wall: '#6a3a7a', roof: '#2a2030', windows: 1, decor: true }, // svago serale (src/paradiso.js)
   { id: 'tettoia', label: '', x0: 88, z0: 61, w: 5, d: 4, h: 2.2, wall: 'legno', roof: '#6a7078', windows: 0, decor: true, noDoor: true },
   // cascine dei vicini (GDD 19.5): la logica è in src/cascine.js, i dati in src/data/vicini.js
@@ -134,7 +134,7 @@ export const BUILDINGS = [
   // Cascina dei Salici (src/azienda.js): abbandonata finché Garonio non la compra in comune
   { id: 'salici-casa', porta: -2, label: 'CASCINA DEI SALICI', x0: 76.5, z0: 30.4, w: 7, d: 4.4, h: 2.8, wall: '#e0d0a8', roof: '#9a4a32', windows: 2, decor: true },
   { id: 'salici-porcilaia', porta: true, label: 'PORCILAIA', x0: 84.5, z0: 30.4, w: 8, d: 4.2, h: 2.4, wall: 'metallo', roof: '#7a4a32', windows: 0, decor: true },
-  { id: 'salici-stalla', porta: true, label: 'STALLA', x0: 88.4, z0: 38.6, w: 4.6, d: 3.6, h: 2.4, wall: 'legno', roof: '#6a5a3a', windows: 1, decor: true },
+  { id: 'salici-stalla', porta: true, label: 'STALLA', x0: 90.2, z0: 38.6, w: 4.6, d: 3.6, h: 2.4, wall: 'legno', roof: '#6a5a3a', windows: 1, decor: true },
   { id: 'salici-pollaio', porta: true, label: 'POLLAIO', x0: 84.6, z0: 39.1, w: 3.2, d: 2.6, h: 2.0, wall: 'legno', roof: '#8a6a3a', windows: 0, decor: true },
   // Consorzio agrario di Mister Rodella (src/consorzio.js): mangimi, sementi gratis, trattori
   { id: 'consorzio', porta: -3, label: 'CONSORZIO RODELLA', x0: 97.5, z0: 42.6, w: 10, d: 5.2, h: 3.4, wall: 'metallo', roof: '#2a6a3a', windows: 1, decor: true },

@@ -10,6 +10,7 @@ import { loadGaronio, loadPersonaggi } from './pixel.js';
 import { caricaFogli } from './hd/fogli.js';
 import { caricaKit } from './hd/kit_edifici.js';
 import { caricaNemici } from './hd/nemici.js';
+import { caricaModelli } from './hd/modelli.js';
 import { PLACES } from './map.js';
 import { Minimap } from './minimap.js';
 import { Pannelli } from './pannelli.js';
@@ -43,7 +44,7 @@ window.addEventListener('resize', resize); resize();
 
 const audio = new Audio();
 const ui = new UI(audio);
-await Promise.all([loadGaronio(), loadPersonaggi(), caricaFogli(), caricaKit(), caricaNemici()]);
+await Promise.all([loadGaronio(), loadPersonaggi(), caricaFogli(), caricaKit(), caricaNemici(), caricaModelli()]);
 const world = new World(scene);
 world.build();
 const game = new Game(world, ui, audio);
