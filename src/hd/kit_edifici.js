@@ -328,7 +328,8 @@ export function kitEdificio(b) {
     back: muro(r, b.w, h),
     altezza: h,        // i muri del kit sono più alti di quelli di src/map.js (finestre e insegne respirano)
     roof: S[r.tetto],
-    roofRepeat: 1,     // una casella di tegole (64 px) per casella di mondo
+    roofRepeat: 1,
+    muroTile: S[r.muro],   // casella del muro: i triangoli del tetto a capanna sono muro, non tegole     // una casella di tegole (64 px) per casella di mondo
     insegna: !!r.cart,   // senza cartello del kit resta l'insegna del gioco (es. CASA, CASTELLO)
   };
 }

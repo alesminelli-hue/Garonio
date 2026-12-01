@@ -576,7 +576,7 @@ export class Interni {
     const nuovo = {
       casa: { letto: 'i:letto2', armadio: 'i:armadio2', libreria: 'i:libreria2', divano: 'i:divano2', scrivania: 'i:scrivania2', comodino: 'i:cassettiera', poltrona: 'i:poltrona' },
       chiesa: { altare: 'i:altare', confessionale: 'i:confessionale', candele: 'i:candelabro', banco: 'i:pancaChiesa', acquasantiera: 'i:fonte' },
-      castello: { armatura: 'i:armatura', trono: 'i:trono', forziere: 'i:forziere', tavolo: m.zona === 'banchetto' ? 'i:banchetto' : null },
+      castello: { armatura: 'i:armatura', trono: 'i:trono', forziere: 'i:forziere', candele: 'i:candelabro', libreria: 'i:libreria2', tavolo: m.zona === 'banchetto' ? 'i:banchetto' : null },
       farmacia: { bancone: 'i:bancoCassa', scaffale: m.merce === 'medicine' ? 'i:vetrinaFarmaci' : null },
       dottore: { lettino: 'i:lettino', ottotipo: 'i:ottotipo', bancone: 'i:accettazione', scrivania: 'i:scrivaniaMacchina', infermeria: 'i:vetrinaFarmaci', bacheca: 'i:sughero', sedia: m.zona === 'attesa' ? 'i:attesa' : null },
       pizzeria: { forno: 'i:fornoPizza', bancone: 'i:bancoPizza', tavolo: 'i:tavoloQuadri', sedia: 'nascondi' },   // le sedie sono già nel disegno del tavolo

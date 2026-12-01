@@ -4,6 +4,8 @@ import * as PIX from './pixel.js';
 import * as HDE from './hd/edifici.js';
 import * as HDO from './hd/oggetti.js';
 import * as HDF from './hd/fogli.js';
+import { MODELLI, MISURE, DENTRO, IMPRONTE, modello, modelliPronti } from './hd/modelli.js';
+import { cartelloRighe } from './hd/kit_edifici.js';
 import { MAP_W, MAP_H, AREAS, BUILDINGS, ZONES, ROADS, PROPS, PLACES, CANAL, PONTI_FIUME, buildTileGrid, inZone } from './map.js';
 
 // I dati della mappa (luoghi, strade, zone) stanno in map.js.
@@ -172,6 +174,11 @@ export class World {
   }
 
   _makeBuilding(b) {
+    // modelli completi (Canva): un disegno solo al posto di muri e tetto
+    if (modelliPronti()) {
+      if (DENTRO.has(b.id)) return;   // campanile, torri: già nel disegno del modello
+      if (MODELLI[b.id]) return this._modelloEdificio(b, MODELLI[b.id]);
+    }
     // facciate e tetti disegnati in src/hd/edifici.js
     const hd = HDE.texEdificio(b);
     // con la facciata disegnata i muri arrivano alla sua gronda (lati e retro proporzionati alla facciata)
@@ -185,7 +192,9 @@ export class World {
     // tetto: a capanna (di serie), a cuspide (campanile, torri) o piatto coi merli (castello)
     // con la facciata disegnata il tetto 3D non sporge davanti (la gronda coprirebbe la facciata)
     const fac = mf?.f;
-    const o = fac ? 0.02 : 0.3, rh = b.d * 0.45;
+    // col kit: tetto più basso e quasi a filo dei muri (prima sporgeva tutto intorno e copriva la facciata)
+    const kit = !!hd.muroTile;
+    const o = fac ? 0.02 : kit ? 0.08 : 0.3, rh = b.d * (kit ? 0.3 : 0.45);
     const rt = PIX.toTexture(hd.roof, true);
     rt.repeat.set(hd.roofRepeat || 1, hd.roofRepeat || 1);
     let roof;
@@ -212,7 +221,12 @@ export class World {
       shape.moveTo(-b.d / 2 - o, 0); shape.lineTo(b.d / 2 + o, 0); shape.lineTo(0, rh); shape.lineTo(-b.d / 2 - o, 0);
       const geo = new THREE.ExtrudeGeometry(shape, { depth: b.w + o * 2, bevelEnabled: false });
       geo.rotateY(Math.PI / 2);
-      roof = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: rt }));
+      const tegole = new THREE.MeshLambertMaterial({ map: rt });
+      if (kit) {
+        // i due triangoli ai lati (gruppo 0 della geometria) col muro dell'edificio: una casella da 64 px ogni 2 caselle di mondo
+        const mt = PIX.toTexture(hd.muroTile, true); mt.repeat.set(0.5, 0.5);
+        roof = new THREE.Mesh(geo, [new THREE.MeshLambertMaterial({ map: mt }), tegole]);
+      } else roof = new THREE.Mesh(geo, tegole);
       roof.position.set(b.x0 - o, bh, b.z0 + b.d / 2);
     }
     this.scene.add(roof);
@@ -234,10 +248,70 @@ export class World {
     }
     // px: margine in più sui fianchi, perché lo sprite (braccia comprese) è più largo del raggio di collisione
     this.solids.push({ x0: b.x0, z0: b.z0, x1: b.x0 + b.w, z1: b.z0 + b.d, px: SPALLE });
-    b.mats = [...box.material, roof.material, ...(facMat ? [facMat] : [])];
+    b.mats = [...box.material, ...[roof.material].flat(), ...(facMat ? [facMat] : [])];
     b.mats.forEach(m => { m.transparent = true; });
     // porta: true (o uno spostamento sulla x) = edificio di facciata in cui però si entra (src/dentro.js)
     if (!b.decor || b.porta) b.door = { x: b.x0 + b.w / 2 + (typeof b.porta === 'number' ? b.porta : 0), z: b.z0 + b.d + 0.5 };
+  }
+
+  // Un modello in piedi sull'impronta: la porta disegnata cade sul punto d'ingresso (b.door), il resto si adatta.
+  _modelloEdificio(b, md) {
+    const c = modello(md.m);
+    const [W, P] = MISURE[md.m] || [b.w * 1.25, 0.45];
+    const doorX = b.x0 + b.w / 2 + (typeof b.porta === 'number' ? b.porta : 0);
+    const spr = this._spriteModello(c, md.largo ?? W, doorX, b.z0 + b.d, P);
+    b.hMuro = spr.scale.y * 0.55;
+    this.solids.push({ x0: b.x0, z0: b.z0, x1: b.x0 + b.w, z1: b.z0 + b.d, px: SPALLE });
+    b.mats = [spr.material];
+    if (!b.decor || b.porta) b.door = { x: doorX, z: b.z0 + b.d + 0.5 };
+    // cascine: gli altri edifici attorno e il cartello di legno col nome
+    for (const pz of md.pezzi || []) this._pezzoCascina(b, pz);
+    const nome = md.cartello ?? (md.pezzi ? b.label : '');
+    const cart = nome && cartelloRighe([nome], { tipo: 'c:legno', col: '#fff4d8' });
+    if (cart) {
+      const s = this.sprite(cart);
+      s.position.set(b.x0 + 0.6, 0, b.z0 + b.d + 1.6);
+      this.scene.add(s);
+      this.solids.push({ x0: s.position.x - 0.3, z0: s.position.z - 0.15, x1: s.position.x + 0.3, z1: s.position.z + 0.15 });
+    }
+  }
+
+  _spriteModello(c, W, x, z, fx) {
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    const H = W * c.height / c.width;
+    const s = this.sprite(t, { w: W, h: H });
+    s.position.set(x + (0.5 - fx) * W, 0, z);
+    this.scene.add(s);
+    return s;
+  }
+
+  // pezzo di una cascina (garage, fienile, tettoia...) accanto all'edificio principale, solo se c'è posto sull'erba
+  _pezzoCascina(b, pz) {
+    const [w, d] = IMPRONTE[pz.m] || [4, 3.5];
+    const z1 = b.z0 + b.d;
+    // di fianco (allineato davanti o un po' più indietro), altrimenti dietro all'edificio
+    const sx = [b.x0 - 0.8 - w, b.x0 - 1.8 - w], dx = [b.x0 + b.w + 0.8, b.x0 + b.w + 1.8];
+    const prove = [];
+    for (const x0 of pz.lato === 'sx' ? sx : dx) for (const zz of [z1, z1 - 1.5, z1 - 3]) prove.push([x0, zz]);
+    for (const x0 of [b.x0 + 0.5, b.x0 + b.w - w - 0.5]) prove.push([x0, b.z0 - 1]);
+    for (const [x0, zf] of prove) {
+      const box = { x0, z0: zf - d, x1: x0 + w, z1: zf };
+      if (!this._liberoPerPezzo(box)) continue;
+      this._spriteModello(modello(pz.m), MISURE[pz.m]?.[0] ?? w * 1.25, x0 + w / 2, zf, 0.5);
+      this.solids.push({ ...box, px: SPALLE });
+      return;
+    }
+    console.log('pezzo senza posto', b.id, pz.m);
+  }
+  _liberoPerPezzo(r) {
+    for (let z = Math.floor(r.z0) - 1; z <= Math.ceil(r.z1); z++) for (let x = Math.floor(r.x0); x < Math.ceil(r.x1); x++) {
+      const ch = this.grid[z]?.[x];
+      if (ch !== 'g') return false;
+    }
+    for (const s of this.solids) if (r.x0 < s.x1 + 0.4 && r.x1 > s.x0 - 0.4 && r.z0 < s.z1 + 0.4 && r.z1 > s.z0 - 0.4) return false;
+    for (const o of BUILDINGS) if (r.x0 < o.x0 + o.w + 0.4 && r.x1 > o.x0 - 0.4 && r.z0 < o.z0 + o.d + 0.4 && r.z1 > o.z0 - 0.4) return false;
+    return true;
   }
 
   // Staccionate: pollaio e recinto dei maiali, con un cancello aperto sul lato nord.
