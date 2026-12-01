@@ -6,9 +6,12 @@ import { FACCIATE, FACCIATE_FILE } from '../data/sprite_facciate.js';
 const S = {};
 let pronto = false;
 
+const carica = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+
 export async function caricaModelli() {
   try {
-    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = FACCIATE_FILE; });
+    // se la prima volta non arriva (rete lenta, copia vecchia), si riprova saltando la cache
+    const img = await carica(FACCIATE_FILE).catch(() => carica(FACCIATE_FILE + '?r=' + Date.now()));
     for (const [nome, [x, y, w, h]] of Object.entries(FACCIATE)) {
       const c = document.createElement('canvas'); c.width = w; c.height = h;
       c.getContext('2d').drawImage(img, x, y, w, h, 0, 0, w, h);
