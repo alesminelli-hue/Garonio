@@ -36,7 +36,8 @@ if (!THREE.ShaderLib.sprite.vertexShader.includes('spriteInPiedi')) {
 }
 
 // texture filtrata morbida (terreno, alberi, oggetti di scena): sta coi disegni dipinti degli edifici
-function morbida(t) { t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; return t; }
+// alberi e oggetti a pixel netti come le facciate: filtrati morbidi, il bordo si mischiava col trasparente (nero) e veniva sporco
+function morbida(t) { return t; }
 
 export class World {
   constructor(scene) {
@@ -294,7 +295,7 @@ export class World {
     b.hMuro = spr.scale.y * 0.55;
     b.img = this._ultimoModello;   // la parte di mappa coperta dal disegno (src/world.js updateOcclusion)
     this.solids.push({ x0: b.x0, z0: b.z0, x1: b.x0 + b.w, z1: b.z0 + b.d, px: SPALLE });
-    this._recinto(b.x0, b.z0, b.x0 + b.w, b.z0 + b.d);
+    if (!md.nelRecinto) this._recinto(b.x0, b.z0, b.x0 + b.w, b.z0 + b.d);
     b.mats = [spr.material];
     // un oggetto disegnato accanto (il cartello VENDESI della Cascina dei Salici: src/azienda.js lo toglie)
     if (md.accanto && modello(md.accanto)) {
@@ -480,8 +481,8 @@ export class World {
   _makeTrees() {
     const R = PIX.rng(42);
     this.alberi = [];   // tutti gli alberi piantati (src/alberi.js ci nasconde il bottino): { x, z, spr, w, h, bordo }
-    // alberi e cespugli filtrati come il terreno (morbidi, non a pixel netti): stanno coi disegni dipinti degli edifici
-    const liscia = t => { t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; return t; };
+    // alberi e cespugli a pixel netti, come le facciate degli edifici
+    const liscia = morbida;
     const texs = [1, 2, 3, 4, 6, 8].map(s => liscia(PIX.toTexture(PIX.tree(s))));
     const pops = [1, 2].map(s => liscia(PIX.toTexture(PIX.poplar(s))));
     const clear = (x, z, m = 1) => {

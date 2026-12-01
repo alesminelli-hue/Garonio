@@ -93,7 +93,7 @@ export const ZONES = [
   { tile: 'r', x0: 85.5, x1: 94, z0: 45, z1: 49.8, name: 'Campo del pioppo (Cascina dei Salici)' },
   { tile: 'p', x0: 104, x1: 114, z0: 48, z1: 52, name: 'Piazzale del Consorzio Rodella' },
   { tile: 'a', x0: 104, x1: 118, z0: 56, z1: 70, name: "Piazzale di Fuel l'Havana" },
-  { tile: 'p', x0: 99, x1: 117, z0: 76, z1: 84, name: 'Recinto della stalla', fence: true, gate: [104, 107] },
+  { tile: 'p', x0: 99, x1: 117, z0: 76, z1: 84, name: 'Recinto della stalla', fence: true, gate: [103, 106] },
 ];
 
 // ---------- Edifici ----------
@@ -105,7 +105,7 @@ export const BUILDINGS = [
   { id: 'bar', porta: 1.14, label: 'BAR', x0: 7.46, z0: 42, w: 6, d: 8, h: 2.8, wall: 'bar', roof: '#3a7a4a', windows: 2 },
   { id: 'maiali', label: 'MAIALI', x0: 129.2, z0: 59.96, w: 9.6, d: 8.04, h: 2.6, wall: 'metallo', roof: '#8a4a32', windows: 0 },
   { id: 'magazzino', porta: 0.64, label: 'BUBETTO', x0: 41.96, z0: 39.38, w: 6.4, d: 10.12, h: 3.2, wall: 'metallo', roof: '#4a7a5a', windows: 1 },
-  { id: 'gallinaio', porta: -0.43, label: '', x0: 81.88, z0: 73.13, w: 3.6, d: 4.47, h: 1.4, wall: 'legno', roof: '#7a4a26', windows: 0, noDoor: true },
+  { id: 'gallinaio', porta: -0.43, label: '', x0: 81.1, z0: 73.2, w: 3.6, d: 4.47, h: 1.4, wall: 'legno', roof: '#7a4a26', windows: 0, noDoor: true },
   // edifici del paese esplorabili (interni in src/data/interni.js, personaggi in src/data/png.js)
   { id: 'chiesa', porta: -0.55, label: '', x0: 1.85, z0: 56.29, w: 7.8, d: 18.11, h: 4.2, wall: '#efe2c4', roof: '#a8462e', windows: 2 },
   { id: 'farmacia', porta: 1.28, label: 'FARMACIA', x0: 12.82, z0: 64.42, w: 5.8, d: 9.98, h: 2.8, wall: '#ece6d6', roof: '#a83a2a', windows: 1 },
@@ -144,7 +144,7 @@ export const BUILDINGS = [
   { id: 'casotto-guardie', porta: -0.4, label: 'GUARDIE DEL PARCO', x0: 119.6, z0: 82.92, w: 8, d: 6.88, h: 2.8, wall: 'legno', roof: '#3a5a2a', windows: 1, decor: true },
   // Fuel l'Havana, il benzinaio sulla provinciale (src/benzinaio.js): chiosco con la cassa, la pensilina è uno sprite
   { id: 'benzinaio', label: "FUEL L'HAVANA", x0: 108.69, z0: 56.09, w: 5.6, d: 12.21, h: 2.8, wall: '#f2dca8', roof: '#2aa8a0', windows: 1, decor: true, noDoor: true },
-  { id: 'stalla', porta: -1.3, label: 'STALLA', x0: 107.8, z0: 77.63, w: 10, d: 3.87, h: 3, wall: 'legno', roof: '#7a4a26', windows: 0, decor: true },
+  { id: 'stalla', porta: -1.3, label: 'STALLA', x0: 106.9, z0: 76.1, w: 10, d: 3.87, h: 3, wall: 'legno', roof: '#7a4a26', windows: 0, decor: true },
 ];
 
 // ---------- Oggetti di scena ----------

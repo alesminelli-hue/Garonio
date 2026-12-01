@@ -26,6 +26,7 @@ export const modello = nome => S[nome] || null;
 // id dell'edificio (src/map.js BUILDINGS) -> facciata.
 //   dentro: edifici decorativi che la facciata comprende già (campanile, torri): non si disegnano
 //   pezzi: per le cascine, gli altri edifici attorno (lato: 'sx' | 'dx'); cartello: nome sul cartello di legno
+//   nelRecinto: sta già dentro una staccionata (niente staccionata attorno all'impronta)
 //   accanto: un oggetto disegnato vicino (es. il cartello VENDESI della Cascina dei Salici)
 export const MODELLI = {
   casa: { m: 'casa' },
@@ -34,7 +35,7 @@ export const MODELLI = {
   maiali: { m: 'maiali' },
   capannone2: { m: 'stalla-mattoni' },
   magazzino: { m: 'bubetto' },
-  gallinaio: { m: 'pollaio' },
+  gallinaio: { m: 'pollaio', nelRecinto: true },   // appoggiato al fondo del pollaio (AREAS.coop)
   chiesa: { m: 'chiesa', largo: 7.8, dentro: ['campanile'] },
   farmacia: { m: 'farmacia' },
   dottore: { m: 'studio' },
@@ -55,14 +56,14 @@ export const MODELLI = {
   'cascina-postino': { m: 'postman', pezzi: [{ m: 'garage-legno', lato: 'sx' }, { m: 'tettoia-legna', lato: 'dx' }], cartello: '' },
   'ranch-frank': { m: 'ranch', pezzi: [{ m: 'garage-legno', lato: 'sx' }, { m: 'granaio', lato: 'dx' }], cartello: '' },
   'cascina-oglio': { m: 'casa-balcone', pezzi: [{ m: 'fienile-piccolo', lato: 'dx' }, { m: 'tettoia-legna', lato: 'sx' }] },
-  'salici-casa': { m: 'casetta-gialla', largo: 5, cartello: 'CASCINA DEI SALICI', accanto: 'vendesi' },   // bassa: dietro c'è la capezzagna
+  'salici-casa': { m: 'casetta-gialla', largo: 5, cartello: '', accanto: 'vendesi' },   // bassa: dietro c'è la capezzagna
   'salici-porcilaia': { m: 'maiali', largo: 7.5 },
   'salici-stalla': { m: 'fienile-piccolo', largo: 5 },
   'salici-pollaio': { m: 'pollaio' },
   consorzio: { m: 'consorzio', largo: 5.6 },   // più stretto: alto com'è coprirebbe la Cascina del Potato dietro
   'casotto-guardie': { m: 'guardie', largo: 8 },
   benzinaio: { m: 'fuel' },
-  stalla: { m: 'stalla-lunga', largo: 10 },   // sta dentro il suo recinto
+  stalla: { m: 'stalla-lunga', largo: 10, nelRecinto: true },   // appoggiata al fondo del suo recinto
 };
 // misure delle facciate: [larghezza sulla mappa in caselle, dove cade la porta (frazione della larghezza)]
 export const MISURE = Object.fromEntries(Object.entries(FACCIATE).map(([n, v]) => [n, [v[4], v[5]]]));
