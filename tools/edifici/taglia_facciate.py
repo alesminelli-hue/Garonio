@@ -14,19 +14,21 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'fogli'))
-from maschera import maschera
+from maschera import maschera, maschera_tinta
 
 O = 'assets/sprites/originali/facciate/'
 PPU = 40
 
-# nome -> (foglio, (y0, x0, y1, x1), larghezza sulla mappa, porta: frazione della larghezza dove sta la porta)
+# nome -> (foglio, (y0, x0, y1, x1), larghezza sulla mappa, porta: frazione della larghezza dove sta la porta[, opzioni])
+#   opzioni: tinta = sfondo tolto solo se collegato al bordo (per i disegni viola/rosa come il night)
+#            via = riquadri del foglio da cancellare (didascalie attaccate al tetto)
 FACCIATE = {
     # il paese (foglio piccolo, 16 facciate)
     'farmacia': ('paese.jpg', (13, 200, 196, 383), 5.8, 0.72),
     'studio': ('paese.jpg', (7, 390, 196, 563), 5.6, 0.5),
     'pizzeria': ('paese.jpg', (7, 573, 196, 765), 6, 0.78),
     'kebab': ('paese.jpg', (28, 778, 196, 958), 5.6, 0.68),
-    'night': ('paese.jpg', (9, 970, 197, 1159), 6, 0.48),
+    'night': ('paese.jpg', (9, 970, 197, 1159), 6, 0.48, {'tinta': 70}),
     'bubetto': ('paese.jpg', (209, 10, 398, 214), 6.4, 0.6),
     'tabacchi': ('paese.jpg', (210, 221, 398, 396), 5.6, 0.25),
     'alimentari': ('paese.jpg', (210, 403, 397, 574), 5.6, 0.8),
@@ -62,8 +64,8 @@ FACCIATE = {
     'casetta-gialla': ('cascine1.jpg', (284, 951, 472, 1154), 5.4, 0.5),
     'casetta-blu': ('cascine1.jpg', (284, 1158, 472, 1362), 5.4, 0.5),
     'stalla-mattoni': ('cascine2.jpg', (45, 13, 243, 719), 12, 0.48),
-    'fienile-grande': ('cascine2.jpg', (45, 733, 242, 1078), 7.6, 0.4),
-    'fienile-piccolo': ('cascine2.jpg', (45, 1078, 241, 1384), 6.4, 0.42),
+    'fienile-grande': ('cascine2.jpg', (2, 733, 242, 1090), 7.6, 0.4, {'via': [(10, 1060, 46, 1172)]}),
+    'fienile-piccolo': ('cascine2.jpg', (2, 1092, 241, 1399), 6.4, 0.42, {'via': [(10, 1060, 46, 1172)]}),
     'pollaio': ('pollaio_guardie.jpg', (82, 21, 254, 257), 3.6, 0.38),
     'guardie': ('pollaio_guardie.jpg', (5, 279, 255, 774), 10, 0.45),
     'tettoia': ('tettoia_casa.jpg', (45, 17, 220, 261), 5.8, 0.5),
@@ -71,11 +73,13 @@ FACCIATE = {
 }
 
 
-def ritaglia(file, box, largo):
+def ritaglia(file, box, largo, op=None):
+    op = op or {}
     a = np.asarray(Image.open(O + file).convert('RGB')).astype(int)
     y0, x0, y1, x1 = box
+    for vy0, vx0, vy1, vx1 in op.get('via', []): a[vy0:vy1, vx0:vx1] = (230, 40, 230)
     a = a[y0:y1, x0:x1]
-    m = maschera(a, minimo=150, jpeg=True)
+    m = maschera_tinta(a, soglia=op['tinta']) if 'tinta' in op else maschera(a, minimo=150, jpeg=True)
     # solo i pezzi grandi (via le briciole di scritte e i bordi rosa)
     lab, n = ndi.label(m)
     if n:
@@ -112,14 +116,14 @@ def impacchetta(imgs, W=2048):
 
 
 if __name__ == '__main__':
-    imgs = {nome: ritaglia(f, box, largo) for nome, (f, box, largo, _) in FACCIATE.items()}
+    imgs = {nome: ritaglia(f, box, largo, *v[1:]) for nome, (f, box, largo, *v) in FACCIATE.items()}
     atl, pos = impacchetta(imgs)
     atl.save('assets/sprites/facciate.png', optimize=True)
     with open('src/data/sprite_facciate.js', 'w') as f:
         f.write('// Generato da tools/edifici/taglia_facciate.py: non modificare a mano.\n')
         f.write('// nome: [x, y, w, h, larghezza sulla mappa (caselle), porta (frazione della larghezza)]\n')
         f.write("export const FACCIATE_FILE = 'assets/sprites/facciate.png';\nexport const FACCIATE = {\n")
-        for nome, (_, _, largo, porta) in FACCIATE.items():
+        for nome, (_, _, largo, porta, *_) in FACCIATE.items():
             x, y = pos[nome]; im = imgs[nome]
             f.write(f"  '{nome}': [{x}, {y}, {im.width}, {im.height}, {largo}, {porta}],\n")
         f.write('};\n')

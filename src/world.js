@@ -36,7 +36,8 @@ if (!THREE.ShaderLib.sprite.vertexShader.includes('spriteInPiedi')) {
 }
 
 // texture filtrata morbida (terreno, alberi, oggetti di scena): sta coi disegni dipinti degli edifici
-function morbida(t) { t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; return t; }
+// alberi e oggetti a pixel netti come le facciate: filtrati morbidi, il bordo si mischiava col trasparente (nero) e veniva sporco
+function morbida(t) { return t; }
 
 export class World {
   constructor(scene) {
@@ -55,6 +56,7 @@ export class World {
     this._makeLights();
     BUILDINGS.forEach(b => this._makeBuilding(b));
     if (this._cascine) this._sistemaCascine();
+    this._costruisciRecinti();
     this._makeFences();
     this._makeBridges();
     this._ombreEdifici();
@@ -293,6 +295,7 @@ export class World {
     b.hMuro = spr.scale.y * 0.55;
     b.img = this._ultimoModello;   // la parte di mappa coperta dal disegno (src/world.js updateOcclusion)
     this.solids.push({ x0: b.x0, z0: b.z0, x1: b.x0 + b.w, z1: b.z0 + b.d, px: SPALLE });
+    if (!md.nelRecinto) this._recinto(b.x0, b.z0, b.x0 + b.w, b.z0 + b.d);
     b.mats = [spr.material];
     // un oggetto disegnato accanto (il cartello VENDESI della Cascina dei Salici: src/azienda.js lo toglie)
     if (md.accanto && modello(md.accanto)) {
@@ -312,6 +315,9 @@ export class World {
     const H = W * c.height / c.width;
     const s = this.sprite(t, { w: W, h: H });
     s.position.set(x + (0.5 - fx) * W, 0, z);
+    // three.js scarta uno sprite guardando una sfera attorno al piede: con la porta fuori dallo schermo
+    // sparirebbe anche il tetto ancora in vista (il castello visto dalla chiesa)
+    s.frustumCulled = false;
     this.scene.add(s);
     // ingombro visto dalla camera: tutta la larghezza del disegno, e dietro quanto la sua altezza «sdraiata»
     // (la camera guarda giù di ~35°): qui alberi, cespugli e arredi non si piantano, se no spuntano dal disegno
@@ -351,6 +357,31 @@ export class World {
     }
   }
 
+  // Staccionata sui fianchi e sul retro dell'impronta di un disegno: dove il disegno lascia vedere il prato
+  // (attorno alle torri del castello, sopra i tetti a punta) si capisce che lì non si passa.
+  // Davanti no: lì c'è la facciata. Tutte le staccionate sono due InstancedMesh (pali e traverse).
+  _recinto(x0, z0, x1, z1) {
+    const i = 0.15, zf = z1 - 0.25;
+    (this._recinti ||= []).push([x0 + i, zf, x0 + i, z0 + i], [x0 + i, z0 + i, x1 - i, z0 + i], [x1 - i, z0 + i, x1 - i, zf]);
+  }
+  _costruisciRecinti() {
+    const segs = this._recinti || []; if (!segs.length) return;
+    const pali = [], trav = [];
+    for (const [ax, az, bx, bz] of segs) {
+      const len = Math.hypot(bx - ax, bz - az); if (len < 0.2) continue;
+      const n = Math.max(1, Math.round(len / 1.2));
+      for (let k = 0; k <= n; k++) pali.push([ax + (bx - ax) * k / n, az + (bz - az) * k / n]);
+      for (const y of [0.28, 0.58]) trav.push([(ax + bx) / 2, y, (az + bz) / 2, len, az === bz]);
+    }
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3();
+    const mp = new THREE.InstancedMesh(new THREE.BoxGeometry(0.12, 0.8, 0.12), new THREE.MeshLambertMaterial({ color: '#7a5430' }), pali.length);
+    pali.forEach(([x, z], k) => mp.setMatrixAt(k, m4.makeTranslation(x, 0.4, z)));
+    const mt = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.08, 0.08), new THREE.MeshLambertMaterial({ color: '#b08458' }), trav.length);
+    const giro = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2);
+    trav.forEach(([x, y, z, len, oriz], k) => mt.setMatrixAt(k, m4.compose(v.set(x, y, z), oriz ? q.identity() : giro, sc.set(len, 1, 1))));
+    this.scene.add(mp, mt);
+  }
+
   _postoLibero(x, z, r) {
     const ch = this.grid[Math.floor(z)]?.[Math.floor(x)];
     if (ch !== 'g' && ch !== 'p') return false;
@@ -374,6 +405,7 @@ export class World {
       if (!this._liberoPerPezzo(box, ing)) continue;
       this._spriteModello(modello(pz.m), W, x0 + W / 2, zf, 0.5);
       this.solids.push({ ...box, px: SPALLE });
+      this._recinto(box.x0, box.z0, box.x1, box.z1);
       return;
     }
     console.log('pezzo senza posto', b.id, pz.m);
@@ -449,8 +481,8 @@ export class World {
   _makeTrees() {
     const R = PIX.rng(42);
     this.alberi = [];   // tutti gli alberi piantati (src/alberi.js ci nasconde il bottino): { x, z, spr, w, h, bordo }
-    // alberi e cespugli filtrati come il terreno (morbidi, non a pixel netti): stanno coi disegni dipinti degli edifici
-    const liscia = t => { t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; return t; };
+    // alberi e cespugli a pixel netti, come le facciate degli edifici
+    const liscia = morbida;
     const texs = [1, 2, 3, 4, 6, 8].map(s => liscia(PIX.toTexture(PIX.tree(s))));
     const pops = [1, 2].map(s => liscia(PIX.toTexture(PIX.poplar(s))));
     const clear = (x, z, m = 1) => {

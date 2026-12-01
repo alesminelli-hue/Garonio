@@ -6,7 +6,7 @@
 //  calcio = probabilità che vada storta (e cosa succede)
 // =====================================================================
 export const STALLA = {
-  recinto: [100, 77.6, 107.4, 83.4],     // dove girano gli animali (x0, z0, x1, z1)
+  recinto: [100, 80.8, 116.2, 83.4],     // dove girano gli animali (x0, z0, x1, z1)
   raggio: 1.5,
   animali: {
     mucca:   { nome: 'Carolina', sprite: 'mucca', w: 1.95, casa: [102, 80], vel: 0.35,

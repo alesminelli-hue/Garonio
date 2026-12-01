@@ -7,7 +7,7 @@
 // gli manda l'elenco di tutto quello che ha caricato (vedi src/app.js), e il resto si aggiunge
 // man mano che si gioca. La musica (mp3, richieste a pezzi) passa sempre dalla rete: offline suona
 // la musichetta 8-bit di riserva.
-const CACHE = 'garonio-v1';
+const CACHE = 'garonio-v2';   // cambiare nome svuota le copie vecchie sui telefoni
 const LENTO_MS = 4000;   // oltre questo tempo, se c'è una copia in cache si usa quella
 
 self.addEventListener('install', e => {
@@ -59,7 +59,9 @@ self.addEventListener('fetch', e => {
     rete.catch(() => {});
     const copia = await c.match(chiave, { ignoreSearch: pagina }) || (pagina ? await c.match('./') : null);
     if (!copia) return rete;
-    // c'è una copia: aspettiamo la rete, ma non all'infinito
+    // codice e pagine: sempre dalla rete, la copia solo offline (mai file vecchi mescolati a quelli nuovi)
+    if (pagina || /\.(m?js|css|html|json|webmanifest)$/i.test(url.pathname)) { try { return await rete; } catch { return copia; } }
+    // immagini e il resto: c'è una copia, aspettiamo la rete ma non all'infinito
     const lento = new Promise(res => setTimeout(() => res(null), LENTO_MS));
     try { return (await Promise.race([rete, lento])) || copia; } catch { return copia; }
   })());

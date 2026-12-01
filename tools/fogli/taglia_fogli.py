@@ -166,6 +166,17 @@ def bordi_puliti(img):
     rosa = (r > g + 45) & (b > g + 45) & (np.abs(r - b) < 70) & ((r + b) > 220)
     m = bordo & rosa
     img = img.copy(); img[m, 0], img[m, 1], img[m, 2] = 42, 26, 48
+    # alone rosato più tenue sul contorno (alberi, cespugli): diventa il colore del vicino interno, più scuro
+    A = img[..., 3] > 0
+    r, g, b = [img[..., i].astype(int) for i in range(3)]
+    # (un pixel del bordo è sporco se tira al magenta più del colore che ha subito dentro)
+    nucleo = ndi.binary_erosion(A, iterations=2)
+    if nucleo.any():
+        _, (iy, ix) = ndi.distance_transform_edt(~nucleo, return_indices=True)
+        vic = img[iy, ix, :3].astype(int)
+        mag = lambda c: (c[..., 0] + c[..., 2]) / 2 - c[..., 1]
+        sporco = A & ~nucleo & ((mag(np.dstack([r, g, b])) > mag(vic) + 22) | ((np.minimum(r, b) > g + 4)))
+        img[sporco, :3] = (vic[sporco] * 0.6).astype(np.uint8)
     return img
 
 def casella(rgb, N=32):
