@@ -151,7 +151,7 @@ export class Cascine {
     this._texPozzo = [0, 1, 2].map(l => PIX.toTexture(pozzo(l)));
     this.pozzo = add(this._texPozzo[2], 2, 2.45, pz.x, pz.z); solid(pz.x, pz.z, 0.85, 0.35);
     // cartelli: così il bersaglio dell'acqua si trova anche senza minimappa
-    for (const c of BERSAGLI.cartelli) { const cv = PIX.signpost(c.testo); add(PIX.toTexture(cv), cv.width / PIX.PX, cv.height / PIX.PX, c.x, c.z); }
+    for (const c of BERSAGLI.cartelli) { const cv = PIX.signpost(c.testo); add(PIX.toTexture(cv), cv.width / (cv.ppu || PIX.PX), cv.height / (cv.ppu || PIX.PX), c.x, c.z); }
     // segnalino sopra l'obiettivo della truffa in corso
     this._obj = W.sprite(PIX.toTexture(bubble('!', '#d890ff')), { w: 0.8, h: 0.68 }); this._obj.visible = false; scene.add(this._obj);
 

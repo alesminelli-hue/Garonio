@@ -6,6 +6,7 @@ import * as HDO from './hd/oggetti.js';
 import * as HDK from './hd/kit.js';
 import * as HDA from './hd/animali.js';
 import * as HDF from './hd/fogli.js';
+import { insegnaKit, cartelloKit } from './hd/kit_edifici.js';
 import { ATLANTE, ATLANTE_FILE } from './data/sprite_personaggi.js';
 
 export const PX = 16; // pixel per unità di mondo (1 casella = 16 px)
@@ -207,7 +208,8 @@ export function poplar(seed = 1) { return HDF.adatta(seed % 2 ? 'o:pioppo1' : 'o
 export function hayBale() { return HDF.adatta('o:rotoballa', 24, 22) || HDO.rotoballa(); } // 24x22
 
 // Cartello stradale su palo.
-export function signpost(text) { return HDO.cartello(text); }
+// col kit degli edifici (src/hd/kit_edifici.js) i cartelli hanno le tavole e i caratteri del kit (canvas.ppu = 32)
+export function signpost(text) { return cartelloKit(text) || HDO.cartello(text); }
 
 // Lamiera ondulata per i silos (texture ripetibile).
 export function siloTexture() {
@@ -239,6 +241,7 @@ export function bubble(text) {
 
 // Insegna con testo, per gli edifici.
 export function sign(text) {
+  const k = insegnaKit(text); if (k) return k;
   // insegna di legno in stile HD, scritta col carattere pixel di src/hd/kit.js
   const w = Math.max(32, HDK.textWidth(text) + 10), d = HDK.pen(w, 12), R = HDK.ramp('#7a4a26');
   d.P(R[0], 0, 0, w, 12); d.P(R[2], 1, 1, w - 2, 10); d.P(R[3], 1, 1, w - 2, 1); d.P(R[1], 1, 9, w - 2, 2);

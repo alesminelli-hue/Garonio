@@ -175,7 +175,8 @@ export class World {
     // facciate e tetti disegnati in src/hd/edifici.js
     const hd = HDE.texEdificio(b);
     // con la facciata disegnata i muri arrivano alla sua gronda (lati e retro proporzionati alla facciata)
-    const mf = hd.facciata, bh = mf ? mf.muro : b.h;
+    const mf = hd.facciata, bh = hd.altezza ?? (mf ? mf.muro : b.h);
+    b.hMuro = bh;   // altezza vera dei muri (con il kit è più di b.h)
     const front = PIX.toTexture(hd.front), side = PIX.toTexture(hd.side), back = PIX.toTexture(hd.back);
     const M = t => new THREE.MeshLambertMaterial({ map: t });
     const box = new THREE.Mesh(new THREE.BoxGeometry(b.w, bh, b.d), [M(side), M(side), M(back), M(back), M(front), M(back)]);
@@ -228,7 +229,7 @@ export class World {
     if (b.label && !hd.insegna && !fac) {
       const sc = PIX.sign(b.label);
       const s = this.sprite(sc, { anchorBottom: false, lit: true });
-      s.position.set(b.x0 + b.w / 2, b.h - 0.5, b.z0 + b.d + 0.36);
+      s.position.set(b.x0 + b.w / 2, bh - 0.5, b.z0 + b.d + 0.36);
       this.scene.add(s);
     }
     // px: margine in più sui fianchi, perché lo sprite (braccia comprese) è più largo del raggio di collisione
@@ -375,7 +376,7 @@ export class World {
         this.solids.push({ x0: p.x - p.r, z0: p.z - p.r * 0.8, x1: p.x + p.r, z1: p.z + p.r * 0.8 });
       } else if (p.kind === 'cartello') {
         const c = PIX.signpost(p.text);
-        const s = this.sprite(c, { w: c.width / PIX.PX, h: c.height / PIX.PX });
+        const s = this.sprite(c, { w: c.width / (c.ppu || PIX.PX), h: c.height / (c.ppu || PIX.PX) });
         s.position.set(p.x, 0, p.z); this.scene.add(s);
         this.solids.push({ x0: p.x - 0.1, z0: p.z - 0.1, x1: p.x + 0.1, z1: p.z + 0.1 });
       }
@@ -422,7 +423,7 @@ export class World {
     const img = map.image;
     const mat = new THREE.SpriteMaterial({ map, alphaTest: 0.5, transparent: false });
     const s = new THREE.Sprite(mat);
-    s.scale.set(w ?? img.width / PIX.PX, h ?? img.height / PIX.PX, 1);
+    s.scale.set(w ?? img.width / (img.ppu || PIX.PX), h ?? img.height / (img.ppu || PIX.PX), 1);   // ppu: canvas a più pixel per casella (kit)
     if (anchorBottom) s.center.set(0.5, 0);
     if (lit) { this.spriteMats.add(mat); mat.color.copy(this.tint); }
     return s;

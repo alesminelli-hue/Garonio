@@ -54,7 +54,7 @@ export class Mercato {
     }
     // cartello sempre visibile all'angolo della piazzola
     const c = PIX.signpost('MERCATO');
-    const cs = W.sprite(c, { w: c.width / PIX.PX, h: c.height / PIX.PX });
+    const cs = W.sprite(c, { w: c.width / (c.ppu || PIX.PX), h: c.height / (c.ppu || PIX.PX) });
     cs.position.set(M.cartello.x, 0, M.cartello.z); W.scene.add(cs);
     W.solids.push({ x0: M.cartello.x - 0.1, z0: M.cartello.z - 0.1, x1: M.cartello.x + 0.1, z1: M.cartello.z + 0.1 });
 

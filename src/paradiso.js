@@ -42,7 +42,7 @@ export class Paradiso {
     if (b) {
       const W = this.game.world;
       const neon = new THREE.Sprite(new THREE.SpriteMaterial({ map: PIX.toTexture(SV.alone('255,80,200')), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
-      neon.scale.set(b.w * 0.9, 1.6, 1); neon.position.set(b.x0 + b.w / 2, b.h - 0.5, b.z0 + b.d + 0.45);
+      neon.scale.set(b.w * 0.9, 1.6, 1); neon.position.set(b.x0 + b.w / 2, (b.hMuro ?? b.h) - 0.5, b.z0 + b.d + 0.45);
       W.scene.add(neon); this.neon = neon;
       const porta = new THREE.Mesh(new THREE.PlaneGeometry(3, 2).rotateX(-Math.PI / 2),
         new THREE.MeshBasicMaterial({ map: PIX.toTexture(SV.alone('200,80,255')), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
