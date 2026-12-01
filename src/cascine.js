@@ -24,6 +24,7 @@
 import * as THREE from 'three';
 import { gira, guarda } from './sguardo.js';
 import * as PIX from './pixel.js';
+import * as HDF from './hd/fogli.js';
 import { ENEMIES } from './combat.js';
 import { OGGETTI } from './data/armi.js';
 import { PNG } from './data/png.js';
@@ -103,11 +104,27 @@ const patate = buca => canvas(14, 10, P => {
   P('#7a5432', 2, 6, 10, 4); P('#4a9a3a', 5, 1, 2, 5); P('#5ab04a', 3, 2, 2, 4); P('#5ab04a', 8, 2, 2, 4); P('#3a7a2a', 10, 3, 2, 3);
   P('#c8a060', 4, 8, 2, 1);
 });
-const zucca = colta => canvas(18, 14, P => {
-  if (colta) { P('#3a7a2a', 7, 9, 4, 3); P('#5ab04a', 4, 11, 10, 2); return; }
-  P('#d8701e', 1, 4, 16, 9); P('#f08a2a', 3, 3, 12, 2); P('#b85a14', 5, 5, 1, 7); P('#b85a14', 12, 5, 1, 7); P('#f8a84a', 7, 5, 3, 2);
-  P('#3a7a2a', 8, 0, 2, 4); P('#5ab04a', 10, 1, 4, 2);
-});
+// zucca da concorso disegnata in alta definizione (i fogli non ne hanno): spicchi sfumati, contorno scuro, picciolo
+function zuccaHD(colta) {
+  const c = document.createElement('canvas'); c.width = 72; c.height = 56;
+  const g = c.getContext('2d');
+  const foglia = (x, y, r, rot) => { g.save(); g.translate(x, y); g.rotate(rot); g.beginPath(); g.ellipse(0, 0, r, r * 0.55, 0, 0, Math.PI * 2);
+    g.fillStyle = '#3f8a34'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#1f4a1c'; g.stroke(); g.restore(); };
+  if (colta) { foglia(26, 44, 11, -0.4); foglia(46, 44, 11, 0.4); g.fillStyle = '#5a7a2a'; g.fillRect(34, 36, 4, 10); return c; }
+  foglia(14, 42, 10, -0.6); foglia(58, 42, 10, 0.6);
+  // spicchi: dai laterali a quello centrale
+  for (const [dx, rx, col] of [[-16, 14, '#c85a14'], [16, 14, '#c85a14'], [-8, 15, '#e0701e'], [8, 15, '#e0701e'], [0, 15, '#f08a2a']]) {
+    const gr = g.createRadialGradient(36 + dx - 4, 26, 2, 36 + dx, 34, rx + 6);
+    gr.addColorStop(0, '#ffb45a'); gr.addColorStop(0.45, col); gr.addColorStop(1, '#8a3a0c');
+    g.beginPath(); g.ellipse(36 + dx, 34, rx, 17, 0, 0, Math.PI * 2); g.fillStyle = gr; g.fill();
+    g.lineWidth = 2; g.strokeStyle = '#5a2a08'; g.stroke();
+  }
+  g.fillStyle = 'rgba(255,230,170,0.55)'; g.beginPath(); g.ellipse(32, 24, 4, 2.5, -0.3, 0, Math.PI * 2); g.fill();   // riflesso
+  g.fillStyle = '#5a4a1a'; g.strokeStyle = '#2a1e08'; g.lineWidth = 2;   // picciolo
+  g.beginPath(); g.moveTo(33, 19); g.lineTo(35, 6); g.lineTo(40, 5); g.lineTo(39, 19); g.closePath(); g.fill(); g.stroke();
+  return c;
+}
+const liscia = t => { t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; return t; };
 const spruzzo = f => canvas(16, 12, P => { for (let i = 0; i < 7; i++) P(i % 2 ? '#8ad0ff' : '#c8ecff', (i * 5 + f * 3) % 15, ((i * 7 + f * 4) % 9) + 1, 2, 2); });
 function bubble(text, bg = '#fff') {
   const [c, g] = PIX.makeCanvas(14, 12);
@@ -179,7 +196,9 @@ export class Cascine {
 
     // pozzo di Frank
     const pz = BERSAGLI.pozzo;
-    this._texPozzo = [0, 1, 2].map(l => PIX.toTexture(pozzo(l)));
+    // il pozzo dei fogli disegnati (quello a codice, coi tre livelli dell'acqua, resta di riserva)
+    const pf = HDF.adatta('o:pozzo', 30, 37);
+    this._texPozzo = pf ? [0, 1, 2].map(() => liscia(PIX.toTexture(pf))) : [0, 1, 2].map(l => PIX.toTexture(pozzo(l)));
     this.pozzo = add(this._texPozzo[2], 2, 2.45, pz.x, pz.z); solid(pz.x, pz.z, 0.85, 0.35);
     // (i cartelli stradali verdi verso il bersaglio dell'acqua sono stati tolti)
     // segnalino sopra l'obiettivo della truffa in corso
@@ -215,7 +234,7 @@ export class Cascine {
 
     // raccolto da rubare (patate del Potato, zucche di Frank)
     this.raccolto = [];
-    const texR = { patate: [0, 1].map(b => PIX.toTexture(patate(b))), zucca: [0, 1].map(b => PIX.toTexture(zucca(b))) };
+    const texR = { patate: [0, 1].map(b => PIX.toTexture(patate(b))), zucca: [0, 1].map(b => liscia(PIX.toTexture(zuccaHD(b)))) };
     for (const [vic, Rc] of Object.entries(BERSAGLI.raccolto)) Rc.punti.forEach(([x, z], i) => {
       const [w, h] = Rc.sprite === 'zucca' ? [1.1, 0.85] : [0.9, 0.62];
       const r = { id: `${vic}:${i}`, vicino: vic, x: x + 0.5, z: z + 0.5, tex: texR[Rc.sprite] };

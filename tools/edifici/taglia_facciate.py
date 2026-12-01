@@ -91,6 +91,12 @@ def ritaglia(file, box, largo, op=None):
     if nb:
         ab = ndi.sum(np.ones_like(lb), lb, range(1, nb + 1))
         m |= np.isin(lb, [i + 1 for i, s in enumerate(ab) if s < 40])
+    if 'tinta' not in op:   # magenta rimasto attaccato allo sfondo (sotto le gronde, fra le gomme): via
+        r, g, b = a[..., 0], a[..., 1], a[..., 2]
+        rosa = (r > g + 50) & (b > g + 50) & (np.abs(r - b) < 70)
+        lr, nr = ndi.label(rosa | ~m)
+        tocca = np.unique(lr[~m])
+        m &= ~(rosa & np.isin(lr, tocca[tocca > 0]))
     ys, xs = np.nonzero(m)
     yy0, yy1, xx0, xx1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
     rgba = np.zeros((yy1 - yy0, xx1 - xx0, 4), np.uint8)
