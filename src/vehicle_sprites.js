@@ -173,9 +173,31 @@ function puntoBack(occ) {
 }
 
 // Trattori: lato 76x68, davanti/dietro 56x68
+// Dai fogli Canva (atlante «x:», src/hd/fogli.js): il rosso è il vecchio trattore senza cabina, il verde quello
+// moderno con la cabina; gli altri colori (piloti delle gare) sono il rosso ridipinto.
+// Dove sta Garonio: sopra = disegnato prima del trattore (il volante e i parafanghi lo coprono),
+// dopo = disegnato sopra, dentro il vetro della cabina (clip). Misure nella tela del trattore.
+const MODELLI_T = {
+  rosso: { n: 'x:trattoreRosso', R: { x: 26, y: 6, prima: true }, F: { x: 28, y: 3, clip: [12, 0, 32, 22] }, B: { x: 28, y: 2, clip: [10, 0, 36, 22] } },
+  verde: { n: 'x:trattoreVerde', R: { x: 26, y: 8, clip: [12, 8, 26, 22] }, F: { x: 28, y: 9, clip: [16, 9, 24, 15] }, B: { x: 28, y: 8, clip: [17, 8, 22, 14] } },
+};
+const modelloT = col => HDF.foglio('x:trattoreRossoLato') ? (col === 'verde' ? MODELLI_T.verde : MODELLI_T.rosso) : null;
 const NUOVO_TRATTORE = () => !!HDF.foglio('m:trattoreLato');
+function tractorX(occ, col, M, v) {
+  const nome = M.n + { R: 'Lato', F: 'Davanti', B: 'Dietro' }[v], w = v === 'R' ? 76 : 56;
+  const d = pen(w, 68), P = M[v];
+  const body = col === 'verde' ? corpo(nome, w, 68) : ricolora(corpo(nome, w, 68), TRC[col] || col);
+  if (occ && P.prima) drawGaronio(d, P.x, P.y);
+  d.g.drawImage(body, 0, 0);
+  if (occ && !P.prima) {
+    if (v === 'B') clipped(d, P.clip, () => bigBack(d, P.x, P.y));
+    else drawGaronio(d, P.x, P.y, { clip: P.clip });
+  }
+  return d.c;
+}
 // dal foglio disegnato il trattore non ha cabina: Garonio si disegna prima e il trattore sopra (parafanghi e volante lo coprono)
 function tractorSide(occ, col) {
+  const M = modelloT(col); if (M) return tractorX(occ, col, M, 'R');
   if (NUOVO_TRATTORE()) {
     const d = pen(76, 68);
     if (occ) drawGaronio(d, 31, 12);
@@ -187,6 +209,7 @@ function tractorSide(occ, col) {
   return d.c;
 }
 function tractorFront(occ, col) {
+  const M = modelloT(col); if (M) return tractorX(occ, col, M, 'F');
   if (NUOVO_TRATTORE()) {
     const d = pen(56, 68);
     d.g.drawImage(ricolora(corpo('m:trattoreDavanti', 56, 68), TRC[col] || col), 0, 0);
@@ -198,6 +221,7 @@ function tractorFront(occ, col) {
   return d.c;
 }
 function tractorBack(occ, col) {
+  const M = modelloT(col); if (M) return tractorX(occ, col, M, 'B');
   if (NUOVO_TRATTORE()) {
     const d = pen(56, 68);
     d.g.drawImage(ricolora(corpo('m:trattoreDietro', 56, 68), TRC[col] || col), 0, 0);
@@ -220,7 +244,9 @@ export function smokePuff(dark = false) {
 // views: R (verso destra), L, F (verso la camera), B (di spalle). Ognuna [vuoto, con Garonio].
 export function vehicleArt(kind, color) {
   // finestrini per i piloti delle gare sul trattore dei fogli disegnati (senza cabina: testa e spalle sopra il cofano)
-  if (kind === 'trattore' && NUOVO_TRATTORE()) Object.assign(TRACTOR_WIN, { R: [18, 12, 24, 20], F: [16, 5, 24, 14], B: [16, 5, 24, 16] });
+  const MT = kind === 'trattore' && modelloT(color);
+  if (MT) Object.assign(TRACTOR_WIN, { R: MT.R.clip || [14, 6, 24, 20], F: MT.F.clip, B: MT.B.clip });
+  else if (kind === 'trattore' && NUOVO_TRATTORE()) Object.assign(TRACTOR_WIN, { R: [18, 12, 24, 20], F: [16, 5, 24, 14], B: [16, 5, 24, 16] });
   const make = {
     vespa: [vespaSide, vespaFront, vespaBack],
     punto: [puntoSide, puntoFront, puntoBack],

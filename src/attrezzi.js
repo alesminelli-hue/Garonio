@@ -15,6 +15,7 @@
 import * as PIX from './pixel.js';
 import { VPX } from './vehicle_sprites.js';
 import * as HDM from './hd/mezzi.js';
+import * as HDF from './hd/fogli.js';
 import { BUILDINGS } from './map.js';
 import { ATTREZZI, UPGRADE_ATTREZZI, TRATTORI_NOMI, LAVORO_CAMPI as L, BATTUTE_LAVORO as B } from './data/stagioni.js';
 
@@ -527,20 +528,23 @@ function pen(w, h) {
 // view: R (verso destra), L, F (verso la camera), B (di spalle)
 export function attrezzoArt(a, view) {
   const side = view === 'R' || view === 'L';
-  const c = side ? attrezzoSide(a) : attrezzoFront(a);
+  const c = side ? attrezzoSide(a) : attrezzoFront(a, view);
   // lato: l'arte è disegnata col trattore a sinistra (attrezzo dietro, falciatrice davanti) per la vista R
   return view === 'L' ? PIX.mirror(c) : c;
 }
 
 // corpi HD in src/hd/mezzi.js (di lato il gancio è a destra: per la falciatrice, che sta davanti, si specchia)
+// dai fogli Canva (atlante «x:», src/hd/fogli.js): di lato col gancio a destra, la falciatrice col gancio a sinistra
 function attrezzoSide(a) {
+  const x = HDF.foglio(`x:${a}Lato`); if (x) return x;
   if (a === 'aratro') return HDM.aratro();
   if (a === 'seminatrice') return HDM.seminatrice();
   if (a === 'falciatrice') return PIX.mirror(HDM.falciatrice());
   return HDM.turbina();
 }
 
-function attrezzoFront(a) {
+function attrezzoFront(a, view) {
+  const x = HDF.foglio(`x:${a}${view === 'B' ? 'Dietro' : 'Davanti'}`); if (x) return x;
   if (a === 'aratro') return HDM.aratroFronte();
   if (a === 'seminatrice') return HDM.seminatriceFronte();
   if (a === 'falciatrice') return HDM.falciatriceFronte();

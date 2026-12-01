@@ -3,6 +3,7 @@
 // Scala: 16 pixel = 1 casella (PIX.PX). Gli sprite di lato guardano a destra: per la sinistra si usa mirror().
 import * as PIX from './pixel.js';
 import * as HDM from './hd/mezzi.js';
+import * as HDF from './hd/fogli.js';
 import * as HDB from './hd/bestiario.js';
 
 const INK = '#1a1420';
@@ -67,7 +68,19 @@ export function camion(col, f = 0) {
 }
 // Traffico HD (src/hd/mezzi.js, scala 20 px = 1 casella come i mezzi di Garonio): niente fotogrammi delle ruote.
 export const AUTO_PX = 20;
-export function auto_(tipo, col, f) { return tipo === 'ape' ? HDM.apeLato(col) : tipo === 'camion' ? HDM.camionLato(col) : HDM.puntoLato(col); }
+// Con l'atlante dei mezzi (src/hd/fogli.js, «x:...») ogni tipo ha il suo disegno: le auto scelgono il modello dal colore.
+function modelloAuto(col) {
+  const n = parseInt(col.slice(1), 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255;
+  if (Math.max(r, g, b) - Math.min(r, g, b) < 60) return 'autoBianca';   // bianco, grigio, nero
+  if (r >= g && r >= b) return g > 0.6 * r ? 'autoBianca' : 'autoRossa';
+  return b >= g ? 'autoBlu' : 'fuoristrada';
+}
+const MODELLO = { ape: 'ape', camion: 'cisterna', furgone: 'furgone', corriera: 'corriera' };
+export function auto_(tipo, col, f) {
+  const dis = HDF.foglio('x:' + (MODELLO[tipo] || modelloAuto(col)) + 'Lato');
+  if (dis) return dis;
+  return tipo === 'ape' ? HDM.apeLato(col) : tipo === 'camion' || tipo === 'corriera' ? HDM.camionLato(col) : HDM.puntoLato(col);
+}
 
 // ---------- Animali ----------
 export function gatto(col, frame = 0) {   // 0/1 passo, 2 dorme
@@ -178,7 +191,9 @@ export const fontana = () => disegna(26, 22, P => {
   P('#a8a8b0', 11, 3, 4, 10); P('#c8c8d0', 8, 2, 10, 2);
   P('#8ad0ff', 12, 0, 2, 2); P('#8ad0ff', 7, 4, 1, 6); P('#8ad0ff', 18, 4, 1, 6);
 });
-export const gnomo = () => disegna(10, 16, P => {
+// i cinque nani da giardino (src/sorprese.js): ognuno il suo, dai fogli Canva (atlante «x:»)
+const NANI = ['gnomoPala1', 'gnomoBlu1', 'gnomoSaluta1', 'gnomoGiallo', 'gnomoSeduto2'];
+export const gnomo = (i = 0) => HDF.adatta('x:' + NANI[i % NANI.length], 15, 24) || disegna(10, 16, P => {
   P('#d83a2e', 3, 0, 4, 2); P('#d83a2e', 2, 2, 6, 3);         // cappello
   P('#f0c8a8', 3, 5, 4, 2); P('#f4f4f4', 2, 7, 6, 3);          // faccia e barba
   P('#3a6ac8', 2, 10, 6, 4); P('#5a3a22', 2, 14, 2, 2); P('#5a3a22', 6, 14, 2, 2);

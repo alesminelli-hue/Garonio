@@ -18,6 +18,7 @@ import { NEMICI, nemiciDisponibili } from './data/nemici.js';
 import { ENEMIES } from './combat.js';
 import { ARMI, VESTITI } from './data/armi.js';
 import { pick, fill } from './racconto.js';
+import * as HDF from './hd/fogli.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -30,6 +31,7 @@ const ZONE = {
 
 // sacchetto misterioso a terra
 function sacchetto() {
+  const x = HDF.adatta('x:soldi', 18, 16); if (x) return x;   // il sacco dei fogli Canva (src/hd/fogli.js)
   const [c, g] = PIX.makeCanvas(12, 11);
   const P = (col, x, y, w, h) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
   P('#1a1420', 2, 3, 8, 8); P('#c8a060', 3, 4, 6, 6); P('#e0c080', 3, 4, 2, 3);

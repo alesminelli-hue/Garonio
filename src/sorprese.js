@@ -48,10 +48,9 @@ export class Sorprese {
     const fo = W.sprite(PIX.toTexture(SV.fontana()), { w: 1.6, h: 1.375 }); fo.position.set(F.x, 0, F.z); W.scene.add(fo);
     W.solids.push({ x0: F.x - 0.75, z0: F.z - 0.3, x1: F.x + 0.75, z1: F.z + 0.2 });
     // nani da giardino
-    const tg = PIX.toTexture(SV.gnomo());
     this.gnomi = S.gnomi.posti.map(([x, z], i) => {
       const q = this._libero(x, z);
-      const spr = W.sprite(tg, { w: 0.62, h: 1 }); spr.position.set(q.x, 0, q.z); W.scene.add(spr);
+      const spr = W.sprite(PIX.toTexture(SV.gnomo(i)), { w: 0.62, h: 1 }); spr.position.set(q.x, 0, q.z); W.scene.add(spr);
       spr.visible = !f.gnomi.includes(i);
       return { i, x: q.x, z: q.z, spr };
     });

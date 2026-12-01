@@ -2,23 +2,29 @@
 // facciate degli edifici, mezzi, alberi e oggetti di scena, colture, caselle del terreno, arredi degli interni.
 // L'atlante si carica all'avvio (src/main.js); se manca, ogni funzione che lo usa torna al disegno via codice.
 import { FOGLI, FOGLI_FILE } from '../data/sprite_fogli.js';
+// mezzi, trattori, attrezzi, bottino, segnaposti e collezionabili (tools/extra/taglia_extra.py): nomi «x:...»
+import { EXTRA, EXTRA_FILE } from '../data/sprite_extra.js';
 
 const S = {};   // nome -> canvas
 const META = {};
 let pronto = false;
 
 export async function caricaFogli() {
-  try {
-    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = FOGLI_FILE; });
-    for (const [nome, [x, y, w, h, gronda]] of Object.entries(FOGLI)) {
-      const c = document.createElement('canvas'); c.width = w; c.height = h;
-      const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
-      g.drawImage(img, x, y, w, h, 0, 0, w, h);
-      S[nome] = c;
-      if (gronda != null) META[nome] = { gronda };
-    }
-    pronto = true;
-  } catch { /* senza atlante restano i disegni via codice */ }
+  const carica = async (file, voci) => {
+    try {
+      const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = file; });
+      for (const [nome, [x, y, w, h, gronda]] of Object.entries(voci)) {
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+        g.drawImage(img, x, y, w, h, 0, 0, w, h);
+        S[nome] = c;
+        if (gronda != null) META[nome] = { gronda };
+      }
+      return true;
+    } catch { return false; /* senza atlante restano i disegni via codice */ }
+  };
+  const [a] = await Promise.all([carica(FOGLI_FILE, FOGLI), carica(EXTRA_FILE, EXTRA)]);
+  pronto = a;
 }
 
 export const fogliPronti = () => pronto;
@@ -40,14 +46,15 @@ export function inTela(nome, w, h) {
   return c;
 }
 // lo sprite rimpicciolito (se serve) per stare in una tela w x h, appoggiato in basso al centro
-export function adatta(nome, w, h) {
+// (centro = true: in mezzo alla tela, per le icone)
+export function adatta(nome, w, h, centro = false) {
   const s = S[nome]; if (!s) return null;
   const k = Math.min(1, w / s.width, h / s.height);
   const sw = Math.max(1, Math.round(s.width * k)), sh = Math.max(1, Math.round(s.height * k));
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const g = c.getContext('2d'); g.imageSmoothingEnabled = k < 1;
   if (k < 1) g.imageSmoothingQuality = 'high';
-  g.drawImage(s, Math.round((w - sw) / 2), h - sh, sw, sh);
+  g.drawImage(s, Math.round((w - sw) / 2), centro ? Math.round((h - sh) / 2) : h - sh, sw, sh);
   if (k < 1) netto(c);
   return c;
 }

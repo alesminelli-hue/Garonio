@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><title>Anteprima mezzi e oggetti</title>
+<base href="../">
+<script type="importmap">{ "imports": { "three": "./lib/three.module.min.js" } }</script>
+<style>body{background:#5a8a40;margin:16px;font-family:monospace;color:#fff}canvas{image-rendering:pixelated;margin:4px;vertical-align:bottom}</style></head>
+<body><div id="out"></div>
+<script type="module">
+// Anteprima dei disegni dell'atlante «x:» (tools/extra/taglia_extra.py) come li usa il gioco, zoom 3x
+import { loadGaronio } from "./src/pixel.js"; await loadGaronio();
+import { caricaFogli } from './src/hd/fogli.js'; await caricaFogli();
+const { vehicleArt } = await import('./src/vehicle_sprites.js');
+const { attrezzoArt } = await import('./src/attrezzi.js');
+const SV = await import('./src/sprite_vita.js');
+const out = document.getElementById('out'), Z = 3;
+const riga = (titolo, cs) => { const r = document.createElement('div'); r.innerHTML = `<div>${titolo}</div>`;
+  for (const src of cs) { const z = document.createElement('canvas'); z.width = src.width * Z; z.height = src.height * Z;
+    const g = z.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(src, 0, 0, z.width, z.height); r.appendChild(z); } out.appendChild(r); };
+for (const c of ['rosso', 'verde', 'giallo']) { const a = vehicleArt('trattore', c); riga('trattore ' + c, ['R', 'F', 'B'].flatMap(v => a[v])); }
+for (const a of ['aratro', 'seminatrice', 'falciatrice', 'turbina']) riga(a, ['R', 'L', 'F', 'B'].map(v => attrezzoArt(a, v)));
+riga('traffico', [['auto', '#c83a2e'], ['auto', '#f0f0f0'], ['auto', '#3a5fc8'], ['auto', '#3a8a4a'], ['ape', '#4a8ac8'], ['furgone', '#fff'], ['camion', '#fff'], ['corriera', '#fff']].map(([t, c]) => SV.auto_(t, c, 0)));
+const { ICONE_LOOT } = await import('./src/sprite_loot.js');
+const SP = await import('./src/sprite_parco.js');
+const { pezzo } = await import('./src/hd/collezionabili.js');
+riga('icone', ['zappa', 'forcone', 'tridente', 'scure', 'spadone', 'pepita', 'pozione', 'pacco'].map(id => ICONE_LOOT[id]()));
+riga('parco e nani', [SP.cartelloParco(), SP.carriola(), SP.ceppo(), SP.nidoAnatra(true), SP.nidoAnatra(false), SP.cuore(), SP.galleggiante(), ...[0, 1, 2, 3, 4].map(SV.gnomo)]);
+riga('collezionabili', ['tappi', 'figurine', 'santini'].flatMap(c => [1, 2, 3, 4, 5, 6, 7, 8].map(i => pezzo(c, { tappi: 'tappo', figurine: 'figu', santini: 'santo' }[c] + i, i === 8))));
+window.riga = riga; window.pronto = true;
+</script></body></html>
