@@ -360,7 +360,7 @@ export class World {
   }
 
   _pezzoCascina(b, img, pz) {
-    const W = MISURE[pz.m]?.[0] ?? 5, [, d] = IMPRONTE[pz.m] || [4, 3.5];
+    const W = MISURE[pz.m]?.[0] ?? 5, c = modello(pz.m), d = W * c.height / c.width * 1.72;   // dietro al disegno non si passa
     const zf0 = b.z0 + b.d;
     const prove = [];
     for (const gap of [1.4, 2.2, 3]) for (const dz of [0, -1, -2, 1]) {
@@ -650,7 +650,7 @@ export class World {
   // Rende trasparenti gli edifici quando Garonio ci passa dietro
   updateOcclusion(px, pz) {
     for (const b of BUILDINGS) {
-      if (!b.mats) continue;
+      if (!b.mats || b.img) continue;   // le facciate non sbiadiscono: dietro non si passa (impronta profonda quanto il disegno)
       // dietro al disegno: tutta la sua larghezza, e in profondità quanto la sua altezza vista dalla camera
       const behind = b.img
         ? px > b.img.x0 - 0.3 && px < b.img.x1 + 0.3 && pz < b.img.zf - 0.1 && pz > b.img.zf - b.img.h * 1.72

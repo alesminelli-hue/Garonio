@@ -32,7 +32,7 @@ export const MODELLI = {
   capannone2: { m: 'stalla-mattoni' },
   magazzino: { m: 'bubetto' },
   gallinaio: { m: 'pollaio' },
-  chiesa: { m: 'chiesa', dentro: ['campanile'] },
+  chiesa: { m: 'chiesa', largo: 7.8, dentro: ['campanile'] },
   farmacia: { m: 'farmacia' },
   dottore: { m: 'studio' },
   pizzeria: { m: 'pizzeria' },
@@ -42,7 +42,7 @@ export const MODELLI = {
   castello: { m: 'castello', dentro: ['torre-sx', 'torre-dx'] },
   fienile: { m: 'fienile' },
   alimentari: { m: 'alimentari' },
-  'casa-rosa': { m: 'casetta-rossa' },
+  'casa-rosa': { m: 'casetta-rossa', largo: 4.4 },
   'casa-azzurra': { m: 'casetta-blu' },
   tabacchi: { m: 'tabacchi' },
   municipio: { m: 'municipio' },
@@ -52,12 +52,12 @@ export const MODELLI = {
   'cascina-postino': { m: 'postman', pezzi: [{ m: 'garage-legno', lato: 'sx' }, { m: 'tettoia-legna', lato: 'dx' }], cartello: '' },
   'ranch-frank': { m: 'ranch', pezzi: [{ m: 'garage-legno', lato: 'sx' }, { m: 'granaio', lato: 'dx' }], cartello: '' },
   'cascina-oglio': { m: 'casa-balcone', pezzi: [{ m: 'fienile-piccolo', lato: 'dx' }, { m: 'tettoia-legna', lato: 'sx' }] },
-  'salici-casa': { m: 'casa-mattoni', cartello: 'CASCINA DEI SALICI', accanto: 'vendesi' },
-  'salici-porcilaia': { m: 'maiali' },
-  'salici-stalla': { m: 'fienile-piccolo' },
+  'salici-casa': { m: 'casetta-gialla', largo: 5, cartello: 'CASCINA DEI SALICI', accanto: 'vendesi' },   // bassa: dietro c'è la capezzagna
+  'salici-porcilaia': { m: 'maiali', largo: 7.5 },
+  'salici-stalla': { m: 'fienile-piccolo', largo: 5 },
   'salici-pollaio': { m: 'pollaio' },
   consorzio: { m: 'consorzio', largo: 5.6 },   // più stretto: alto com'è coprirebbe la Cascina del Potato dietro
-  'casotto-guardie': { m: 'guardie' },
+  'casotto-guardie': { m: 'guardie', largo: 8 },
   benzinaio: { m: 'fuel' },
   stalla: { m: 'stalla-lunga', largo: 10 },   // sta dentro il suo recinto
 };

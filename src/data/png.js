@@ -576,7 +576,7 @@ export const PNG = {
   },
   rodella: {
     nome: 'Mister Rodella', ruolo: 'Titolare del Consorzio Agrario Rodella. Regala i semi, vende mangimi e trattori. Soprattutto vende.',
-    posti: [{ ore: [7, 19], x: 102.5, z: 49.2 }],
+    posti: [{ ore: [7, 19], x: 106.8, z: 49.2 }],
     aspetto: { sprite: 'commendatore', w: 16, h: 25, skin: '#e8b48a', hair: '#8a8a8a', hairStyle: 'flat', shirt: '#2a6a3a', pants: '#3a3a42', boots: '#2a2018', eyes: 'normal' },
     amicizia: [0, 100, 10],
     saluti: [

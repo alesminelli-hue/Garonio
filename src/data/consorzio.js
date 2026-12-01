@@ -9,7 +9,7 @@
 // =====================================================================
 
 export const CONSORZIO = {
-  posto: { x: 102.5, z: 49.2 },              // dove sta Rodella (anche nel PNG di src/data/png.js)
+  posto: { x: 106.8, z: 49.2 },              // dove sta Rodella (anche nel PNG di src/data/png.js)
   ore: [7, 19],
   semiAlGiorno: [5, 8],                       // bustine regalate al giorno (in tutto)
   // semi per stagione: d'inverno solo insalata (in serra, dice lui)

@@ -27,15 +27,15 @@ export const CANAL = { z0: 3, z1: 6, bridges: [{ x0: 118, x1: 120 }] };
 // type: 'asfalto' (veloce) | 'sterrato' (medio). Le strade possono uscire dalla mappa.
 export const ROADS = [
   { id: 'provinciale', name: 'Strada provinciale', type: 'asfalto', width: 4, points: [[-6, 54], [MAP_W + 6, 54]] },
-  { id: 'capezzagna', name: 'Capezzagna dei campi', type: 'sterrato', width: 2, points: [[24, 29], [153, 29]] },
+  { id: 'capezzagna', name: 'Capezzagna dei campi', type: 'sterrato', width: 2, points: [[24, 26.5], [153, 26.5]] },
   // Via del Mulino: tra il Bubetto e Da Zeno (in piazza i disegni degli edifici nuovi sono attaccati, non ci passa una strada)
-  { id: 'via-mulino', name: 'Via del Mulino', type: 'sterrato', width: 2, points: [[51, 29], [51, 54]] },
-  { id: 'via-postman', name: 'Viottolo del Postman', type: 'sterrato', width: 2, points: [[44, 40.5], [51, 40.5]] },
-  { id: 'via-campi', name: 'Via dei Campi', type: 'sterrato', width: 2, points: [[74, 29], [74, 54]] },
-  { id: 'via-est', name: 'Strada dell\'argine', type: 'sterrato', width: 2, points: [[153, 29], [153, 54]] },
+  { id: 'via-mulino', name: 'Via del Mulino', type: 'sterrato', width: 2, points: [[51, 26.5], [51, 54]] },
+  { id: 'via-postman', name: 'Viottolo del Postman', type: 'sterrato', width: 2, points: [[41.5, 38.4], [51, 38.4]] },
+  { id: 'via-campi', name: 'Via dei Campi', type: 'sterrato', width: 2, points: [[74, 26.5], [74, 54]] },
+  { id: 'via-est', name: 'Strada dell\'argine', type: 'sterrato', width: 2, points: [[153, 26.5], [153, 54]] },
   { id: 'vialetto', name: 'Vialetto di casa', type: 'sterrato', width: 2, points: [[74, 54], [74, 68.5]] },
   { id: 'via-maiali', name: 'Via dei Capannoni', type: 'sterrato', width: 2, points: [[125, 54], [125, 69.5]] },
-  { id: 'via-ponte', name: 'Strada del ponte', type: 'sterrato', width: 2, points: [[119, 29], [119, -4]] },
+  { id: 'via-ponte', name: 'Strada del ponte', type: 'sterrato', width: 2, points: [[119, 26.5], [119, -4]] },
   // il paese nuovo a sud della piazza: chiesa, farmacia, dottore, pizzeria e, giù nel bosco, il castello
   { id: 'via-roma', name: 'Via Roma', type: 'sterrato', width: 2, points: [[21, 54], [21, 102], [10, 102]] },
   { id: 'via-chiesa', name: 'Via della Chiesa', type: 'sterrato', width: 2, points: [[2, 76], [21, 76]] },
@@ -76,8 +76,8 @@ export const ZONES = [
   { tile: 's', x0: 128, x1: 152, z0: 73, z1: 83, name: 'Recinto dei maiali', fence: true, gate: [138, 141] },
   { tile: 'w', x0: 28, x1: 42, z0: 78, z1: 89, name: 'Laghetto', shape: 'ellipse', solid: true },
   { tile: 'w', x0: 114, x1: 116, z0: 10, z1: 27, name: 'Fosso del Potato', solid: true },   // cascine (src/cascine.js)
-  { tile: 'p', x0: 93, x1: 109, z0: 39, z1: 42, name: 'Aia del Potato' },
-  { tile: 'p', x0: 29, x1: 44, z0: 39, z1: 42, name: 'Aia del Postman' },
+  { tile: 'p', x0: 95, x1: 105, z0: 39, z1: 42, name: 'Aia del Potato' },
+  { tile: 'p', x0: 31, x1: 41, z0: 39, z1: 40.5, name: 'Aia del Postman' },
   { tile: 'p', x0: 134, x1: 152, z0: 38, z1: 42, name: 'Cortile del ranch' },
   { tile: 'q', x0: 1.5, x1: 9, z0: 74.4, z1: 75.4, name: 'Sagrato della chiesa' },  // davanti alla chiesa nuova (x0 1.2, 8 caselle)
   { tile: 'q', x0: 5.5, x1: 14.5, z0: 97, z1: 102, name: 'Cortile del castello' },  // davanti al portone del castello nuovo (x0 2.5, 15 caselle)
@@ -91,8 +91,8 @@ export const ZONES = [
   { tile: 'r', x0: 76.5, x1: 84, z0: 37.6, z1: 41.8, name: 'Campo della casa (Cascina dei Salici)' },
   { tile: 'r', x0: 77.5, x1: 86.8, z0: 21.4, z1: 26.4, name: 'Campo del fosso (Cascina dei Salici)' },
   { tile: 'r', x0: 85.5, x1: 94, z0: 45, z1: 49.8, name: 'Campo del pioppo (Cascina dei Salici)' },
-  { tile: 'p', x0: 96, x1: 109, z0: 48, z1: 51, name: 'Piazzale del Consorzio Rodella' },
-  { tile: 'a', x0: 104, x1: 118, z0: 56, z1: 66, name: "Piazzale di Fuel l'Havana" },
+  { tile: 'p', x0: 104, x1: 114, z0: 48, z1: 52, name: 'Piazzale del Consorzio Rodella' },
+  { tile: 'a', x0: 104, x1: 118, z0: 56, z1: 70, name: "Piazzale di Fuel l'Havana" },
   { tile: 'p', x0: 99, x1: 117, z0: 76, z1: 84, name: 'Recinto della stalla', fence: true, gate: [104, 107] },
 ];
 
@@ -100,51 +100,51 @@ export const ZONES = [
 // I primi hanno una porta usabile (id noto a game.js). decor: true = solo scenografia.
 // wall: 'casa' | 'metallo' | 'legno' | 'bar' oppure un colore '#rrggbb' (intonaco).
 export const BUILDINGS = [
-  { id: 'casa', porta: -0.21, label: 'CASA', x0: 62.21, z0: 63, w: 7, d: 3, h: 2.8, wall: 'casa', roof: '#b8432e', windows: 2 },
-  { id: 'officina', porta: 0.6, label: 'DEPOSITO', x0: 79.9, z0: 63, w: 6, d: 3, h: 3, wall: 'metallo', roof: '#6a7078', windows: 1 },
-  { id: 'bar', porta: 1.14, label: 'BAR', x0: 7.46, z0: 47, w: 6, d: 3, h: 2.8, wall: 'bar', roof: '#3a7a4a', windows: 2 },
-  { id: 'maiali', label: 'MAIALI', x0: 129.2, z0: 64, w: 9.6, d: 4, h: 2.6, wall: 'metallo', roof: '#8a4a32', windows: 0 },
-  { id: 'magazzino', porta: 0.64, label: 'BUBETTO', x0: 41.16, z0: 46.5, w: 6.4, d: 3, h: 3.2, wall: 'metallo', roof: '#4a7a5a', windows: 1 },
-  { id: 'gallinaio', porta: -0.43, label: '', x0: 81.88, z0: 73.5, w: 3.6, d: 2, h: 1.4, wall: 'legno', roof: '#7a4a26', windows: 0, noDoor: true },
+  { id: 'casa', porta: -0.21, label: 'CASA', x0: 62.21, z0: 56.37, w: 7, d: 9.63, h: 2.8, wall: 'casa', roof: '#b8432e', windows: 2 },
+  { id: 'officina', porta: 0.6, label: 'DEPOSITO', x0: 79.9, z0: 56.28, w: 6, d: 9.72, h: 3, wall: 'metallo', roof: '#6a7078', windows: 1 },
+  { id: 'bar', porta: 1.14, label: 'BAR', x0: 7.46, z0: 42, w: 6, d: 8, h: 2.8, wall: 'bar', roof: '#3a7a4a', windows: 2 },
+  { id: 'maiali', label: 'MAIALI', x0: 129.2, z0: 59.96, w: 9.6, d: 8.04, h: 2.6, wall: 'metallo', roof: '#8a4a32', windows: 0 },
+  { id: 'magazzino', porta: 0.64, label: 'BUBETTO', x0: 41.96, z0: 39.38, w: 6.4, d: 10.12, h: 3.2, wall: 'metallo', roof: '#4a7a5a', windows: 1 },
+  { id: 'gallinaio', porta: -0.43, label: '', x0: 81.88, z0: 73.13, w: 3.6, d: 4.47, h: 1.4, wall: 'legno', roof: '#7a4a26', windows: 0, noDoor: true },
   // edifici del paese esplorabili (interni in src/data/interni.js, personaggi in src/data/png.js)
-  { id: 'chiesa', porta: -0.56, label: '', x0: 1.76, z0: 69.4, w: 8, d: 5, h: 4.2, wall: '#efe2c4', roof: '#a8462e', windows: 2 },
-  { id: 'farmacia', porta: 1.28, label: 'FARMACIA', x0: 12.82, z0: 71.4, w: 5.8, d: 3, h: 2.8, wall: '#ece6d6', roof: '#a83a2a', windows: 1 },
-  { id: 'dottore', label: 'STUDIO MEDICO', x0: 23.2, z0: 69.4, w: 5.6, d: 3, h: 3, wall: '#e4ecf0', roof: '#8a3a2a', windows: 2 },
-  { id: 'pizzeria', porta: 1.68, label: 'BELLA NAPOLI', x0: 30.82, z0: 69.4, w: 6, d: 3, h: 2.8, wall: '#f0d8a8', roof: '#b8432e', windows: 1 },
-  { id: 'kebab', porta: 1.01, label: 'KEBAB', x0: 17.19, z0: 46.5, w: 5.6, d: 3, h: 2.8, wall: '#f4e4b8', roof: '#5a4a3a', windows: 0 },
-  { id: 'meccanico', porta: -0.23, label: 'DA ZENO', x0: 52.43, z0: 47.4, w: 7.6, d: 3, h: 3.2, wall: 'metallo', roof: '#3a5a8a', windows: 1 },
-  { id: 'palestra', porta: 2.59, label: 'PALESTRA', x0: 60.41, z0: 47.4, w: 7.2, d: 3, h: 3.2, wall: '#d0ccc0', roof: '#4a4a52', windows: 1 },
-  { id: 'castello', label: 'CASTELLO', x0: 4.25, z0: 92, w: 11.5, d: 6, h: 4.5, wall: '#a8a090', roof: '#8a8476', windows: 0, tetto: 'merli' },
+  { id: 'chiesa', porta: -0.55, label: '', x0: 1.85, z0: 56.29, w: 7.8, d: 18.11, h: 4.2, wall: '#efe2c4', roof: '#a8462e', windows: 2 },
+  { id: 'farmacia', porta: 1.28, label: 'FARMACIA', x0: 12.82, z0: 64.42, w: 5.8, d: 9.98, h: 2.8, wall: '#ece6d6', roof: '#a83a2a', windows: 1 },
+  { id: 'dottore', label: 'STUDIO MEDICO', x0: 23.2, z0: 61.85, w: 5.6, d: 10.55, h: 3, wall: '#e4ecf0', roof: '#8a3a2a', windows: 2 },
+  { id: 'pizzeria', porta: 1.68, label: 'BELLA NAPOLI', x0: 30.82, z0: 62.25, w: 6, d: 10.15, h: 2.8, wall: '#f0d8a8', roof: '#b8432e', windows: 1 },
+  { id: 'kebab', porta: 1.01, label: 'KEBAB', x0: 17.19, z0: 40.53, w: 5.6, d: 8.97, h: 2.8, wall: '#f4e4b8', roof: '#5a4a3a', windows: 0 },
+  { id: 'meccanico', porta: -0.23, label: 'DA ZENO', x0: 52.43, z0: 38.43, w: 7.6, d: 11.57, h: 3.2, wall: 'metallo', roof: '#3a5a8a', windows: 1 },
+  { id: 'palestra', porta: 2.59, label: 'PALESTRA', x0: 61.91, z0: 40.11, w: 7.2, d: 9.89, h: 3.2, wall: '#d0ccc0', roof: '#4a4a52', windows: 1 },
+  { id: 'castello', label: 'CASTELLO', x0: 4.25, z0: 79.42, w: 11.5, d: 18.58, h: 4.5, wall: '#a8a090', roof: '#8a8476', windows: 0, tetto: 'merli' },
   { id: 'campanile', label: '', x0: 10.7, z0: 70.4, w: 2, d: 2, h: 7.5, wall: '#b4583a', roof: '#7a3a2a', windows: 0, decor: true, noDoor: true, tetto: 'cuspide' },
   { id: 'torre-sx', label: '', x0: 2.5, z0: 92, w: 3, d: 3, h: 6.5, wall: '#9a9484', roof: '#7a3a2a', windows: 0, decor: true, noDoor: true, tetto: 'cuspide' },
   { id: 'torre-dx', label: '', x0: 14.5, z0: 92, w: 3, d: 3, h: 6.5, wall: '#9a9484', roof: '#7a3a2a', windows: 0, decor: true, noDoor: true, tetto: 'cuspide' },
   // scenografia
-  { id: 'capannone2', porta: -0.24, label: '', x0: 141.24, z0: 64, w: 12, d: 4, h: 2.6, wall: 'metallo', roof: '#8a4a32', windows: 0, decor: true },
-  { id: 'fienile', porta: true, label: 'FIENILE', x0: 51.3, z0: 21, w: 6.4, d: 3, h: 3.2, wall: 'legno', roof: '#7a4a26', windows: 0, decor: true },
-  { id: 'alimentari', porta: 1.68, label: 'ALIMENTARI', x0: 0.02, z0: 47, w: 5.6, d: 3, h: 2.8, wall: '#e8c070', roof: '#b8432e', windows: 1, decor: true },
-  { id: 'casa-rosa', porta: true, label: '', x0: 33.5, z0: 47, w: 5.4, d: 3, h: 3.4, wall: '#e8a8a0', roof: '#a83a2a', windows: 2, decor: true },
-  { id: 'casa-azzurra', porta: true, label: '', x0: 22.4, z0: 83, w: 5.4, d: 3, h: 2.8, wall: '#a8c8e0', roof: '#8a3a2a', windows: 2, decor: true },
-  { id: 'tabacchi', porta: true, label: 'TABACCHI', x0: 37.6, z0: 69.4, w: 5.6, d: 3, h: 2.8, wall: '#f0e0b0', roof: '#b8432e', windows: 1, decor: true },
-  { id: 'municipio', porta: true, label: 'MUNICIPIO', x0: 25, z0: 46.4, w: 5.8, d: 3, h: 3.2, wall: '#e8dcc0', roof: '#8a3a2a', windows: 1, decor: true }, // ufficio multe (src/vigilessa.js)
-  { id: 'paradiso', label: 'NIGHT WELCOME', x0: 45.12, z0: 63, w: 6, d: 3, h: 3, wall: '#6a3a7a', roof: '#2a2030', windows: 1, decor: true }, // svago serale (src/paradiso.js)
-  { id: 'tettoia', label: '', x0: 87.6, z0: 62, w: 5.8, d: 3, h: 2.2, wall: 'legno', roof: '#6a7078', windows: 0, decor: true, noDoor: true },
+  { id: 'capannone2', porta: -0.24, label: '', x0: 141.24, z0: 62.54, w: 12, d: 5.46, h: 2.6, wall: 'metallo', roof: '#8a4a32', windows: 0, decor: true },
+  { id: 'fienile', porta: true, label: 'FIENILE', x0: 51.3, z0: 13.51, w: 6.4, d: 10.49, h: 3.2, wall: 'legno', roof: '#7a4a26', windows: 0, decor: true },
+  { id: 'alimentari', porta: 1.68, label: 'ALIMENTARI', x0: 0.02, z0: 39.43, w: 5.6, d: 10.57, h: 2.8, wall: '#e8c070', roof: '#b8432e', windows: 1, decor: true },
+  { id: 'casa-rosa', porta: true, label: '', x0: 10, z0: 30.97, w: 4.4, d: 7.53, h: 3.4, wall: '#e8a8a0', roof: '#a83a2a', windows: 2, decor: true },
+  { id: 'casa-azzurra', porta: true, label: '', x0: 22.4, z0: 77.46, w: 5.4, d: 8.54, h: 2.8, wall: '#a8c8e0', roof: '#8a3a2a', windows: 2, decor: true },
+  { id: 'tabacchi', porta: -1.4, label: 'TABACCHI', x0: 38.6, z0: 62.03, w: 5.6, d: 10.37, h: 2.8, wall: '#f0e0b0', roof: '#b8432e', windows: 1, decor: true },
+  { id: 'municipio', porta: true, label: 'MUNICIPIO', x0: 25, z0: 38, w: 5.8, d: 11.4, h: 3.2, wall: '#e8dcc0', roof: '#8a3a2a', windows: 1, decor: true }, // ufficio multe (src/vigilessa.js)
+  { id: 'paradiso', label: 'NIGHT WELCOME', x0: 46, z0: 56.14, w: 6, d: 10.26, h: 3, wall: '#6a3a7a', roof: '#2a2030', windows: 1, decor: true }, // svago serale (src/paradiso.js)
+  { id: 'tettoia', label: '', x0: 87.6, z0: 57.99, w: 5.8, d: 7.01, h: 2.2, wall: 'legno', roof: '#6a7078', windows: 0, decor: true, noDoor: true },
   // cascine dei vicini (GDD 19.5): la logica è in src/cascine.js, i dati in src/data/vicini.js
-  { id: 'cascina-patata', porta: -0.99, label: 'CASCINA DEL POTATO', x0: 99.09, z0: 36, w: 5.8, d: 3, h: 2.8, wall: '#e0c48a', roof: '#a8462e', windows: 2, decor: true },
-  { id: 'cascina-postino', porta: true, label: 'CASCINA DEL POSTMAN', x0: 32.9, z0: 36, w: 7.2, d: 3, h: 2.8, wall: '#f0d8b8', roof: '#8a3a2a', windows: 2, decor: true },
-  { id: 'ranch-frank', porta: true, label: 'RANCH MISTER FRANK', x0: 141, z0: 35, w: 7, d: 3, h: 3, wall: 'legno', roof: '#7a2a22', windows: 2, decor: true },
+  { id: 'cascina-patata', porta: -0.99, label: 'CASCINA DEL POTATO', x0: 99.09, z0: 28.29, w: 5.8, d: 10.71, h: 2.8, wall: '#e0c48a', roof: '#a8462e', windows: 2, decor: true },
+  { id: 'cascina-postino', porta: true, label: 'CASCINA DEL POSTMAN', x0: 32.9, z0: 28.42, w: 7.2, d: 10.58, h: 2.8, wall: '#f0d8b8', roof: '#8a3a2a', windows: 2, decor: true },
+  { id: 'ranch-frank', porta: true, label: 'RANCH MISTER FRANK', x0: 141, z0: 28.08, w: 7, d: 10.42, h: 3, wall: 'legno', roof: '#7a2a22', windows: 2, decor: true },
   // Parco Oglio (src/parco.js) e stalla (src/stalla.js)
   // Cascina dei Salici (src/azienda.js): abbandonata finché Garonio non la compra in comune
-  { id: 'salici-casa', porta: -0.95, label: 'CASCINA DEI SALICI', x0: 75.55, z0: 31.8, w: 6.8, d: 3, h: 2.8, wall: '#e0d0a8', roof: '#9a4a32', windows: 2, decor: true },
-  { id: 'salici-porcilaia', porta: true, label: 'PORCILAIA', x0: 83.7, z0: 30.6, w: 9.6, d: 4, h: 2.4, wall: 'metallo', roof: '#7a4a32', windows: 0, decor: true },
-  { id: 'salici-stalla', porta: -0.51, label: 'STALLA', x0: 89.61, z0: 39.2, w: 6.4, d: 3, h: 2.4, wall: 'legno', roof: '#6a5a3a', windows: 1, decor: true },
-  { id: 'salici-pollaio', porta: -0.43, label: 'POLLAIO', x0: 84.83, z0: 38.7, w: 3.6, d: 3, h: 2.0, wall: 'legno', roof: '#8a6a3a', windows: 0, decor: true },
+  { id: 'salici-casa', porta: true, label: 'CASCINA DEI SALICI', x0: 75.5, z0: 28.39, w: 5, d: 7.91, h: 2.8, wall: '#e0d0a8', roof: '#9a4a32', windows: 2, decor: true },
+  { id: 'salici-porcilaia', porta: true, label: 'PORCILAIA', x0: 84.75, z0: 28.32, w: 7.5, d: 6.28, h: 2.4, wall: 'metallo', roof: '#7a4a32', windows: 0, decor: true },
+  { id: 'salici-stalla', porta: -0.4, label: 'STALLA', x0: 89, z0: 36.39, w: 5, d: 5.81, h: 2.4, wall: 'legno', roof: '#6a5a3a', windows: 1, decor: true },
+  { id: 'salici-pollaio', porta: -0.43, label: 'POLLAIO', x0: 83.53, z0: 37.23, w: 3.6, d: 4.47, h: 2.0, wall: 'legno', roof: '#8a6a3a', windows: 0, decor: true },
   // Consorzio agrario di Mister Rodella (src/consorzio.js): mangimi, sementi gratis, trattori
-  { id: 'consorzio', porta: -0.45, label: 'CONSORZIO RODELLA', x0: 97.15, z0: 44.8, w: 5.6, d: 3, h: 3.4, wall: 'metallo', roof: '#2a6a3a', windows: 1, decor: true },
-  { id: 'cascina-oglio', porta: true, label: 'CASCINA DEL CAMPER', x0: 46.4, z0: 86, w: 7.6, d: 3, h: 2.8, wall: '#d8c08a', roof: '#8a4a2a', windows: 2, decor: true },
-  { id: 'casotto-guardie', porta: -0.5, label: 'GUARDIE DEL PARCO', x0: 109.6, z0: 86.8, w: 10, d: 3, h: 2.8, wall: 'legno', roof: '#3a5a2a', windows: 1, decor: true },
+  { id: 'consorzio', porta: -0.45, label: 'CONSORZIO RODELLA', x0: 106.75, z0: 38.99, w: 5.6, d: 8.81, h: 3.4, wall: 'metallo', roof: '#2a6a3a', windows: 1, decor: true },
+  { id: 'cascina-oglio', porta: true, label: 'CASCINA DEL CAMPER', x0: 46.4, z0: 77.78, w: 7.6, d: 11.22, h: 2.8, wall: '#d8c08a', roof: '#8a4a2a', windows: 2, decor: true },
+  { id: 'casotto-guardie', porta: -0.4, label: 'GUARDIE DEL PARCO', x0: 119.6, z0: 82.92, w: 8, d: 6.88, h: 2.8, wall: 'legno', roof: '#3a5a2a', windows: 1, decor: true },
   // Fuel l'Havana, il benzinaio sulla provinciale (src/benzinaio.js): chiosco con la cassa, la pensilina è uno sprite
-  { id: 'benzinaio', label: "FUEL L'HAVANA", x0: 110.03, z0: 60.5, w: 5.6, d: 3, h: 2.8, wall: '#f2dca8', roof: '#2aa8a0', windows: 1, decor: true, noDoor: true },
-  { id: 'stalla', porta: -1.3, label: 'STALLA', x0: 107.8, z0: 77.5, w: 10, d: 4, h: 3, wall: 'legno', roof: '#7a4a26', windows: 0, decor: true },
+  { id: 'benzinaio', label: "FUEL L'HAVANA", x0: 108.69, z0: 56.09, w: 5.6, d: 12.21, h: 2.8, wall: '#f2dca8', roof: '#2aa8a0', windows: 1, decor: true, noDoor: true },
+  { id: 'stalla', porta: -1.3, label: 'STALLA', x0: 107.8, z0: 77.63, w: 10, d: 3.87, h: 3, wall: 'legno', roof: '#7a4a26', windows: 0, decor: true },
 ];
 
 // ---------- Oggetti di scena ----------
@@ -199,9 +199,9 @@ export const LANDMARKS = [
   { name: 'Potato', x: 101, z: 36.5 }, { name: 'Postman', x: 36.5, z: 36.5 }, { name: 'Frank', x: 144.5, z: 35.5 },
   { name: 'Chiesa', x: 6.5, z: 71 }, { name: 'Farmacia', x: 16.5, z: 72 }, { name: 'Dottore', x: 26, z: 70 }, { name: 'Bella Napoli', x: 33.5, z: 70 },
   { name: 'Kebab', x: 19.6, z: 47.5 }, { name: 'Zeno', x: 56, z: 47.4 }, { name: 'Palestra', x: 64.5, z: 47.5 }, { name: 'Castello', x: 10, z: 94.5 },
-  { name: 'Parco Oglio', x: 96, z: 104 }, { name: 'Vecchio Camper', x: 53, z: 86.5 }, { name: 'Guardie', x: 111.5, z: 87.5 }, { name: 'Stalla', x: 108, z: 80 },
+  { name: 'Parco Oglio', x: 96, z: 104 }, { name: 'Vecchio Camper', x: 53, z: 86.5 }, { name: 'Guardie', x: 122, z: 87.5 }, { name: 'Stalla', x: 108, z: 80 },
   { name: 'Cascina dei Salici', x: 84, z: 34 },
-  { name: 'Consorzio Rodella', x: 102.5, z: 49 },
+  { name: 'Consorzio Rodella', x: 108.8, z: 43 },
   { name: "Fuel l'Havana", x: 108.5, z: 60 },
 ];
 
@@ -245,22 +245,30 @@ export function buildTileGrid() {
       }
     }
   }
-  // vialetti in pietra: dalla porta di ogni edificio giù fino alla strada, all'aia o al marciapiede più vicino
-  // (stessa pietra chiara dei basamenti dei disegni, così l'edificio continua nel terreno)
+  // vialetti in pietra: dalla porta di ogni edificio fino alla strada, all'aia o alla piazza più vicina
+  // (ricerca in ampiezza sull'erba, giù per prima; largo 2, la stessa pietra chiara dei basamenti dei disegni)
+  const dentro = (x, z) => BUILDINGS.some(o => x + 1 > o.x0 && x < o.x0 + o.w && z + 1 > o.z0 && z < o.z0 + o.d);
   for (const b of BUILDINGS) {
     if (b.noDoor || ['campanile', 'torre-sx', 'torre-dx'].includes(b.id)) continue;
     const dx = b.x0 + b.w / 2 + (typeof b.porta === 'number' ? b.porta : 0);
-    const xs = [Math.floor(dx - 0.5), Math.floor(dx + 0.5)].filter(x => x >= 0 && x < MAP_W);
-    const z0 = Math.ceil(b.z0 + b.d);
-    let fine = -1;
-    for (let z = z0; z < Math.min(MAP_H, z0 + 10); z++) {
-      const ch = xs.map(x => grid[z][x]);
-      if (BUILDINGS.some(o => o !== b && xs.some(x => x + 1 > o.x0 && x < o.x0 + o.w) && z + 1 > o.z0 && z < o.z0 + o.d)) break;   // c'è un altro edificio in mezzo
-      if (ch.every(c => c === 'g')) continue;
-      if (ch.some(c => 'apqb'.includes(c))) fine = z;
-      break;
+    const x0 = Math.floor(dx - 0.5), z0 = Math.ceil(b.z0 + b.d);
+    if (x0 < 0 || x0 >= MAP_W - 1 || z0 >= MAP_H) continue;
+    const prima = new Map([[x0 + ',' + z0, null]]), coda = [[x0, z0]];
+    let fine = null;
+    while (coda.length && !fine) {
+      const [x, z] = coda.shift();
+      if ('apqb'.includes(grid[z][x]) || 'apqb'.includes(grid[z][x + 1])) { fine = [x, z]; break; }
+      for (const [ax, az] of [[x, z + 1], [x - 1, z], [x + 1, z], [x, z - 1]]) {
+        const k = ax + ',' + az;
+        if (prima.has(k) || ax < 0 || ax >= MAP_W - 1 || az < 0 || az >= MAP_H || Math.abs(az - z0) > 14 || Math.abs(ax - x0) > 24) continue;
+        const ok = c => c === 'g' || 'apqb'.includes(c);
+        if (!ok(grid[az][ax]) || !ok(grid[az][ax + 1]) || dentro(ax, az) || dentro(ax + 1, az)) continue;
+        prima.set(k, [x, z]); coda.push([ax, az]);
+      }
     }
-    if (fine - z0 >= 2) for (let z = z0; z < fine; z++) for (const x of xs) grid[z][x] = 'q';   // (un pezzetto solo sembrava un tombino)
+    if (!fine) continue;
+    for (let c = prima.get(fine[0] + ',' + fine[1]); c; c = prima.get(c[0] + ',' + c[1]))
+      for (const x of [c[0], c[0] + 1]) if (grid[c[1]][x] === 'g') grid[c[1]][x] = 'q';
   }
   return grid;
 }
