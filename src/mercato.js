@@ -52,11 +52,7 @@ export class Mercato {
       const solido = { x0: b.x - hw + 0.1, z0: b.z - 0.9, x1: b.x + hw - 0.1, z1: b.z + 0.15 };
       this.banchi.push({ def: b, key, banco, a, solido, t: Math.random() * 3 });
     }
-    // cartello sempre visibile all'angolo della piazzola
-    const c = PIX.signpost('MERCATO');
-    const cs = W.sprite(c, { w: c.width / (c.ppu || PIX.PX), h: c.height / (c.ppu || PIX.PX) });
-    cs.position.set(M.cartello.x, 0, M.cartello.z); W.scene.add(cs);
-    W.solids.push({ x0: M.cartello.x - 0.1, z0: M.cartello.z - 0.1, x1: M.cartello.x + 0.1, z1: M.cartello.z + 0.1 });
+    // (niente più cartello stradale verde all'angolo della piazzola)
 
     g.bersagli.push(() => this._bersaglio());
     g.on('nuovoGiorno', ({ day }) => this._nuovoGiorno(day));
