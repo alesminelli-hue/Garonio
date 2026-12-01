@@ -309,3 +309,27 @@ export const SALUTI_GIGANTE = [
   "Il gallo ha cantato tre volte. Alla quarta ti tiro il secchio.",
   "Ti ho portato il caffè. Scherzo. Alzati.",
 ];
+
+// Missione fallita: alla scadenza il Gigante fa scegliere.
+//  - rifare la giornata dalla mattina stessa (si perde quello che hai fatto oggi)
+//  - tenere la giornata: niente paga, sgridata di Mister Mountain, e la mattina dopo
+//    il Gigante ridà la stessa missione come «recupero», pagata solo una parte.
+//    paga     frazione della paga normale (0.5 = metà)
+//    scelta   domanda del Gigante alla scadenza ({missione} = testo della missione)
+//    rifai, tieni  le due risposte ({paga} = paga ridotta di domani)
+//    ricomincia    frase quando si riparte dalla mattina
+//    avviso   messaggio se tieni la giornata
+//    annuncio come il Gigante apre la mattina del recupero ({paga} = paga ridotta)
+export const MISSIONE_RECUPERO = {
+  paga: 0.5,
+  scelta: "Garonio. Oggi: «{missione}». Fatto? No. Allora scegli: rifai la giornata da stamattina, oppure te la tieni così e domani me la rifai a metà paga.",
+  rifai: 'Rifaccio la giornata da stamattina',
+  tieni: 'Tengo la giornata (domani recupero a {paga}€)',
+  ricomincia: 'La giornata ricomincia da capo, dalla mattina. Come se niente fosse. Quasi.',
+  avviso: 'Missione fallita: niente paga. Domani il Gigante te la ridà, a metà prezzo.',
+  annuncio: [
+    "Ieri non l'hai fatta. Oggi la rifai, e ti pago la metà: {paga}€. Il resto è il prezzo della figuraccia.",
+    "Ti ricordi ieri? Io sì. Stessa roba, metà paga: {paga}€.",
+    "Debito di ieri. Lo saldi oggi, a {paga}€. Lo sconto lo faccio a me, non a te.",
+  ],
+};

@@ -59,7 +59,7 @@ Regola chiave: **lavorare stanca e stressa, riposare costa tempo**. Il giocatore
 - Il giocatore lavora tra orto, galline, campi, maiali e officina.
 - Può andare al bar o a riposare quando vuole, ma il tempo scorre.
 - Alla scadenza: missione riuscita → soldi ed esperienza. Missione fallita → **arriva Mister Mountain** (stress molto alto).
-- **Giornata da rifare**: se la missione del giorno è fallita, quando la giornata finisce (letto, mezzanotte o svenimento) non si passa al giorno dopo. Il Gigante lo dice chiaro e si riparte da capo dalla mattina stessa, con la stessa missione e lo stato di quella mattina (copia «alba» salvata al risveglio, in `src/salvataggi.js`).
+- **Missione fallita, si sceglie subito**: quando la missione del giorno scade senza essere finita, il Gigante fa scegliere a Garonio. *Rifaccio la giornata*: si riparte subito dalla mattina stessa, con la stessa missione e lo stato di quella mattina (copia «alba» salvata al risveglio, in `src/salvataggi.js`), perdendo solo il pezzo di giornata fino alla scadenza. *Tengo la giornata*: non si perde niente, niente paga, sgridata di Mister Mountain, e la mattina dopo il Gigante ridà la stessa missione come «recupero» a metà paga (se quel giorno c'è una missione fissa della storia, il recupero slitta al primo giorno libero). Testi e frazione di paga in `MISSIONE_RECUPERO` (`src/data/missioni.js`).
 - 22:00 in poi: a casa a dormire, oppure uscita serale (bar, svago).
 
 ### Ciclo lungo

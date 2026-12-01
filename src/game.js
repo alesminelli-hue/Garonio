@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import * as PIX from './pixel.js';
 import { AREAS, BUILDINGS } from './world.js';
-import { MISSIONI, MISSIONI_FISSE, SALUTI_GIGANTE } from './data/missioni.js';
+import { MISSIONI, MISSIONI_FISSE, SALUTI_GIGANTE, MISSIONE_RECUPERO } from './data/missioni.js';
 import { INTRO, STORIA, GIGANTE, MOUNTAIN, CASA, OFFICINA, BAR, NOMI } from './data/dialoghi.js';
 import { pick, fill, pagina, pagine, ora, variabiliMissione } from './racconto.js';
 import { PLACES, MAP_VERSION, coopSpot } from './map.js';
@@ -246,7 +246,7 @@ export class Game {
     this.trucchi = new Trucchi(this); this.trucchi.init();
 
     if (!this.s.introDone) await this.intro();
-    else if (this.s.rifaiGiornata) { // giornata ricominciata da capo (vedi _rifaiGiornata)
+    else if (this.s.rifaiGiornata) { // giornata ricominciata da capo (vedi _missioneFallita)
       delete this.s.rifaiGiornata;
       this.ui.toast(`Giorno ${this.s.day}, di nuovo. Stavolta vedi di non sbagliare.`, 'bad');
       if (this.s.mission) await this._announceMission(); else await this.morning();
@@ -290,6 +290,20 @@ export class Game {
   _pickMission() {
     const s = this.s, plants = this._plants().length;
     const fixed = MISSIONI_FISSE[s.day];
+    // missione di recupero: ieri è andata male, il Gigante ti ridà la stessa (a metà paga).
+    // Le missioni fisse della storia hanno la precedenza: il recupero slitta al primo giorno libero.
+    const rec = fixed ? null : s.recupero;
+    if (rec) delete s.recupero;
+    if (rec && MISSIONI[rec.id]) {
+      const m = MISSIONI[rec.id];
+      let n = rec.n;
+      if (m.limite === 'piante') n = Math.min(n, plants);
+      if (m.limite === 'uova') n = Math.min(n, s.eggs.length + (s.fedYesterday ? 2 : 1));
+      this._newMission(rec.id, Math.max(1, n));
+      s.mission.pay = Math.ceil(m.paga * MISSIONE_RECUPERO.paga);
+      s.mission.recupero = true;
+      return;
+    }
     let id = fixed?.id;
     if (!id) {
       const pool = Object.entries(MISSIONI).filter(([, m]) => (m.daGiorno || 1) <= s.day && plants >= (m.servePiante || 0) && (this.stagioni?.missionePossibile(m) ?? true));
@@ -311,7 +325,8 @@ export class Game {
 
   async _announceMission() {
     const m = this.s.mission, d = MISSIONI[m.id], v = variabiliMissione(m);
-    await this.ui.dialog([pagina({ chi: 'gigante', testo: `${pick(SALUTI_GIGANTE)} ${fill(pick(d.richieste), v)} ${d.consiglio}` })]);
+    const apertura = m.recupero ? fill(pick(MISSIONE_RECUPERO.annuncio), { paga: m.pay }) : pick(SALUTI_GIGANTE);
+    await this.ui.dialog([pagina({ chi: 'gigante', testo: `${apertura} ${fill(pick(d.richieste), v)} ${d.consiglio}` })]);
   }
 
   // ---------- Ciclo principale ----------
@@ -432,8 +447,27 @@ export class Game {
       m.failed = true;
       this.emit('missioneFallita', { id: m.id });
       if (this.abilita.perdona()) return;   // Furbizia 4: il Gigante «non vede» la prima missione fallita della settimana
-      this.mountain('missione', d?.stressFallimento ?? 30, d && fill(pick(d.rimprovero), variabiliMissione(m)));
+      this._missioneFallita(m, d);
     }
+  }
+
+  // Missione scaduta: subito, il Gigante fa scegliere a Garonio.
+  //  - «Rifaccio la giornata»: si riparte dalla mattina stessa (copia «alba»), si perde solo il pezzo di oggi.
+  //  - «Tengo la giornata»: niente si perde, sgridata di Mister Mountain, e domani la stessa missione
+  //    torna come recupero a paga ridotta (vedi MISSIONE_RECUPERO in src/data/missioni.js).
+  async _missioneFallita(m, d) {
+    const s = this.s, alba = Salvataggi.leggiAlba(), R = MISSIONE_RECUPERO;
+    let rifai = false;
+    if (alba && alba.day === s.day) {
+      await this.ui.dialog([{ ...pagina({ chi: 'gigante', testo: fill(R.scelta, { missione: m.text }) }), choices: [
+        { label: R.rifai, fn: () => { rifai = true; return null; } },
+        { label: fill(R.tieni, { paga: Math.ceil((MISSIONI[m.id]?.paga ?? m.pay) * R.paga) }), fn: null },
+      ] }]);
+    }
+    if (rifai) return this._rifaiGiornata();
+    s.recupero = { id: m.id, n: m.n };
+    this.ui.toast(R.avviso, 'bad');
+    await this.mountain('missione', d?.stressFallimento ?? 30, d && fill(pick(d.rimprovero), variabiliMissione(m)));
   }
 
   // ---------- Azioni ----------
@@ -764,16 +798,12 @@ export class Game {
     Salvataggi.scriviAlba(this.s);
   }
 
-  // La missione del giorno è saltata: a fine giornata si riparte da capo, dalla mattina stessa.
   // Ricarica la pagina con la copia dell'alba (stessa missione, soldi e stato di quella mattina).
   async _rifaiGiornata() {
-    const s = this.s, alba = Salvataggi.leggiAlba();
-    if (!s.mission?.failed || !alba || alba.day !== s.day) return false;
+    const alba = Salvataggi.leggiAlba();
+    if (!alba || alba.day !== this.s.day) return false;
     this.locked = true;
-    await this.ui.dialog(pagine([
-      { chi: 'gigante', testo: `Garonio. Oggi: «${s.mission.text}». Fatto? No. Allora la giornata non conta: domani non arriva finché non la fai giusta.` },
-      { testo: 'La giornata ricomincia da capo, dalla mattina. Come se niente fosse. Quasi.' },
-    ]));
+    await this.ui.dialog(pagine([{ testo: MISSIONE_RECUPERO.ricomincia }]));
     await this.ui.fade(true);
     alba.rifaiGiornata = true;
     Salvataggi.scrivi(Salvataggi.attivo(), alba);
@@ -783,7 +813,6 @@ export class Game {
 
   async sleep(forced = false, fainted = false) {
     if (this.locked) return;
-    if (await this._rifaiGiornata()) return;
     this.locked = true;
     const s = this.s;
     await this.ui.fade(true);
