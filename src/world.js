@@ -448,12 +448,8 @@ export class World {
         cap.position.set(p.x, p.h + p.r * 0.4, p.z);
         this.scene.add(body, cap);
         this.solids.push({ x0: p.x - p.r, z0: p.z - p.r * 0.8, x1: p.x + p.r, z1: p.z + p.r * 0.8 });
-      } else if (p.kind === 'cartello') {
-        const c = PIX.signpost(p.text);
-        const s = this.sprite(c, { w: c.width / (c.ppu || PIX.PX), h: c.height / (c.ppu || PIX.PX) });
-        s.position.set(p.x, 0, p.z); this.scene.add(s);
-        this.solids.push({ x0: p.x - 0.1, z0: p.z - 0.1, x1: p.x + 0.1, z1: p.z + 0.1 });
       }
+      // i cartelli stradali verdi (kind: 'cartello') non si disegnano più: gli edifici hanno già insegne e cartelli
     }
     this._arrediFogli();
   }
