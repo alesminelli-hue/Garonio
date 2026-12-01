@@ -2,11 +2,14 @@
 // I dati stanno in src/data/vicini.js, le missioni in src/data/secondarie.js (da: 'gigante', truffaldina: true).
 //
 // Cosa fa:
-//  - sulla mappa: pozzo di Frank, alberi del confine, paletti del Postman, erpice del Potato, cani con la cuccia, garzoni;
+//  - sulla mappa: pozzo di Frank, alberi del confine, paletti del Postman, attrezzi da «prendere in prestito»
+//    (erpice, sella, binocolo), patate e zucche da rubare, punti da cui spiare, cani con la cuccia, garzoni;
 //  - i vicini fanno battute quando Garonio passa e hanno scelte in più nel dialogo (patate, voci, mais);
 //  - il Gigante offre le truffe nel suo dialogo (talkGigante in game.js chiama scelteGigante());
 //  - durante una truffa: coni di vista e udito di vicino, cane e garzone, rumore delle azioni, sospetto;
-//    se arriva a 1 il vicino ti scopre: scusa, bugia, fuga o rissa.
+//    se arriva a 1 il vicino ti scopre: scusa, bugia, fuga o rissa;
+//  - finite tutte le truffe, il Gigante le ripropone con una variante (VARIANTI_TRUFFA): una condizione
+//    da rispettare o una difficoltà in più, con un premio extra.
 //
 // API (game.cascine):
 //   target()            bersaglio del tasto E (lo chiama game._findTarget, a piedi e alla guida)
@@ -16,6 +19,7 @@
 //   offri(id)           (console) fa offrire subito una truffa precisa dal Gigante
 //
 // Eventi mandati (vedi src/eventi.js): truffa { tipo, vicino } · alberoAbbattuto { vicino } · palettoSpostato { vicino }
+//   refurtiva { vicino } (una patata o una zucca rubata)
 //   truffaScoperta { vicino, missione, esito }. La multa la fa la Vigilessa (game.vigilessa.multa('truffa')).
 import * as THREE from 'three';
 import { gira, guarda } from './sguardo.js';
@@ -26,7 +30,7 @@ import { PNG } from './data/png.js';
 import { AREAS } from './map.js';
 import {
   VICINI, BERSAGLI, RUMORE, SOSPETTO, DURATE, MULTA_TRUFFA, OGGETTI_TRUFFA, COMMERCI, VOCI, GIGANTE_TRUFFE,
-  SCUSE, MOUNTAIN_TRUFFA, NEMICI_CASCINE, PARLA_GARZONI, CANE_CAREZZE,
+  SCUSE, MOUNTAIN_TRUFFA, NEMICI_CASCINE, PARLA_GARZONI, CANE_CAREZZE, VARIANTI_TRUFFA,
 } from './data/vicini.js';
 import { pick, pagina } from './racconto.js';
 
@@ -85,6 +89,25 @@ const erpice = () => canvas(26, 14, P => {
   P('#c84a2a', 1, 2, 24, 3); P('#c84a2a', 1, 2, 3, 8); P('#c84a2a', 22, 2, 3, 8); P('#a83a22', 1, 7, 24, 2);
   for (let x = 3; x < 24; x += 3) P('#6a6a72', x, 9, 1, 4);
 });
+const sella = () => canvas(20, 14, P => {
+  P('#7a4422', 2, 3, 16, 6); P('#9a5a2e', 3, 2, 14, 2); P('#5a3018', 1, 1, 3, 4); P('#5a3018', 16, 1, 3, 3);
+  P('#c8a050', 9, 3, 2, 2); P('#6a3a1c', 4, 9, 2, 4); P('#6a3a1c', 14, 9, 2, 4); P('#a8a8b0', 3, 12, 4, 2); P('#a8a8b0', 13, 12, 4, 2);
+});
+const binocolo = () => canvas(14, 10, P => {
+  P('#2a2a32', 1, 2, 5, 7); P('#2a2a32', 8, 2, 5, 7); P('#4a4a56', 5, 4, 4, 2);
+  P('#8ab8e0', 2, 3, 3, 2); P('#8ab8e0', 9, 3, 3, 2); P('#6a3a2a', 3, 0, 8, 1);
+});
+// patate: ciuffo verde sulla terra (0) o buca scavata (1)
+const patate = buca => canvas(14, 10, P => {
+  if (buca) { P('#5a3a22', 2, 5, 10, 4); P('#3a2414', 4, 6, 6, 2); P('#7a5432', 0, 7, 3, 2); P('#7a5432', 11, 7, 3, 2); return; }
+  P('#7a5432', 2, 6, 10, 4); P('#4a9a3a', 5, 1, 2, 5); P('#5ab04a', 3, 2, 2, 4); P('#5ab04a', 8, 2, 2, 4); P('#3a7a2a', 10, 3, 2, 3);
+  P('#c8a060', 4, 8, 2, 1);
+});
+const zucca = colta => canvas(18, 14, P => {
+  if (colta) { P('#3a7a2a', 7, 9, 4, 3); P('#5ab04a', 4, 11, 10, 2); return; }
+  P('#d8701e', 1, 4, 16, 9); P('#f08a2a', 3, 3, 12, 2); P('#b85a14', 5, 5, 1, 7); P('#b85a14', 12, 5, 1, 7); P('#f8a84a', 7, 5, 3, 2);
+  P('#3a7a2a', 8, 0, 2, 4); P('#5ab04a', 10, 1, 4, 2);
+});
 const spruzzo = f => canvas(16, 12, P => { for (let i = 0; i < 7; i++) P(i % 2 ? '#8ad0ff' : '#c8ecff', (i * 5 + f * 3) % 15, ((i * 7 + f * 4) % 9) + 1, 2, 2); });
 function bubble(text, bg = '#fff') {
   const [c, g] = PIX.makeCanvas(14, 12);
@@ -114,14 +137,18 @@ export class Cascine {
     const s = this.s;
     s.flags.cascine ??= {};
     const f = s.flags.cascine;
-    f.alberi ??= {}; f.paletti ??= []; f.erpice ??= 'patata'; f.calmi ??= {}; f.creduto ??= {};
+    f.alberi ??= {}; f.paletti ??= []; f.calmi ??= {}; f.creduto ??= {};
+    // dove sono gli attrezzi da «prendere in prestito»: id del vicino (a casa sua) | 'garonio' (in spalla) | 'tettoia'
+    f.prestiti ??= { erpice: f.erpice || 'patata' }; delete f.erpice;
+    for (const [k, P] of Object.entries(BERSAGLI.prestiti)) f.prestiti[k] ??= P.vicino;
+    f.raccolto ??= {}; f.varianti ??= {};
     f.voci ??= {}; f.prossimaDopo ??= 0; f.conta ??= 0; f.pompa ??= 0; f.bollita ??= 0;
     // le repliche delle truffe («base@n») si registrano solo quando il Gigante le offre: ricaricando la partita
     // quella in corso (o già finita) va registrata di nuovo, se no resta una missione senza definizione
     const Q = this.game.quests, st = s.quests || {};
     for (const id of [...Object.keys(st.attive || {}), ...(st.fatte || []), ...(st.fallite || [])]) {
       const base = id.split('@')[0];
-      if (id.includes('@') && !Q.defs[id] && Q.defs[base]) Q.aggiungi(id, { ...Q.defs[base], requisiti: {}, ripetuta: true });
+      if (id.includes('@') && !Q.defs[id] && Q.defs[base]) this._replica(id, base);
     }
     for (const v of Object.keys(VICINI)) this.sospetto[v] = 0;
 
@@ -137,7 +164,11 @@ export class Cascine {
     g.bersagli?.push(() => this.target());
     g.moduli?.push({ animate: dt => this.update(dt) });
     g.on('nuovoGiorno', () => this._nuovoGiorno());
-    g.on('secondaria', d => { if (d.stato === 'fatta' || d.stato === 'fallita') this._fine(d.id, d.stato); });
+    g.on('secondaria', d => {
+      if (d.stato === 'fatta' || d.stato === 'fallita') this._fine(d.id, d.stato);
+      // per le varianti «di notte» ed «entro domattina» conta quando hai finito il lavoro
+      if (d.stato === 'pronta' && this.f.var && this.game.quests.defs[d.id]?.truffaldina) this.f.var.pronta ??= this._now();
+    });
   }
 
   // ---------- costruzione degli oggetti di scena ----------
@@ -174,10 +205,24 @@ export class Cascine {
       this.paletti.push(p); this._mostraPaletto(p);
     });
 
-    // erpice del Potato
-    const E = BERSAGLI.prestito;
-    this.erpice = add(PIX.toTexture(erpice()), 1.6, 0.85, E.x, E.z);
-    this._mostraErpice();
+    // attrezzi da «prendere in prestito»
+    const disegni = { erpice: [erpice, 1.6, 0.85], sella: [sella, 1.25, 0.9], binocolo: [binocolo, 0.7, 0.5] };
+    this.prestiti = {};
+    for (const [k, E] of Object.entries(BERSAGLI.prestiti)) {
+      const [fn, w, h] = disegni[k] || disegni.erpice;
+      this.prestiti[k] = add(PIX.toTexture(fn()), w, h, E.x, E.z);
+      this._mostraPrestito(k);
+    }
+
+    // raccolto da rubare (patate del Potato, zucche di Frank)
+    this.raccolto = [];
+    const texR = { patate: [0, 1].map(b => PIX.toTexture(patate(b))), zucca: [0, 1].map(b => PIX.toTexture(zucca(b))) };
+    for (const [vic, Rc] of Object.entries(BERSAGLI.raccolto)) Rc.punti.forEach(([x, z], i) => {
+      const [w, h] = Rc.sprite === 'zucca' ? [1.1, 0.85] : [0.9, 0.62];
+      const r = { id: `${vic}:${i}`, vicino: vic, x: x + 0.5, z: z + 0.5, tex: texR[Rc.sprite] };
+      r.spr = add(r.tex[0], w, h, r.x, r.z);
+      this.raccolto.push(r); this._mostraRaccolto(r);
+    });
 
     // cani e cucce
     for (const [vic, V] of Object.entries(VICINI)) {
@@ -236,12 +281,23 @@ export class Cascine {
     p.spostato = this.f.paletti.includes(p.i);
     p.spr.position.x = p.x0 + (p.spostato ? BERSAGLI.paletti.sposta : 0);
   }
-  _mostraErpice() {
-    const E = BERSAGLI.prestito, where = this.f.erpice;
-    this.erpice.visible = where !== 'garonio';
-    if (where === 'tettoia') this.erpice.position.set(E.tettoia.x, 0, E.tettoia.z - 0.6);
-    else this.erpice.position.set(E.x, 0, E.z);
+  _mostraPrestito(k) {
+    const E = BERSAGLI.prestiti[k], T = BERSAGLI.tettoia, where = this.f.prestiti[k], spr = this.prestiti[k];
+    spr.visible = where !== 'garonio';
+    // sotto la tettoia gli attrezzi rubati stanno uno accanto all'altro
+    const i = Object.keys(BERSAGLI.prestiti).indexOf(k);
+    if (where === 'tettoia') spr.position.set(T.x - 1.6 + i * 1.6, 0, T.z - 0.6);
+    else spr.position.set(E.x, 0, E.z);
   }
+  _mostraRaccolto(r) {
+    r.preso = this.f.raccolto[r.id] != null;
+    r.spr.material.map = r.tex[r.preso ? 1 : 0];
+  }
+  // quale attrezzo chiede la missione di tipo «prestito»
+  _oggettoPrestito(def) { return def.oggetto || 'erpice'; }
+  _variante(def) { return VARIANTI_TRUFFA[def?.variante]; }
+  // la variante attiva vale per questo vicino?
+  _sfida(tipo, vic) { const t = this.attiva(); return !!t && t.a.stato === 'attiva' && t.def.vicino === vic && t.def.variante === tipo; }
 
   // ---------- nemici per la rissa ----------
   _registraNemici() {
@@ -275,13 +331,25 @@ export class Cascine {
     const basi = Object.entries(Q.defs).filter(([id, d]) => d.truffaldina && d.da === 'gigante' && !id.includes('@'));
     const nuova = basi.find(([id, d]) => !Q.stato(id) && Q._requisiti(d));
     if (nuova) return nuova[0];
-    // tutte fatte: il Gigante ne ripropone una a caso (missione ripetibile)
+    // tutte fatte: il Gigante ne ripropone una a caso (missione ripetibile), mai una delle ultime tre,
+    // e ci aggiunge una variante (condizione o difficoltà in più, con premio extra)
     const pool = basi.filter(([id, d]) => Q._requisiti(d));
     if (!pool.length) return null;
-    const [base, d] = pool[(this.s.day + this.f.conta) % pool.length];
-    const id = `${base}@${this.f.conta + 1}`;
-    if (!Q.defs[id]) Q.aggiungi(id, { ...d, requisiti: {}, ripetuta: true });
+    const id0 = `@${this.f.conta + 1}`, gia = Object.keys(Q.defs).find(k => k.endsWith(id0) && !Q.stato(k));
+    if (gia) return gia;   // già scelta (il giocatore l'ha rifiutata): resta quella fino al prossimo lavoretto
+    const ultime = this.f.ultime || [], ultimeV = this.f.ultimeVarianti || [];
+    const scelta = pool.filter(([id]) => !ultime.includes(id));
+    const [base] = pick(scelta.length ? scelta : pool);
+    const id = `${base}${id0}`;
+    const vari = Object.entries(VARIANTI_TRUFFA).filter(([k, v]) => !ultimeV.includes(k) && (!v.soloGarzone || VICINI[Q.defs[base].vicino]?.garzone));
+    this.f.varianti[id] = pick(vari)[0];
+    this._replica(id, base);
     return id;
+  }
+  // registra la replica «base@n» di una truffa, con la sua variante
+  _replica(id, base) {
+    const Q = this.game.quests, d = Q.defs[base], variante = this.f.varianti?.[id], v = VARIANTI_TRUFFA[variante];
+    Q.aggiungi(id, { ...d, premio: { ...d.premio }, requisiti: {}, ripetuta: true, variante, titolo: v ? `${d.titolo} (⭐ ${v.nome})` : d.titolo });
   }
   offri(id) { this._forzata = id; this.f.prossimaDopo = 0; return this.prossima(); }
 
@@ -289,7 +357,12 @@ export class Cascine {
     const Q = this.game.quests, T = GIGANTE_TRUFFE, t = this.attiva();
     const gig = testo => pagina({ chi: 'gigante', testo });
     if (t && t.a.stato === 'pronta') {
-      return [{ label: `✅ Riscuoti: ${t.def.titolo}`, fn: () => { Q.completa(t.id); return [gig(T.riuscita)]; } }];
+      return [{ label: `✅ Riscuoti: ${t.def.titolo}`, fn: () => {
+        const v = this._variante(t.def), extra = v && this._bonusOk(t.def) ? Math.round(t.def.premio.soldi * v.bonus) : 0;
+        if (extra) t.def.premio = { ...t.def.premio, soldi: t.def.premio.soldi + extra };
+        Q.completa(t.id);
+        return [gig(T.riuscita), ...(v && !v.sfida ? [gig(extra ? T.bonusSi : T.bonusNo)] : [])];
+      } }];
     }
     if (t) {
       return [{ label: `🤫 ${t.def.titolo}`, fn: () => [{ ...gig(T.inCorso), choices: [
@@ -299,9 +372,10 @@ export class Cascine {
     }
     const id = this.prossima();
     if (!id) return [{ label: T.etichetta, fn: () => [gig(T.niente)] }];
-    const q = Q.defs[id];
-    return [{ label: T.etichetta, fn: () => [gig(T.attacco), { ...pagina({ chi: 'gigante', testo: q.offerta }), choices: [
-      { label: `${q.accetta || 'Va bene'} (+${q.premio.soldi}€)`, fn: () => { this._forzata = null; Q.accetta(id); this._dopoAccetta(id); return null; } },
+    const q = Q.defs[id], v = this._variante(q);
+    const extra = v ? ` +${Math.round(q.premio.soldi * v.bonus)}€ ${v.sfida ? 'per il rischio' : 'se ' + v.regola}` : '';
+    return [{ label: T.etichetta, fn: () => [gig(q.ripetuta ? T.ancora : T.attacco), ...(v ? [gig(q.offerta)] : []), { ...pagina({ chi: 'gigante', testo: v ? `${v.gigante} [${v.nome}]` : q.offerta }), choices: [
+      { label: `${q.accetta || 'Va bene'} (+${q.premio.soldi}€${extra})`, fn: () => { this._forzata = null; Q.accetta(id); this._dopoAccetta(id); return null; } },
       { label: q.rifiuta || 'Non oggi', fn: () => [gig(T.rifiutata)] },
     ] }] }];
   }
@@ -309,9 +383,28 @@ export class Cascine {
   _dopoAccetta(id) {
     const def = this.game.quests.defs[id];
     this.f.pompa = 0;
+    // varianti: sospetto massimo, quando hai accettato, quando hai finito
+    const now = this._now(), alba = (this.s.day + (this.s.minutes >= 6 * H ? 1 : 0)) * 24 * H + 6 * H;
+    this.f.var = def.variante ? { max: 0, inizio: now, scade: alba + (alba - now < 12 * H ? 24 * H : 0) } : null;
+    if (def.variante) { const v = this._variante(def); this.game.ui.toast(`⭐ ${v.nome}: ${v.regola}.`, ''); }
+    if (def.tipo === 'spia') this.game.ui.toast(`Vai sotto ${BERSAGLI.spia[def.vicino].nome} e resta fermo finché non hai visto tutto.`, '');
+    if (def.tipo === 'raccolto') this.game.ui.toast(`Ruba ${BERSAGLI.raccolto[def.vicino].nome}. Più ne hai nel sacco, più fai rumore.`, '');
+    if (def.tipo === 'prestito') this.game.ui.toast(`Prendi ${BERSAGLI.prestiti[this._oggettoPrestito(def)].nome} e portalo sotto la nostra tettoia.`, '');
     if (def.tipo === 'acqua') this.game.ui.toast(this._turbinaVera()
       ? 'Aggancia la turbina al trattore rosso (tettoia) e portalo all\'acqua del vicino.'
       : 'Il Gigante ti presta la sua turbina vecchia: prendi il trattore ROSSO e portalo all\'acqua del vicino.', '');
+  }
+
+  // la condizione della variante è rispettata? (le varianti «sfida» pagano sempre)
+  _bonusOk(def) {
+    const v = this._variante(def), V = this.f.var || {};
+    if (!v) return false;
+    if (v.sfida) return true;
+    if (def.variante === 'pulito') return (V.max || 0) <= 0.5;
+    const fine = V.pronta ?? this._now();
+    if (def.variante === 'notte') { const h = (fine % (24 * H)) / H; return h >= 20 || h < 6; }
+    if (def.variante === 'fretta') return fine <= (V.scade ?? Infinity);
+    return false;
   }
 
   // fine di una truffa (fatta o fallita): restituisce gli attrezzi prestati
@@ -319,8 +412,14 @@ export class Cascine {
     const def = this.game.quests.defs[id]; if (!def?.truffaldina) return;
     const P = this.game.prog;
     while (P.ha('motosega_gigante')) P.togliOggetto('motosega_gigante');
-    if (stato === 'fallita' && this.f.erpice === 'garonio') { this.f.erpice = 'patata'; this._mostraErpice(); }
-    if (stato === 'fatta' && def.tipo === 'prestito') this.f.attrezziRubati = [...new Set([...(this.f.attrezziRubati || []), 'erpice'])];
+    // l'attrezzo che avevi in spalla torna a casa del vicino
+    for (const [k, where] of Object.entries(this.f.prestiti)) if (where === 'garonio') { this.f.prestiti[k] = BERSAGLI.prestiti[k].vicino; this._mostraPrestito(k); }
+    if (stato === 'fatta' && def.tipo === 'prestito') this.f.attrezziRubati = [...new Set([...(this.f.attrezziRubati || []), this._oggettoPrestito(def)])];
+    const base = id.split('@')[0];
+    // le ultime truffe e varianti proposte, per non ripeterle subito
+    this.f.ultime = [base, ...(this.f.ultime || []).filter(b => b !== base)].slice(0, 3);
+    if (def.variante) this.f.ultimeVarianti = [def.variante, ...(this.f.ultimeVarianti || [])].slice(0, 2);
+    this.f.var = null;
     this.f.conta++; this.f.pompa = 0; this._fermaPompa(true);
     this.f.prossimaDopo = this._now() + 120;
     this.game.minimap?.setMarker?.('truffa', null);
@@ -377,9 +476,18 @@ export class Cascine {
       if (p) return { label: 'Sposta il paletto del confine', fn: () => this._azione('paletto', DURATE.paletto, p, () => this._sposta(p)) };
     }
     if (truffa?.tipo === 'prestito') {
-      const E = BERSAGLI.prestito;
-      if (this.f.erpice === 'patata' && d(E.x, E.z) < 1.5) return { label: `Prendi ${E.nome}`, fn: () => this._azione('prestito', DURATE.prestito, null, () => this._prendiErpice()) };
-      if (this.f.erpice === 'garonio' && d(E.tettoia.x, E.tettoia.z) < 2.6) return { label: 'Lascia l\'erpice sotto la tettoia', fn: () => this._lasciaErpice() };
+      const k = this._oggettoPrestito(truffa), E = BERSAGLI.prestiti[k], T = BERSAGLI.tettoia, where = this.f.prestiti[k];
+      if (where === E.vicino && d(E.x, E.z) < 1.5) return { label: `Prendi ${E.nome}`, fn: () => this._azione('prestito', DURATE.prestito, null, () => this._prendi(k)) };
+      if (where === 'garonio' && d(T.x, T.z) < 2.6) return { label: `Lascia ${E.nome} sotto la tettoia`, fn: () => this._lascia(k, truffa.vicino) };
+    }
+    if (truffa?.tipo === 'raccolto') {
+      const Rc = BERSAGLI.raccolto[truffa.vicino];
+      const r = this.raccolto.find(r => r.vicino === truffa.vicino && !r.preso && d(r.x, r.z) < 1.3);
+      if (r) return { label: Rc.verbo, fn: () => this._azione(Rc.azione, DURATE[Rc.azione], r, () => this._ruba(r)) };
+    }
+    if (truffa?.tipo === 'spia') {
+      const S = BERSAGLI.spia[truffa.vicino];
+      if (d(S.x, S.z) < 1.2) return { label: `${S.cosa} (resta fermo)`, fn: () => this._azione('spia', DURATE.spia, null, () => this._spiato(truffa.vicino)) };
     }
     for (const gu of this.guardie) {
       if (!gu.attivo || !gu.actor) continue;
@@ -426,20 +534,39 @@ export class Cascine {
     } else this.game.ui.toast(`Paletto spostato (${this.f.paletti.length}/${this.paletti.length}).`, 'small');
   }
 
-  _prendiErpice() {
-    this.f.erpice = 'garonio'; this._mostraErpice();
-    this.game.ui.toast('Hai l\'erpice in spalla. Pesa. Portalo sotto la tettoia, vicino al deposito.', '');
+  _prendi(k) {
+    this.f.prestiti[k] = 'garonio'; this._mostraPrestito(k);
+    this.game.ui.toast(`Hai ${BERSAGLI.prestiti[k].nome} in spalla. Fa rumore a ogni passo: portalo sotto la tettoia, vicino al deposito.`, '');
   }
-  _lasciaErpice() {
-    this.f.erpice = 'tettoia'; this._mostraErpice();
+  _lascia(k, vicino) {
+    this.f.prestiti[k] = 'tettoia'; this._mostraPrestito(k);
     this.game.audio.sfx('pick');
-    this._segnaFatto('patata', 'prestito');
+    this._segnaFatto(vicino, 'prestito');
+  }
+  _ruba(r) {
+    this.f.raccolto[r.id] = this.s.day; this._mostraRaccolto(r);
+    this.game.audio.sfx('pick');
+    this.s.tired = clamp(this.s.tired + 2, 0, 100);
+    this.game.emit('refurtiva', { vicino: r.vicino });
+    const t = this.attiva();
+    if (t && this.game.quests.stato(t.id) === 'pronta') {
+      this.game.ui.toast('Sacco pieno! Torna dal Gigante. Piano, che il sacco pieno si sente.', 'good');
+      this.game.emit('secondaria', { id: t.id, stato: 'pronta' });
+    } else if (t) {
+      const q = this.game.quests.attive().find(x => x.id === t.id);
+      this.game.ui.toast(`Nel sacco: ${q?.progresso ?? '?'}/${q?.n ?? '?'}. Il sacco pesa e fa più rumore.`, 'small');
+    }
+  }
+  _spiato(vicino) {
+    this.game.ui.toast(`👀 ${pick(BERSAGLI.spia[vicino].scoperte)}`, '');
+    this._segnaFatto(vicino, 'spia');
   }
 
   _carezza(gu) {
     const f = this.f, V = gu.vicino;
     this.game.audio.sfx('pick');
     if (gu.allerta > 0.5) { this.game.ui.toast(`${gu.def.nome} ringhia. Non è il momento delle coccole.`, 'bad'); return; }
+    if (this._sfida('caneSveglio', V)) { this.game.ui.toast(`${gu.def.nome} è a dieta e di pessimo umore: niente coccole, oggi.`, 'bad'); return; }
     if (f.carezze?.[V] !== this.s.day) {
       f.carezze = { ...(f.carezze || {}), [V]: this.s.day };
       this.game.ui.toast(`${pick(CANE_CAREZZE).replace('{cane}', gu.def.nome)} (oggi il cane non abbaia contro di te)`, 'good');
@@ -534,11 +661,13 @@ export class Cascine {
     else if (t.def.tipo === 'acqua') p = BERSAGLI.acqua[t.def.vicino];
     else if (t.def.tipo === 'alberi') p = this.alberi.find(a => a.vicino === t.def.vicino && !a.cut);
     else if (t.def.tipo === 'confine') { const q = this.paletti.find(p => !p.spostato); p = q && { x: q.x0, z: q.z }; }
-    else if (t.def.tipo === 'prestito') p = this.f.erpice === 'garonio' ? BERSAGLI.prestito.tettoia : BERSAGLI.prestito;
+    else if (t.def.tipo === 'prestito') { const k = this._oggettoPrestito(t.def); p = this.f.prestiti[k] === 'garonio' ? BERSAGLI.tettoia : BERSAGLI.prestiti[k]; }
+    else if (t.def.tipo === 'raccolto') p = this.raccolto.find(r => r.vicino === t.def.vicino && !r.preso);
+    else if (t.def.tipo === 'spia') p = BERSAGLI.spia[t.def.vicino];
     if (this._obj) {
       const show = !!p && t.a.stato !== 'pronta';
       this._obj.visible = show;
-      const alto = { acqua: t.def.vicino === 'frank' ? 2.9 : 1.2, alberi: 3.1, confine: 1.5, prestito: 1.3 }[t.def.tipo] || 1.5;
+      const alto = { acqua: t.def.vicino === 'frank' ? 2.9 : 1.2, alberi: 3.1, confine: 1.5, prestito: 1.3, raccolto: 1.2, spia: 1.6 }[t.def.tipo] || 1.5;
       if (show) this._obj.position.set(p.x, alto + Math.sin(performance.now() / 250) * 0.12, p.z);
     }
     if (p) mm.setMarker('truffa', p.x, p.z, '#d060ff', t.def.tipo === 'acqua' && t.a.stato !== 'pronta' ? '~' : '!'); else mm.setMarker('truffa', null);
@@ -579,7 +708,7 @@ export class Cascine {
       }
       if (gu.tipo === 'casa') { gu.attivo = h >= 20 || h < 6; continue; }
       if (gu.tipo === 'garzone') {
-        const on = h >= gu.def.ore[0] && h < gu.def.ore[1];
+        const on = (h >= gu.def.ore[0] && h < gu.def.ore[1]) || this._sfida('garzoneNotte', gu.vicino);
         gu.attivo = on; gu.actor.group.visible = on;
         if (!on) continue;
         let moving = false;
@@ -597,7 +726,7 @@ export class Cascine {
       // cane: sonnecchia a cicli, se si allarma sta sveglio e abbaia
       const c = gu.def, ciclo = (this._t / 14 + gu.fase) % 1;
       const notteDorme = this.f.voci.caneDorme === gu.vicino + ':' + this.s.day && (h >= 20 || h < 6);
-      gu.dorme = notteDorme || ((gu.allerta || 0) < 0.3 && ciclo < c.dorme);
+      gu.dorme = !this._sfida('caneSveglio', gu.vicino) && (notteDorme || ((gu.allerta || 0) < 0.3 && ciclo < c.dorme));
       gu.attivo = true;
       if (gu.dorme) gu.actor.setFrame(gu.dir > 0 ? 2 : 5);
       else {
@@ -621,7 +750,9 @@ export class Cascine {
     else if (this.pompa) r = RUMORE.turbina;
     else if (v) r = Math.abs(v.speed) > 0.3 ? RUMORE.trattore * (v.kind === 'trattore' ? 1 : 0.6) : RUMORE.turbina * 0.5;
     else if (g.moving && g.input.run) r = RUMORE.corre;
-    if (this.f.erpice === 'garonio') r += 1;
+    if (Object.values(this.f.prestiti).includes('garonio')) r += 1;
+    const t = this.attiva();
+    if (t?.def.tipo === 'raccolto' && t.a.stato !== 'fatta') r += RUMORE.sacco * (t.a.progresso || 0);
     return r * Math.max(0.4, 1 - 0.12 * g.prog.grado('furbizia'));
   }
 
@@ -637,12 +768,13 @@ export class Cascine {
       const mostra = gu.vicino === vic && vicino && gu.attivo;
       if (!mostra) { gu.cono.visible = gu.ear.visible = gu.segno.visible = false; gu.allerta = 0; continue; }
       const def = gu.def;
-      const calmo = this.f.calmi[vic] === this.s.day || (gu.tipo === 'cane' && this.f.carezze?.[vic] === this.s.day)
-        || (this.f.voci.assente === vic + ':' + this.s.day && (gu.tipo === 'casa' || gu.tipo === 'vicino') && notte);
+      const insonne = truffa.variante === 'insonne';
+      const calmo = this.f.calmi[vic] === this.s.day || (gu.tipo === 'cane' && this.f.carezze?.[vic] === this.s.day && truffa.variante !== 'caneSveglio')
+        || (!insonne && this.f.voci.assente === vic + ':' + this.s.day && (gu.tipo === 'casa' || gu.tipo === 'vicino') && notte);
       let [R, half] = def.vista;
       if (notte) R *= SOSPETTO.notteVista;
       if (gu.dorme) R = 0;
-      let udito = def.udito + rumore;
+      let udito = def.udito + rumore + (insonne && gu.tipo === 'casa' ? 2 : 0);
       if (!notte) udito *= SOSPETTO.giornoUdito;
       if (gu.dorme) udito *= 0.35;
       // sguardo: si guarda intorno, oppure fissa Garonio se è allarmato
@@ -677,6 +809,7 @@ export class Cascine {
       if (gu.tipo === 'cane' && gu.allerta > 0.45 && (this._t % 0.9) < dt) this._suono('abbaia');
     }
     if (vic) this.sospetto[vic] = max;
+    if (this.f.var && dentro) this.f.var.max = Math.max(this.f.var.max || 0, max);
     if (truffa) this._hudShow({ truffa, V, sospetto: max, chi, rumore, dentro, notte });
     else this._hudShow(null);
     if (max >= 1 && chi) this.scoperta(vic, chi);
@@ -764,8 +897,13 @@ export class Cascine {
     if (f.paletti.length && this.attiva()?.def.tipo !== 'confine') {
       f.paletti = []; this.paletti.forEach(p => this._mostraPaletto(p));
     }
-    // il Potato si riprende l'erpice dopo qualche giorno
-    if (f.erpice === 'tettoia' && Math.random() < 0.25) { f.erpice = 'patata'; this._mostraErpice(); this.game.ui.toast('Il Potato è venuto a riprendersi l\'erpice. Ha lasciato una patata come ricevuta.', 'small'); this.game.prog.dai('patata', 1); }
+    for (const r of this.raccolto) if (r.preso && day - (f.raccolto[r.id] || 0) >= BERSAGLI.ricrescita && this.attiva()?.def.vicino !== r.vicino) { delete f.raccolto[r.id]; this._mostraRaccolto(r); }
+    // i vicini si riprendono gli attrezzi dopo qualche giorno
+    for (const [k, E] of Object.entries(BERSAGLI.prestiti)) if (f.prestiti[k] === 'tettoia' && Math.random() < 0.25) {
+      f.prestiti[k] = E.vicino; this._mostraPrestito(k);
+      this.game.ui.toast(E.ripreso, 'small');
+      if (E.ricevuta) this.game.prog.dai(E.ricevuta, 1);
+    }
     this._bark = {};
   }
 
@@ -864,6 +1002,8 @@ body.in-battle #truffa { display: none; }`;
     if (d) {
       const t = this.attiva(), q = this.game.quests.attive().find(x => x.id === t?.id);
       html += `<b>🤫 ${d.truffa.titolo}</b>`;
+      const v = this._variante(d.truffa);
+      if (v) html += `<div class="nota">⭐ ${v.nome}${v.sfida ? '' : this._bonusOk(d.truffa) ? ' ✔' : d.truffa.variante === 'pulito' ? ' ✖' : ''}</div>`;
       if (d.truffa.tipo === 'acqua') html += bar('prg', 'Acqua', this.f.pompa / DURATE.turbinaMinuti);
       else if (q) html += bar('prg', `Fatto ${q.progresso}/${q.n}`, q.progresso / q.n);
       if (d.dentro) {
@@ -873,7 +1013,8 @@ body.in-battle #truffa { display: none; }`;
       const nota = !d.dentro ? `Sei fuori dal terreno ${d.truffa.vicino === 'frank' ? 'del ranch' : 'della cascina'}.` : d.notte ? 'Notte: vedono meno, ma il silenzio fa sentire tutto.' : 'Di giorno ti vedono da lontano. Meglio la notte (dopo le 20).';
       html += `<div class="nota">${nota}</div>`;
     }
-    if (this.azione) html += bar('prg', this.azione.tipo === 'motosega' ? '🪚 Taglio' : '✋ Lavoro', this.azione.t / this.azione.sec);
+    const lab = { motosega: '🪚 Taglio', scava: '🥔 Scavo', spia: '👀 Spio' }[this.azione?.tipo] || '✋ Lavoro';
+    if (this.azione) html += bar('prg', lab, this.azione.t / this.azione.sec);
     if (html !== this._hudHtml) { this.el.innerHTML = html; this._hudHtml = html; }
     this.el.hidden = false;
   }
