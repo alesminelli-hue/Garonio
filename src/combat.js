@@ -18,6 +18,7 @@
 import * as PIX from './pixel.js';
 import * as HDA from './hd/animali.js';
 import * as HDB from './hd/bestiario.js';
+import { fotogrammiNemico } from './hd/nemici.js';
 import { MOSSE_ARMI, MOSSE_GARONIO, NEMICI_PICCOLI, OGGETTI } from './data/armi.js';
 import { NEMICI, DIFFICOLTA, livelloNemico, scalaNemico, statBoss } from './data/nemici.js';
 import { LIVELLI } from './data/progressione.js';
@@ -247,7 +248,7 @@ export class Combat {
     if (d.boss) wrap.classList.add('boss');
     const info = el('div', 'b-einfo', wrap, `<span></span>${st.lv ? `<em class="b-elv${d.boss ? ' boss' : ''}">Lv ${st.lv}</em>` : ''}<div class="track"><div class="fill"></div></div>`);
     const cv = el('canvas', 'b-sprite', wrap);
-    const frames = d.frames();
+    const frames = fotogrammiNemico(id) || d.frames();
     drawFrame(cv, frames[0]);
     const nome = (st.feroce ? `${d.name} feroce` : d.name);
     const e = { id, def: d, name: nome, hp: st.hp, max: st.hp, atk: st.atk, def_: st.def, spd: st.spd, xp: st.xp, money: st.money, lv: st.lv, feroce: st.feroce,

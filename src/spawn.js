@@ -10,6 +10,7 @@
 //   bersaglio()            prompt E "Attacca per primo" (lo chiama game._findTarget tramite game.bestie)
 import * as PIX from './pixel.js';
 import { ENEMIES } from './combat.js';
+import { fotogrammiNemico } from './hd/nemici.js';
 import { NEMICI, puoComparire } from './data/nemici.js';
 import { ZONE, ORARI, GRUPPI, SPAWN, AVVISI, NEMICI_NUOVI } from './data/bestie.js';
 import { fill } from './racconto.js';
@@ -91,9 +92,12 @@ export class Spawn {
   // ---------- Creazione ----------
   _frames(id) {
     if (this.framesCache[id]) return this.framesCache[id];
-    const L = ENEMIES[id].frames();                     // rivolti a sinistra
+    const vecchi = ENEMIES[id].frames();                // rivolti a sinistra
+    const L = fotogrammiNemico(id) || vecchi;           // disegni nuovi (src/hd/nemici.js), se ci sono
     const R = L.map(c => PIX.mirror(c));
-    return (this.framesCache[id] = [R[0], R[1 % R.length], L[0], L[1 % L.length]]);
+    const fr = [R[0], R[1 % R.length], L[0], L[1 % L.length]];
+    fr.largo = vecchi[0].width / PIX.PX;                 // sulla mappa restano larghi come i disegni di prima
+    return (this.framesCache[id] = fr);
   }
 
   _punto(zona, vicino) {
@@ -126,7 +130,7 @@ export class Spawn {
     const actors = membri.map((id, i) => {
       const fr = this._frames(id);
       const nn = NEMICI_NUOVI[id];
-      const w = nn?.mappa ?? ENEMIES[id]?.mappa ?? fr[0].width / PIX.PX, h = w * fr[0].height / fr[0].width;
+      const w = nn?.mappa ?? ENEMIES[id]?.mappa ?? fr.largo ?? fr[0].width / PIX.PX, h = w * fr[0].height / fr[0].width;
       const a = W.actor(fr, { w, h, shadow: w * 0.3 });
       const ang = i * 2.3, r = i ? 0.9 + i * 0.15 : 0;
       return { a, id, ox: Math.cos(ang) * r, oz: Math.sin(ang) * r * 0.6, vola: !!nn?.vola, ph: Math.random() * 6 };

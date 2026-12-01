@@ -15,10 +15,10 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'fogli'))
-from maschera import maschera
+from maschera import maschera, maschera_tinta
 
 O = 'assets/sprites/originali/'
-FOGLI = {'1': 'kit_1.png', '2': 'kit_2.png'}
+FOGLI = {'1': 'kit_1.png', '2': 'kit_2.png', '4': 'kit_4_materiali.png', '5': 'kit_5_elementi.png', '7': 'kit_7_muri.png', '8': 'kit_8_tetti.png'}
 K = 0.6   # scala dei pezzi rispetto al foglio
 
 # materiali ripetibili (foglio 2): nome -> riquadro
@@ -28,6 +28,30 @@ MATERIALI = {
     'm:lamiera': (31, 278, 146, 394), 'm:legno': (159, 278, 273, 394), 'm:pietra': (287, 278, 402, 394), 'm:viola': (416, 278, 530, 394),
     't:coppi': (583, 19, 700, 137), 't:coppiVecchi': (714, 19, 831, 137), 't:coppiVerdi': (844, 20, 961, 137), 't:coppiScuri': (975, 20, 1091, 137),
     't:lamiera': (583, 148, 700, 264), 't:lamieraBlu': (714, 148, 830, 264), 't:catrame': (844, 148, 961, 264), 't:scandole': (975, 148, 1091, 264),
+}
+# materiali in più fatti con Canva (foglio 4, prompt F del documento): 3x3 caselle col bordino scuro
+MATERIALI4 = {
+    'm:verde': (276, 24, 526, 253), 'm:arancio': (555, 24, 806, 253), 'm:mattoniScuri': (834, 24, 1087, 253),
+    'm:cemento': (276, 269, 526, 496), 'm:assiRosse': (555, 269, 806, 496), 'm:lamieraVerde': (834, 269, 1087, 497),
+    't:coppiNuovi': (276, 512, 526, 740), 't:coppiMuschio': (555, 512, 806, 740), 'm:sassiBianchi': (834, 512, 1086, 740),
+}
+# altri muri e tetti fatti con Canva (fogli 7 e 8): da mischiare con gli altri
+MATERIALI7 = {
+    'm:intonacoMattoni': (251, 16, 512, 250), 'm:muffa': (550, 16, 810, 250), 'm:rosso': (848, 17, 1109, 250),
+    'm:sassiMattoni': (251, 270, 511, 499), 'm:cementoCassero': (551, 271, 809, 498), 'm:cementoSporco': (848, 270, 1109, 498),
+    'm:assiGrigie': (251, 519, 512, 749), 'm:pietraGialla': (550, 518, 810, 749), 'm:lamieraBorchie': (848, 519, 1108, 749),
+}
+MATERIALI8 = {
+    't:coppiRosa': (228, 20, 509, 250), 't:ardesia': (540, 13, 819, 250), 't:coppiLicheni': (851, 20, 1132, 249),
+    't:lamieraOndulata': (228, 270, 509, 503), 't:paglia': (540, 270, 820, 504), 't:lamieraVerde': (851, 270, 1132, 504),
+    't:scandoleLegno': (228, 523, 508, 756), 't:ardesiaNera': (540, 523, 820, 756), 't:neve': (851, 528, 1132, 754),
+}
+# elementi distintivi (foglio 5, prompt A2): rimpiccioliti di K5
+K5 = 0.35
+P5 = {
+    'd:sacchiTrattore': (136, 49, 412, 236), 'p:teschio': (563, 14, 796, 244), 'd:dondolo': (979, 38, 1166, 244),
+    'd:carriola': (73, 294, 433, 474), 'd:posta': (529, 308, 651, 436), 'd:bici': (689, 283, 837, 474), 'd:campane': (953, 266, 1215, 474),
+    'd:stendardo': (136, 494, 255, 740), 'd:legna': (542, 521, 818, 730), 'd:attrezzi': (930, 515, 1290, 740),
 }
 # pezzi: nome -> (foglio, riquadro)
 P2 = {
@@ -146,11 +170,22 @@ def main():
     fogli = {}
     for k, f in FOGLI.items():
         a = np.array(Image.open(O + f).convert('RGB')).astype(int)
-        fogli[k] = (a, maschera(a, 200))
+        fogli[k] = (a, maschera_tinta(a) if k in '4578' else maschera(a, 200))
     pezzi = []
     a, m = fogli['2']
     for nome, (x0, y0, x1, y1) in MATERIALI.items():
         pezzi.append((nome, casella(a[y0:y1, x0:x1])))
+    a, m = fogli['4']
+    for nome, (x0, y0, x1, y1) in MATERIALI4.items():
+        pezzi.append((nome, casella(a[y0:y1, x0:x1])))
+    for k, tab in (('7', MATERIALI7), ('8', MATERIALI8)):
+        a, m = fogli[k]
+        for nome, (x0, y0, x1, y1) in tab.items():   # più dentro: niente bordino scuro della casella
+            pezzi.append((nome, casella(a[y0 + 6:y1 - 6, x0 + 6:x1 - 6])))
+    a, m = fogli['5']
+    for nome, r in P5.items():
+        rgb, al = ritaglia(a, m, r)
+        pezzi.append((nome, rimpicciolisci(rgb, al, max(2, round(al.shape[1] * K5)), max(2, round(al.shape[0] * K5)))))
     for k, tab in (('2', P2), ('1', P1)):
         a, m = fogli[k]
         for nome, r in tab.items():

@@ -75,12 +75,12 @@ const RICETTE = {
     cart: { tipo: 'c:blu', col: '#ffffff' }, pezzi: [['d:lanterna', 3.75, 1.4, 0.5]], lato: { fin: ['f:chiusa', 0.6, 0.9], pluviale: true },
   },
   pizzeria: {
-    muro: 'm:crema', tetto: 't:coppi', porta: ['p:vetro', 0.95], fin: ['f:vetrina', 0.8, 0.15],
+    muro: 'm:crema', tetto: 't:coppiNuovi', porta: ['p:vetro', 0.95], fin: ['f:vetrina', 0.8, 0.15],
     cart: { tipo: 'c:rosso', col: '#fff4d8' }, pezzi: [['d:tendaRossa', 2.05, 1.25, 0.6], ['d:vaso', 5.5, 0, 0.5]],
     lato: { fin: ['f:luce', 0.6, 0.9], pluviale: true },
   },
   kebab: {
-    muro: 'm:giallo', tetto: 't:coppiScuri', porta: ['p:vetro', 0.9], fin: ['f:vetrina', 0.6, 0.3], nFin: 1,
+    muro: 'm:arancio', tetto: 't:coppiScuri', porta: ['p:vetro', 0.9], fin: ['f:vetrina', 0.6, 0.3], nFin: 1,
     cart: { tipo: 'c:rosso', col: '#ffd070' }, pezzi: [['d:tendaArancio', 1.05, 1.2, 0.45]],
   },
   meccanico: {
@@ -88,11 +88,11 @@ const RICETTE = {
     cart: { tipo: 'c:rosso', col: '#ffffff' }, sotto: [['w:ruggine', 7.2, 0.8, 0.6]], pezzi: [['d:gomme', 1.2, 0, 0.6], ['w:contatore', 6.4, 1.2, 0.55]],
   },
   palestra: {
-    muro: 'm:blocchi', tetto: 't:catrame', porta: ['p:vetro', 0.95], fin: ['f:vetrina', 0.8, 0.2],
+    muro: 'm:cemento', tetto: 't:catrame', porta: ['p:vetro', 0.95], fin: ['f:vetrina', 0.8, 0.2],
     cart: { tipo: 'c:verde', col: '#f0c848', testo: "PALESTRA BICIPITE D'ORO" }, pezzi: [['d:lampada', 5.0, 1.75, 0.5]],
   },
   alimentari: {
-    muro: 'm:giallo', tetto: 't:coppi', porta: ['p:vetro', 0.95], fin: ['f:vetrina', 0.85, 0.15],
+    muro: 'm:verde', tetto: 't:coppi', porta: ['p:vetro', 0.95], fin: ['f:vetrina', 0.85, 0.15],
     cart: { tipo: 'c:rosso', col: '#fff4d8' }, pezzi: [['d:tendaRossa', 2.1, 1.25, 0.62], ['d:cassette', 5.9, 0, 0.55]],
     lato: { fin: ['f:persiane', 0.6, 1.0], pluviale: true },
   },
@@ -124,48 +124,48 @@ const RICETTE = {
     pezzi: [['f:rosone', 4, 2.25, 0.75], ['d:lanterna', 2.9, 1.3, 0.5], ['d:lanterna', 5.1, 1.3, 0.5], ['d:vaso', 2.5, 0, 0.5], ['d:vaso', 5.5, 0, 0.5]],
     lato: { fin: ['f:vetrata', 0.7, 1.3], nFin: 2 },
   },
-  campanile: { muro: 'm:mattoni', tetto: 't:coppiScuri', porta: null, nFin: 0, pezzi: [['f:inferriata', 1, 3.0, 0.5], ['d:orologio', 1, 5.4, 0.55], ['f:vetrata', 1, 6.4, 0.45]] },
+  campanile: { muro: 'm:mattoni', tetto: 't:coppiScuri', porta: null, nFin: 0, pezzi: [['f:inferriata', 1, 3.0, 0.5], ['d:orologio', 1, 5.0, 0.55], ['d:campane', 1, 6.0, 0.36]] },
   castello: {
     muro: 'm:pietra', tetto: 't:catrame', porta: ['p:chiesa', 1.3], fin: ['f:inferriata', 0.7, 2.2],
-    pezzi: [['d:bandiera', 2.2, 2.4, 0.7], ['d:bandiera', 6.8, 2.4, 0.7], ['d:lanterna', 3.2, 1.4, 0.55], ['d:lanterna', 5.8, 1.4, 0.55]], nFin: 2,
+    pezzi: [['d:stendardo', 2.2, 2.0, 0.6], ['d:stendardo', 6.8, 2.0, 0.6], ['d:lanterna', 3.2, 1.4, 0.55], ['d:lanterna', 5.8, 1.4, 0.55]], nFin: 2,
     lato: { fin: ['f:inferriata', 0.7, 2.2], nFin: 2 },
   },
   'torre-sx': { muro: 'm:pietra', tetto: 't:coppiScuri', porta: null, nFin: 0, pezzi: [['f:inferriata', 1.5, 2.5, 0.6], ['f:vetrata', 1.5, 4.6, 0.5]] },
   'torre-dx': { muro: 'm:pietra', tetto: 't:coppiScuri', porta: null, nFin: 0, pezzi: [['f:inferriata', 1.5, 2.5, 0.6], ['f:vetrata', 1.5, 4.6, 0.5]] },
   // ----- campagna -----
-  capannone2: { muro: 'm:blocchi', tetto: 't:lamiera', porta: ['p:fienile', 1.0], fin: ['f:striscia', 0.6, 1.3], nFin: 2, sotto: [['w:umido', 8.5, 0, 0.6]] },
+  capannone2: { muro: 'm:lamieraVerde', tetto: 't:lamiera', porta: ['p:fienile', 1.0], fin: ['f:striscia', 0.6, 1.3], nFin: 2, sotto: [['w:umido', 8.5, 0, 0.6]], pezzi: [['d:legna', 8.4, 0, 0.45]] },
   fienile: {
-    muro: 'm:mattoni', tetto: 't:coppiVecchi', porta: ['p:fienile', 1.1], nFin: 0,
-    cart: { tipo: 'c:legno', col: LEGNO }, pezzi: [['w:croceTravi', 1.2, 0.5, 0.6], ['w:croceTravi', 5.8, 0.5, 0.6]],
+    muro: 'm:mattoniScuri', tetto: 't:coppiVecchi', porta: ['p:fienile', 1.1], nFin: 0,
+    cart: { tipo: 'c:legno', col: LEGNO }, pezzi: [['w:croceTravi', 1.2, 0.5, 0.6], ['w:croceTravi', 5.8, 0.5, 0.6], ['d:attrezzi', 5.8, 0, 0.42]],
   },
   'cascina-patata': {
     muro: 'm:giallo', tetto: 't:coppi', porta: ['p:legno', 1], fin: ['f:persiane', 0.6, 0.55],
-    cart: { tipo: 'c:legno', col: LEGNO }, sotto: [['w:toppaMattoni', 7.3, 0.9, 0.5]], pezzi: [['d:cassette', 2.6, 0, 0.5]],
+    cart: { tipo: 'c:legno', col: LEGNO }, sotto: [['w:toppaMattoni', 7.3, 0.9, 0.5]], pezzi: [['d:carriola', 2.4, 0, 0.42]],
     lato: { fin: ['f:chiusa', 0.6, 1.0], pluviale: true },
   },
   'cascina-postino': {
     muro: 'm:rosa', tetto: 't:coppiVecchi', porta: ['p:legno', 1], fin: ['f:persiane', 0.6, 0.55],
-    cart: { tipo: 'c:legno', col: LEGNO }, pezzi: [['d:vaso', 2.6, 0, 0.5]], lato: { fin: ['f:chiusa', 0.6, 1.0], pluviale: true },
+    cart: { tipo: 'c:legno', col: LEGNO }, pezzi: [['d:posta', 1.0, 0, 0.5], ['d:bici', 5.9, 0, 0.5]], lato: { fin: ['f:chiusa', 0.6, 1.0], pluviale: true },
   },
   'ranch-frank': {
-    muro: 'm:legno', tetto: 't:coppiScuri', porta: ['p:doppia', 0.85], fin: ['f:legno', 0.65, 0.7],
-    cart: { tipo: 'c:legno', col: '#ffe0a0' }, pezzi: [['d:bandiera', 6.0, 1.3, 0.5], ['d:panca', 2.2, 0, 0.5]],
+    muro: 'm:legno', tetto: 't:coppiScuri', porta: ['p:teschio', 0.62], fin: ['f:legno', 0.65, 0.7],
+    cart: { tipo: 'c:legno', col: '#ffe0a0' }, pezzi: [['d:dondolo', 2.2, 0, 0.5], ['d:legna', 7.3, 0, 0.42]],
   },
   'salici-casa': {
-    muro: 'm:sassi', tetto: 't:coppiVecchi', porta: ['p:legno', 1], fin: ['f:chiusa', 0.6, 0.6],
-    cart: { tipo: 'c:legno', col: LEGNO }, pezzi: [['w:edera', 6.7, 0.1, 0.7], ['w:edera2', 0.7, 1.5, 0.5]],
+    muro: 'm:sassiBianchi', tetto: 't:coppiMuschio', porta: ['p:legno', 1], fin: ['f:chiusa', 0.6, 0.6],
+    cart: { tipo: 'c:legno', col: LEGNO }, pezzi: [['w:edera', 6.7, 0.1, 0.7], ['w:edera2', 0.7, 1.5, 0.5], ['d:legna', 2.2, 0, 0.38]],
     lato: { fin: ['f:chiusa', 0.6, 1.0] },
   },
-  'salici-porcilaia': { muro: 'm:blocchi', tetto: 't:lamiera', porta: ['p:fienile', 0.9], fin: ['f:striscia', 0.5, 1.0], nFin: 2, cart: { tipo: 'c:legno', col: LEGNO } },
-  'salici-stalla': { muro: 'm:legno', tetto: 't:scandole', porta: ['p:fienile', 0.8], nFin: 0, cart: { tipo: 'c:legno', col: LEGNO } },
+  'salici-porcilaia': { muro: 'm:cemento', tetto: 't:lamiera', porta: ['p:fienile', 0.9], fin: ['f:striscia', 0.5, 1.0], nFin: 2, cart: { tipo: 'c:legno', col: LEGNO } },
+  'salici-stalla': { muro: 'm:assiRosse', tetto: 't:scandole', porta: ['p:fienile', 0.8], nFin: 0, cart: { tipo: 'c:legno', col: LEGNO } },
   'salici-pollaio': { muro: 'm:legno', tetto: 't:scandole', porta: ['p:legno', 0.8], nFin: 0, cart: { tipo: 'c:legno', col: LEGNO } },
   consorzio: {
     muro: 'm:lamiera', tetto: 't:lamiera', porta: ['p:saracinesca', 1.25], fin: ['f:vetrina', 0.75, 0.2],
-    cart: { tipo: 'c:verde', col: '#fff4d8' }, pezzi: [['d:cassette', 8.8, 0, 0.55]], sotto: [['w:ruggine', 9.4, 0.9, 0.6]],
+    cart: { tipo: 'c:verde', col: '#fff4d8' }, pezzi: [['d:sacchiTrattore', 8.6, 0, 0.5]], sotto: [['w:ruggine', 9.4, 0.9, 0.6]],
   },
   'cascina-oglio': {
-    muro: 'm:giallo', tetto: 't:coppiVecchi', porta: ['p:legno', 1], fin: ['f:persiane', 0.6, 0.55],
-    cart: { tipo: 'c:legno', col: LEGNO }, lato: { fin: ['f:chiusa', 0.6, 1.0], pluviale: true },
+    muro: 'm:giallo', tetto: 't:coppiMuschio', porta: ['p:legno', 1], fin: ['f:persiane', 0.6, 0.55],
+    cart: { tipo: 'c:legno', col: LEGNO }, pezzi: [['d:dondolo', 2.3, 0, 0.45]], lato: { fin: ['f:chiusa', 0.6, 1.0], pluviale: true },
   },
   'casotto-guardie': {
     muro: 'm:legno', tetto: 't:coppiVerdi', porta: ['p:legno', 1], fin: ['f:legno', 0.65, 0.6],
@@ -175,7 +175,7 @@ const RICETTE = {
     muro: 'm:crema', tetto: 't:lamieraBlu', porta: ['p:vetro', 0.95], fin: ['f:vetrina', 0.6, 0.3], nFin: 1,
     cart: { tipo: 'c:blu', col: '#ffffff' }, pezzi: [['d:lanterna', 3.2, 1.4, 0.5]],
   },
-  stalla: { muro: 'm:legno', tetto: 't:coppiVecchi', porta: ['p:fienile', 1.0], fin: ['f:legno', 0.6, 1.0], nFin: 2, cart: { tipo: 'c:legno', col: LEGNO } },
+  stalla: { muro: 'm:assiRosse', tetto: 't:coppiVecchi', porta: ['p:fienile', 1.0], fin: ['f:legno', 0.6, 1.0], nFin: 2, cart: { tipo: 'c:legno', col: LEGNO }, pezzi: [['d:attrezzi', 0.9, 0, 0.4]] },
 };
 
 // ---------- Composizione ----------

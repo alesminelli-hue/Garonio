@@ -572,6 +572,17 @@ export class Interni {
     const ed = c.id, t = m.tipo;
     if (m.foglio) return m.foglio;
     const notte = ed === 'paradiso';
+    // arredi fatti con Canva (tools/fogli/taglia_fogli.py, fogli interni_*.png): vincono sui disegni vecchi
+    const nuovo = {
+      casa: { letto: 'i:letto2', armadio: 'i:armadio2', libreria: 'i:libreria2', divano: 'i:divano2', scrivania: 'i:scrivania2', comodino: 'i:cassettiera', poltrona: 'i:poltrona' },
+      chiesa: { altare: 'i:altare', confessionale: 'i:confessionale', candele: 'i:candelabro', banco: 'i:pancaChiesa', acquasantiera: 'i:fonte' },
+      castello: { armatura: 'i:armatura', trono: 'i:trono', forziere: 'i:forziere', tavolo: m.zona === 'banchetto' ? 'i:banchetto' : null },
+      farmacia: { bancone: 'i:bancoCassa', scaffale: m.merce === 'medicine' ? 'i:vetrinaFarmaci' : null },
+      dottore: { lettino: 'i:lettino', ottotipo: 'i:ottotipo', bancone: 'i:accettazione', scrivania: 'i:scrivaniaMacchina', infermeria: 'i:vetrinaFarmaci', bacheca: 'i:sughero', sedia: m.zona === 'attesa' ? 'i:attesa' : null },
+      pizzeria: { forno: 'i:fornoPizza', bancone: 'i:bancoPizza', tavolo: 'i:tavoloQuadri', sedia: 'nascondi' },   // le sedie sono già nel disegno del tavolo
+      kebab: { spiedo: 'i:spiedo', frigogelati: 'i:frigoBibite', tavolino: 'i:tavolinoBistrot', sgabello: 'nascondi' },
+    }[ed]?.[t];
+    if (nuovo) return nuovo;
     switch (t) {
       case 'letto': case 'comodino': case 'armadio': case 'libreria': case 'lavello': case 'frigo': case 'scrivania':
       case 'cassaforte': case 'biliardo': case 'bacheca': case 'calendario': case 'mola': case 'gomme': case 'tapis':

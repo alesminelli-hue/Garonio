@@ -16,6 +16,10 @@
   background: radial-gradient(circle at 10% 100%, #1e4a1e 0 18%, transparent 19%), radial-gradient(circle at 35% 100%, #2a5a24 0 22%, transparent 23%),
               radial-gradient(circle at 65% 100%, #1e4a1e 0 20%, transparent 21%), radial-gradient(circle at 90% 100%, #2a5a24 0 24%, transparent 25%); }
 .place-bosco .b-floor { background: repeating-conic-gradient(#4a7a34 0 25%, #3e6a2e 0 50%) 0 0 / 40px 40px; }
+/* fondale disegnato (Canva, prompt D): sostituisce cielo, alberi e prato fatti coi gradienti */
+#battle.place-bosco .b-stage { background: #3a2a1a url('../assets/sfondi/bosco.jpg') center 72% / cover no-repeat; image-rendering: pixelated; }
+.place-bosco .b-stage::before { display: none; }
+.place-bosco .b-floor { background: none; }
 .place-paese .b-stage { background: linear-gradient(#8ac8ea 0 30%, #e8c070 30% 34%, #e8a8a0 34% 46%, #a89a88 46%); }
 .place-paese .b-floor { background: repeating-linear-gradient(45deg, #b0a290 0 18px, #9a8c7a 18px 36px); }
 #battle.notte .b-stage::after { content: ''; position: absolute; inset: 0; background: rgba(20, 24, 70, .45); pointer-events: none; z-index: 1; }
@@ -50,3 +54,17 @@
   border: 3px solid #f0d050; border-radius: 6px; font: inherit; font-size: 18px; cursor: pointer; }
 body.touch #btn-prova { bottom: auto; top: 50%; right: 8px; }
 @media (pointer: coarse) and (orientation: landscape) { body.touch #btn-prova { top: 108px; } }
+
+/* fondali disegnati (Canva, prompt D): cielo, sfondo e terreno in un'immagine sola */
+#battle.place-capannoni .b-stage, #battle.place-paese .b-stage, #battle.place-laghetto .b-stage, #battle.place-notte .b-stage, #battle.place-campo.notte .b-stage,
+#battle.place-notte_paese .b-stage { background-position: center 72%; background-size: cover; background-repeat: no-repeat; image-rendering: pixelated; }
+#battle.place-capannoni .b-stage { background-image: url('../assets/sfondi/capannoni.jpg'); }
+#battle.place-paese .b-stage, #battle.place-notte_paese .b-stage { background-image: url('../assets/sfondi/paese.jpg'); }
+#battle.place-laghetto .b-stage { background-image: url('../assets/sfondi/laghetto.jpg'); }
+#battle.place-notte .b-stage, #battle.place-campo.notte .b-stage, #battle.place-bosco.notte .b-stage { background-image: url('../assets/sfondi/notte.jpg'); }
+#battle.place-capannoni .b-stage::before, #battle.place-paese .b-stage::before, #battle.place-laghetto .b-stage::before, #battle.place-notte .b-stage::before,
+#battle.place-campo.notte .b-stage::before, #battle.place-notte_paese .b-stage::before { display: none; }
+#battle.place-capannoni .b-floor, #battle.place-paese .b-floor, #battle.place-laghetto .b-floor, #battle.place-notte .b-floor, #battle.place-campo.notte .b-floor,
+#battle.place-bosco.notte .b-floor, #battle.place-notte_paese .b-floor { background: none; }
+/* il fondale di notte è già buio: niente velo blu sopra (resta sul paese di notte, che è disegnato di giorno) */
+#battle.notte.place-campo .b-stage::after, #battle.notte.place-bosco .b-stage::after { display: none; }

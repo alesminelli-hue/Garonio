@@ -358,11 +358,12 @@ function hdTiles() {
   const F = n => HDF.foglio('t:' + n);
   if (F('erba1')) {
     const G2 = HD_TILES.grandi = {
-      g: ['erba1', 'erba2', 'erba1', 'erba2', 'erba1', 'erbaFiori'].map(F),
-      p: ['terra1', 'terra2'].map(F),
-      a: ['asfalto1', 'asfalto2', 'asfalto1'].map(F),
-      q: [F('ciottolato')],
-      r: [F('campo'), F('campo2')],
+      // con le caselle fatte con Canva (t:pratoFiori, t:sterrato...) mischiate a quelle di prima, se ci sono
+      g: ['erba1', 'erba2', 'erba1', 'erba2', 'pratoFiori', 'erbaFiori'].map(n => F(n) || F('erba1')),
+      p: ['terra1', 'terra2', 'sterrato', 'tracce'].map(n => F(n) || F('terra1')),
+      a: ['asfalto1', 'asfalto2', 'asfaltoCrepe'].map(n => F(n) || F('asfalto1')),
+      q: ['ciottolato', 'ciottoliScuri'].map(n => F(n) || F('ciottolato')),
+      r: ['campo', 'campo2', 'arato'].map(n => F(n) || F('campo')),
       w: [F('acqua'), F('acqua2')],
       b: [F('ponte')],
     };
