@@ -125,7 +125,7 @@ export const INTERNI_NUOVI = {
       { tipo: 'lavello', x: 5.0, z: 0.2, w: 1.6, d: 0.7, h: 0.95, zona: 'shampoo', etichetta: 'Lavatesta' },
       { tipo: 'divano', x: 7.4, z: 3.6, w: 2.4, d: 0.9, h: 0.9, colore: '#e8a0b0', zona: 'riviste', etichetta: 'Divanetto e riviste di gossip' },
       { tipo: 'tavolino', x: 7.9, z: 2.4, w: 1.2, d: 0.7, h: 0.45 },
-      { tipo: 'poster', parete: true, x: 8.0, y: 1.6, w: 1.4, h: 1.0, zona: 'poster', etichetta: 'Poster «Acconciature 1989»' },
+      { tipo: 'poster', parete: true, x: 7.15, y: 1.6, w: 1.3, h: 1.0, zona: 'poster', etichetta: 'Poster «Acconciature 1989»' },
       { tipo: 'pianta', x: 10.2, z: 0.4, w: 0.5, d: 0.5, h: 1.2 },
       z(5.5, 7, '#c8304a'),
     ],

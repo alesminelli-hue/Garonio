@@ -218,45 +218,51 @@ export const INTERNI = {
   },
 
   castello: {
-    // rifatto: sale simmetriche, il trono in fondo su un tappeto lungo, arredi grandi dei fogli Canva (src/interni.js)
-    nome: 'Castello', w: 30, d: 9, h: 4.8, pavimento: 'pietra', muro: 'pietra', musica: 'intro',
+    // Ripensato da capo (dic 2026): cinque sale in fila, muri alti di pietra e legno, pavimenti dei fogli Canva.
+    // Atrio d'armi con l'arazzo e le armature, sala del trono col tappeto rosso fino al trono, sala dei banchetti,
+    // biblioteca del Conte e segrete col forziere. Lampade, quadri e soprammobili in src/data/interni_deco.js.
+    nome: 'Castello', w: 38, d: 9, h: 4.8, pavimento: 'pietra', muro: 'castello', musica: 'intro',
     orari: [9, 21],
     entrata: { x: 5, z: 8.0 },
     uscita: { x: 5, z: 8.7 },
     stanze: [
-      { id: 'armi', nome: 'Salone delle armi', x0: 0, x1: 10 },
-      { id: 'trono', nome: 'Sala del trono', x0: 10, x1: 20, muro: 'velluto' },
-      { id: 'biblioteca', nome: 'Biblioteca', x0: 20, x1: 26, muro: 'legno', pavimento: 'parquet' },
-      { id: 'segrete', nome: 'Segrete', x0: 26, x1: 30, luce: 0.5 },
+      { id: 'armi', nome: 'Atrio d\'armi', x0: 0, x1: 10, muro: 'castello', pavimento: 'pietra' },
+      { id: 'trono', nome: 'Sala del trono', x0: 10, x1: 20, muro: 'salone', pavimento: 'marmo' },
+      { id: 'banchetti', nome: 'Sala dei banchetti', x0: 20, x1: 27, muro: 'salone', pavimento: 'spina' },
+      { id: 'biblioteca', nome: 'Biblioteca', x0: 27, x1: 33, muro: 'legno', pavimento: 'parquetScuro' },
+      { id: 'segrete', nome: 'Segrete', x0: 33, x1: 38, muro: 'pietra', pavimento: 'gres', luce: 0.5 },
     ],
-    finestre: [{ x: 2.0, y: 2.6, w: 0.6, h: 1.3 }, { x: 7.4, y: 2.6, w: 0.6, h: 1.3 }, { x: 22.8, y: 2.4, w: 0.6, h: 1.3 }],
+    finestre: [{ x: 2.0, y: 3.0, w: 0.7, h: 1.6 }, { x: 7.3, y: 3.0, w: 0.7, h: 1.6 }, { x: 25.7, y: 2.6, w: 0.8, h: 1.5 }],
     mobili: [
-      // salone delle armi: arazzo in mezzo, due armature ai lati, candelabri agli angoli, tappeto dalla porta
-      { tipo: 'arazzo', parete: true, x: 3.9, y: 1.3, w: 2.2, h: 2.6, zona: 'arazzo', etichetta: 'Arazzo della battaglia' },
-      { tipo: 'armatura', x: 2.4, z: 0.3, w: 1.3, d: 0.6, h: 2.0, zona: 'armatura', etichetta: 'Armatura' },
-      { tipo: 'armatura', x: 6.3, z: 0.3, w: 1.3, d: 0.6, h: 2.0, zona: 'armatura', etichetta: 'Armatura' },
-      { tipo: 'candele', x: 0.3, z: 0.3, w: 1.1, d: 0.6, h: 1.4 },
-      { tipo: 'candele', x: 8.6, z: 0.3, w: 1.1, d: 0.6, h: 1.4 },
-      { tipo: 'cassapanca', x: 0.4, z: 4.2, w: 1.6, d: 0.8, h: 0.8, foglio: 'i:forziere', zona: 'cassapanca', etichetta: 'Cassapanca' },
-      { tipo: 'tappeto', pavimento: true, x: 4.3, z: 1.4, w: 1.4, d: 6.8, colore: '#8a2a2a' },
-      // sala del trono: trono in fondo al centro, stendardi ai lati, camino a sinistra, banchetto a destra
+      // atrio d'armi: arazzo al centro, un'armatura per lato, candelabri negli angoli, tappeto dalla porta
+      { tipo: 'arazzo', parete: true, x: 3.9, y: 1.4, w: 2.2, h: 2.6, zona: 'arazzo', etichetta: 'Arazzo della battaglia' },
+      { tipo: 'armatura', x: 1.7, z: 0.3, w: 1.3, d: 0.6, h: 2.0, zona: 'armatura', etichetta: 'Armatura' },
+      { tipo: 'armatura', x: 7.0, z: 0.3, w: 1.3, d: 0.6, h: 2.0, zona: 'armatura', etichetta: 'Armatura' },
+      { tipo: 'candele', x: 0.25, z: 0.3, w: 1.1, d: 0.6, h: 1.4 },
+      { tipo: 'candele', x: 8.65, z: 0.3, w: 1.1, d: 0.6, h: 1.4 },
+      { tipo: 'cassapanca', x: 0.4, z: 5.4, w: 1.6, d: 0.8, h: 0.8, foglio: 'i:forziere', zona: 'cassapanca', etichetta: 'Cassapanca' },
+      { tipo: 'tappeto', pavimento: true, x: 4.3, z: 1.5, w: 1.4, d: 6.7, colore: '#8a2a2a' },
+      // sala del trono: camino a sinistra, stendardi ai lati del trono, tappeto rosso, ritratto degli antenati
+      { tipo: 'camino', x: 10.4, z: 0.1, w: 1.7, d: 0.8, h: 2.3, zona: 'camino', etichetta: 'Camino' },
+      { tipo: 'arazzo', parete: true, x: 12.5, y: 1.5, w: 1.2, h: 2.5, colore: '#a82a2a' },
       { tipo: 'trono', x: 14.2, z: 0.3, w: 1.6, d: 1.1, h: 2.4, zona: 'trono', etichetta: 'Siediti sul trono' },
-      { tipo: 'arazzo', parete: true, x: 12.0, y: 1.4, w: 1.4, h: 2.4, colore: '#a82a2a' },
-      { tipo: 'arazzo', parete: true, x: 16.6, y: 1.4, w: 1.4, h: 2.4, colore: '#2a4a7a' },
-      { tipo: 'tappeto', pavimento: true, x: 14.2, z: 1.5, w: 1.6, d: 6.7, colore: '#a82a2a' },
-      { tipo: 'camino', x: 10.3, z: 0.1, w: 1.6, d: 0.8, h: 2.3, zona: 'camino', etichetta: 'Camino' },
-      { tipo: 'ritratto', parete: true, x: 18.4, y: 1.5, w: 1.1, h: 1.5, zona: 'ritratto', etichetta: 'Ritratto degli antenati' },
-      { tipo: 'tavolo', x: 16.6, z: 4.2, w: 3.0, d: 1.2, h: 0.8, colore: '#6a3a1c', tovaglia: '#e8e0c8', zona: 'banchetto', etichetta: 'Tavola del banchetto' },
-      { tipo: 'candele', x: 11.0, z: 4.6, w: 1.0, d: 0.6, h: 1.3 },
-      // biblioteca: due librerie, scrivania con la mappa, poltrona
-      { tipo: 'libreria', x: 20.3, z: 0.2, w: 2.0, d: 0.5, h: 2.6, zona: 'libreria', etichetta: 'Libreria del Conte' },
-      { tipo: 'libreria', x: 23.7, z: 0.2, w: 2.0, d: 0.5, h: 2.6, zona: 'libreria', etichetta: 'Libreria del Conte' },
-      { tipo: 'scrivania', x: 21.8, z: 3.4, w: 2.2, d: 0.9, h: 0.8, foglio: 'i:scrivania2', zona: 'mappa', etichetta: 'Mappa dei possedimenti' },
-      { tipo: 'poltrona', x: 24.6, z: 4.6, w: 1.1, d: 0.9, h: 1.0, foglio: 'i:poltrona' },
+      { tipo: 'arazzo', parete: true, x: 16.3, y: 1.5, w: 1.2, h: 2.5, colore: '#2a4a7a' },
+      { tipo: 'candele', x: 13.0, z: 0.4, w: 1.0, d: 0.6, h: 1.3 },
+      { tipo: 'candele', x: 16.0, z: 0.4, w: 1.0, d: 0.6, h: 1.3 },
+      { tipo: 'ritratto', parete: true, x: 18.0, y: 1.6, w: 1.3, h: 1.6, foglio: 'd:quadroOro', zona: 'ritratto', etichetta: 'Ritratto degli antenati' },
+      { tipo: 'tappeto', pavimento: true, x: 14.2, z: 1.5, w: 1.6, d: 6.9, colore: '#a82a2a' },
+      // sala dei banchetti: la tavola lunga apparecchiata e la credenza col grammofono
+      { tipo: 'tavolo', x: 21.0, z: 3.3, w: 4.2, d: 1.4, h: 0.8, foglio: 'i:banchetto', zona: 'banchetto', etichetta: 'Tavola del banchetto' },
+      { tipo: 'credenza', x: 23.9, z: 0.3, w: 1.6, d: 0.6, h: 1.0, foglio: 'i:cassettiera' },
+      // biblioteca: due librerie, la mappa in mezzo, scrivania e poltrona
+      { tipo: 'libreria', x: 27.3, z: 0.2, w: 2.0, d: 0.5, h: 2.6, zona: 'libreria', etichetta: 'Libreria del Conte' },
+      { tipo: 'libreria', x: 30.7, z: 0.2, w: 2.0, d: 0.5, h: 2.6, zona: 'libreria', etichetta: 'Libreria del Conte' },
+      { tipo: 'scrivania', x: 28.7, z: 3.6, w: 2.2, d: 0.9, h: 0.8, foglio: 'i:scrivania2', zona: 'mappa', etichetta: 'Mappa dei possedimenti' },
+      { tipo: 'poltrona', x: 31.5, z: 4.8, w: 1.1, d: 0.9, h: 1.0, foglio: 'i:poltrona' },
       // segrete
-      { tipo: 'catene', parete: true, x: 26.6, y: 1.1, w: 1.0, h: 1.4 },
-      { tipo: 'botte', x: 26.4, z: 5.0, w: 1.1, d: 1.0, h: 1.2 },
-      { tipo: 'forziere', x: 28.2, z: 0.4, w: 1.4, d: 0.8, h: 0.9, zona: 'forziere', etichetta: 'Il forziere del Conte' },
+      { tipo: 'catene', parete: true, x: 33.6, y: 1.1, w: 1.0, h: 1.4 },
+      { tipo: 'botte', x: 33.4, z: 5.2, w: 1.1, d: 1.0, h: 1.2 },
+      { tipo: 'forziere', x: 35.8, z: 0.4, w: 1.4, d: 0.8, h: 0.9, zona: 'forziere', etichetta: 'Il forziere del Conte' },
       { tipo: 'zerbino', pavimento: true, x: 4.3, z: 8.25, w: 1.4, d: 0.6, colore: '#6a2a2a' },
     ],
   },
