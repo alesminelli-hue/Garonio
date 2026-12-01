@@ -15,10 +15,10 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'fogli'))
-from maschera import maschera, maschera_tinta
+from maschera import maschera, maschera_tinta, senza_rosa
 
 O = 'assets/sprites/originali/'
-FOGLI = {'1': 'kit_1.png', '2': 'kit_2.png', '4': 'kit_4_materiali.png', '5': 'kit_5_elementi.png', '7': 'kit_7_muri.png', '8': 'kit_8_tetti.png'}
+FOGLI = {'1': 'kit_1.png', '2': 'kit_2.png', '4': 'kit_4_materiali.png', '5': 'kit_5_elementi.png', '7': 'kit_7_muri.png', '8': 'kit_8_tetti.png', '9': 'kit_9.png'}
 K = 0.6   # scala dei pezzi rispetto al foglio
 
 # materiali ripetibili (foglio 2): nome -> riquadro
@@ -45,6 +45,38 @@ MATERIALI8 = {
     't:coppiRosa': (228, 20, 509, 250), 't:ardesia': (540, 13, 819, 250), 't:coppiLicheni': (851, 20, 1132, 249),
     't:lamieraOndulata': (228, 270, 509, 503), 't:paglia': (540, 270, 820, 504), 't:lamieraVerde': (851, 270, 1132, 504),
     't:scandoleLegno': (228, 523, 508, 756), 't:ardesiaNera': (540, 523, 820, 756), 't:neve': (851, 528, 1132, 754),
+}
+# foglio 9: il kit rifatto con Canva, più pulito di kit_1/kit_2. Sostituisce i pezzi con lo stesso nome,
+# alla stessa larghezza di prima (così le scale delle ricette in src/hd/kit_edifici.js restano giuste).
+MATERIALI9 = {
+    'm:giallo': (12, 37, 103, 134), 'm:crema': (106, 37, 197, 134), 'm:rosa': (200, 38, 290, 134), 'm:azzurro': (293, 37, 383, 134),
+    'm:bianco': (12, 142, 103, 238), 'm:sassi': (106, 142, 198, 238), 'm:mattoni': (200, 142, 291, 238), 'm:blocchi': (293, 142, 383, 238),
+    'm:lamiera': (12, 246, 104, 342), 'm:legno': (106, 246, 197, 342), 'm:pietra': (199, 246, 290, 342), 'm:viola': (293, 246, 383, 342),
+    't:coppi': (12, 363, 103, 457), 't:coppiVecchi': (105, 363, 197, 458), 't:coppiVerdi': (200, 363, 290, 458), 't:coppiScuri': (293, 363, 384, 458),
+    't:lamiera': (12, 460, 104, 548), 't:lamieraBlu': (105, 460, 198, 549), 't:catrame': (200, 460, 291, 549), 't:scandole': (293, 461, 383, 549),
+}
+P9 = {
+    's:colmo': (13, 562, 383, 590), 's:gronda': (12, 598, 384, 625), 's:merli': (13, 670, 385, 721), 's:muretto': (13, 631, 385, 667),
+    'f:persiane': (407, 37, 499, 119), 'f:gerani': (503, 37, 591, 119), 'f:chiusa': (598, 37, 671, 119), 'f:luce': (678, 37, 764, 119),
+    'f:inferriata': (769, 48, 830, 111), 'f:vetrina': (407, 142, 499, 227), 'f:rosone': (507, 142, 586, 227), 'f:vetrata': (606, 131, 662, 239),
+    'f:legno': (689, 147, 753, 224), 'f:alta': (779, 132, 818, 240),
+    'p:legno': (416, 246, 483, 343), 'p:vetro': (511, 246, 576, 342), 'p:doppia': (591, 246, 679, 343), 'p:arco': (684, 245, 762, 343),
+    'p:chiesa': (763, 245, 829, 343), 'p:night': (407, 355, 490, 452), 'p:fienile': (493, 363, 589, 443),
+    'p:saracinesca': (591, 363, 679, 443), 'p:saracinescaChiusa': (681, 363, 769, 443),
+    'd:tendaVerde': (408, 461, 513, 508), 'd:tendaRossa': (516, 461, 621, 508), 'd:tendaArancio': (624, 461, 711, 507),
+    'd:pluviale': (422, 577, 440, 645), 'd:vaso': (453, 578, 512, 645), 'd:panca': (516, 595, 621, 644), 'd:lavagna': (624, 578, 683, 645),
+    'd:croce': (695, 578, 753, 644), 'd:tabacchi': (408, 654, 468, 721), 'd:gomme': (478, 654, 538, 722), 'd:cassette': (548, 653, 621, 721),
+    'd:orologio': (630, 652, 700, 722), 'd:bandiera': (714, 653, 767, 732),
+    'w:toppaMattoni': (852, 37, 935, 113), 'w:toppaMattoni2': (945, 37, 1057, 111), 'w:toppaSassi': (1067, 37, 1158, 112),
+    'w:cantonale': (1179, 37, 1218, 112), 'w:arcoMattoni': (1233, 37, 1349, 112), 'w:arcoPietra': (851, 124, 936, 206),
+    'w:fascia': (945, 147, 1096, 181), 'w:cornice': (1105, 148, 1238, 182), 'w:trave': (851, 221, 1057, 250), 'w:croceTravi': (1067, 202, 1158, 267),
+    'w:edera2': (944, 269, 1095, 341), 'w:crepa': (1127, 271, 1139, 342), 'w:umido': (1180, 271, 1236, 343), 'w:ruggine': (1257, 270, 1341, 342),
+    'w:pubblicita': (886, 350, 962, 395), 'w:tirante': (975, 347, 1027, 397), 'w:comignolo': (1039, 346, 1095, 397), 'w:balcone': (1105, 345, 1238, 396),
+    'w:contatore': (1258, 347, 1341, 396), 'w:pietre': (1257, 122, 1343, 193), 'w:pietre2': (1266, 200, 1342, 260),
+    'c:crema': (851, 409, 935, 466), 'c:verde': (938, 409, 1022, 467), 'c:rosso': (1025, 410, 1109, 466), 'c:blu': (1113, 409, 1196, 466),
+    'c:legno': (1198, 409, 1284, 466), 'c:appeso': (1287, 410, 1349, 464), 'c:ottone': (851, 482, 910, 522), 'c:neon': (914, 481, 999, 523),
+    'c:paese': (1091, 481, 1176, 525), 'c:lightbox': (1267, 479, 1348, 525), 'c:lunga': (714, 462, 818, 508),
+    'c:lungaVerde': (408, 519, 513, 566), 'c:lungaRossa': (516, 519, 621, 565),
 }
 # elementi distintivi (foglio 5, prompt A2): rimpiccioliti di K5
 K5 = 0.35
@@ -170,7 +202,7 @@ def main():
     fogli = {}
     for k, f in FOGLI.items():
         a = np.array(Image.open(O + f).convert('RGB')).astype(int)
-        fogli[k] = (a, maschera_tinta(a) if k in '4578' else maschera(a, 200))
+        fogli[k] = (a, senza_rosa(a, maschera_tinta(a, 45, buco=50, area_buco=12)) if k in '45789' else maschera(a, 200))
     pezzi = []
     a, m = fogli['2']
     for nome, (x0, y0, x1, y1) in MATERIALI.items():
@@ -192,6 +224,16 @@ def main():
             rgb, al = ritaglia(a, m, r)
             W, H = max(2, round(al.shape[1] * K)), max(2, round(al.shape[0] * K))
             pezzi.append((nome, rimpicciolisci(rgb, al, W, H)))
+    # foglio 9: al posto dei pezzi vecchi con lo stesso nome
+    a, m = fogli['9']
+    vecchi = {n: i for n, i in pezzi}
+    for nome, (x0, y0, x1, y1) in MATERIALI9.items():
+        vecchi[nome] = casella(a[y0 + 4:y1 - 4, x0 + 4:x1 - 4])
+    for nome, r in P9.items():
+        rgb, al = ritaglia(a, m, r)
+        W = vecchi[nome].shape[1] if nome in vecchi else max(2, round(al.shape[1] * 0.55))
+        vecchi[nome] = rimpicciolisci(rgb, al, W, max(2, round(al.shape[0] * W / al.shape[1])))
+    pezzi = list(vecchi.items())
     a, m = fogli['1']
     for nome, (img, _) in caratteri(a, m).items():
         pezzi.append((nome, img))

@@ -38,3 +38,10 @@ def maschera_tinta(a, soglia=40, buco=18, area_buco=150):
         aree = ndi.sum(np.ones_like(d), lab2, range(1, n2 + 1))
         bg |= np.isin(lab2, [i + 1 for i, s in enumerate(aree) if s > area_buco])
     return ~bg
+
+
+def senza_rosa(a, m, bordo=3):
+    """Toglie il magenta sbavato sui bordi dei disegni (fogli Canva): pixel rosa vicino al bordo della maschera."""
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    rosa = (r > g + 70) & (b > g + 70)
+    return m & ~(rosa & ~ndi.binary_erosion(m, iterations=bordo))

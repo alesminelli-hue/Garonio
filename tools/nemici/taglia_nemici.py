@@ -11,7 +11,7 @@ import sys, os
 import numpy as np
 from PIL import Image
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'fogli'))
-from maschera import maschera_tinta
+from maschera import maschera_tinta, senza_rosa
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'kit'))
 
 O = 'assets/sprites/originali/'
