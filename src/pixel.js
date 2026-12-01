@@ -6,6 +6,7 @@ import * as HDO from './hd/oggetti.js';
 import * as HDK from './hd/kit.js';
 import * as HDA from './hd/animali.js';
 import * as HDF from './hd/fogli.js';
+import * as HDE from './hd/esterni.js';
 import { insegnaKit, cartelloKit } from './hd/kit_edifici.js';
 import { ATLANTE, ATLANTE_FILE } from './data/sprite_personaggi.js';
 
@@ -375,6 +376,27 @@ function hdTiles() {
     // i colori dei bordi sfumati (blendTile) presi dalle caselle nuove
     for (const ch of ['g', 'p', 'a', 'q', 'r']) GROUND[ch] = tinte(G2[ch][0]);
   }
+  // caselle degli esterni fatte con Canva (src/hd/esterni.js): 64x64, ognuna copre un blocco di 4x4 caselle.
+  // Scelte per stare coi modelli dipinti degli edifici: erba piena, capezzagne di terra chiara, porfido in piazza.
+  const E = n => HDE.esterno(n);
+  if (E('erba')) {
+    const G4 = HD_TILES.grandi = {
+      g: ['erba', 'erba', 'erba', 'erbaCiuffiM', 'erba', 'pratoM'].map(E),
+      p: ['sabbia', 'sabbia', 'rSterratoM', 'terraSassiM'].map(E),
+      f: [E('incolto')], o: [E('incolto')],
+      c: [E('erbaSecca')],
+      a: [E('asfalto')],
+      q: [E('acciottolato')],
+      r: [E('arato')],
+      y: [E('raccolto')],
+      s: ['terra', 'terra', 'fangoso'].map(E),
+      w: [E('acqua')],
+      b: [E('assi')],
+    };
+    HD_TILES.zolla = mezza(E('terra')); HD_TILES.zollaB = mezza(E('fangoso'));
+    HD_TILES.rivaStriscia = E('rivaErba');
+    for (const ch of Object.keys(G4)) GROUND[ch] = tinte(G4[ch][0]);
+  }
   return HD_TILES;
 }
 // metà di una casella 32x32 (la zolla dell'orto sta in una casella sola)
@@ -398,15 +420,39 @@ export function paintTile(g, ch, x, y, seed, plot, grid = null) {
   const R = rng(seed);
   let img = set[(R() * set.length) | 0];
   const grande = H.grandi?.[ch];
-  if (grande) { // blocco di 2x2 caselle: la variante dipende dal blocco, il quarto dalla casella
-    const v = grande[(Math.abs(hash2(x >> 1, y >> 1)) * grande.length) % grande.length | 0];
-    g.drawImage(v, (x & 1) * PX, (y & 1) * PX, PX, PX, X, Y, PX, PX);
+  if (grande) { // blocco di k x k caselle (2 o 4): la variante dipende dal blocco, il pezzo dalla casella
+    const k = Math.max(1, Math.round(grande[0].width / PX));
+    const bx = Math.floor(x / k), by = Math.floor(y / k);
+    const v = grande[(Math.abs(hash2(bx, by)) * grande.length) % grande.length | 0];
+    g.drawImage(v, (x - bx * k) * PX, (y - by * k) * PX, PX, PX, X, Y, PX, PX);
     img = null;
   }
-  if (ch === 'w' && grid) { // riva: argine con le canne dove l'acqua tocca la terra
+  if (ch === 'w' && grid) { // riva: argine dove l'acqua tocca la terra
     const wet = c => c === 'w' || c === 'b';
-    if (grid[y - 1] && !wet(grid[y - 1][x])) img = H.rivaN;
-    else if (grid[y + 1] && !wet(grid[y + 1][x])) img = H.rivaS;
+    const su = grid[y - 1] && !wet(grid[y - 1][x]), giu = grid[y + 1] && !wet(grid[y + 1][x]);
+    // sponde laterali solo dove l'acqua è larga almeno 3 caselle (nei fossi stretti resta acqua piena)
+    const largo = wet(grid[y][x - 1]) || wet(grid[y][x + 1]) ? (wet(grid[y][x - 2]) || wet(grid[y][x + 2]) || (wet(grid[y][x - 1]) && wet(grid[y][x + 1]))) : false;
+    const sx_ = largo && grid[y][x - 1] !== undefined && !wet(grid[y][x - 1]), dx_ = largo && grid[y][x + 1] !== undefined && !wet(grid[y][x + 1]);
+    const R = H.rivaStriscia;
+    if (R && (su || giu || sx_ || dx_)) { // striscia dipinta: l'erba che scende nell'acqua, continua lungo la riva
+      if (!grande) g.drawImage(set[0], X, Y);
+      const off = Math.round(R.height * 0.33), m4 = v => (((v % 4) + 4) % 4) * PX;
+      // terra a ovest / est: la striscia girata di 90 gradi
+      for (const [on, dir] of [[sx_, 1], [dx_, -1]]) if (on) {
+        g.save(); g.beginPath(); g.rect(X, Y, PX, PX); g.clip();
+        g.translate(X + (dir > 0 ? 0 : PX), Y); g.scale(dir, 1); g.rotate(-Math.PI / 2);
+        g.drawImage(R, m4(y), off, PX, PX, -PX, 0, PX, PX);
+        g.restore();
+      }
+      for (const [on, flip] of [[su, false], [giu, true]]) if (on) {
+        g.save(); g.beginPath(); g.rect(X, Y, PX, PX); g.clip();
+        if (flip) { g.translate(0, Y * 2 + PX); g.scale(1, -1); }
+        g.drawImage(R, m4(x), off, PX, PX, X, Y, PX, PX);
+        g.restore();
+      }
+      img = null;
+    } else if (su) img = H.rivaN;
+    else if (giu) img = H.rivaS;
   }
   if (img) g.drawImage(img, X, Y);
   if (plot) {
