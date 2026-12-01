@@ -546,3 +546,125 @@ body.sposta #truffa[hidden]:not(:has(b))::before { content: '🤫 Truffa'; font-
 .mn-riga.bad .tx { color: #8a2a20; } .mn-riga.good .tx { color: #2a5a20; }
 /* con tante schede, su telefono le etichette si stringono (resta l'icona) */
 @media (max-width: 480px) { #menu .mn-tabs { gap: 4px; padding: 2px 8px 10px; } #menu .mn-tab { padding: 5px 0 4px; } #menu .mn-tab .tx { font-size: 8px; } #menu .mn-tab .ic { font-size: 19px; } }
+
+/* =====================================================================
+   Barra fissa in alto (HUD nuovo): faccia, vita/stress/sonno, soldi, livello, ora e giorno.
+   Il gioco comincia sotto la barra (il canvas si accorcia), così non copre niente.
+   Sotto: a sinistra Menu, Mappa, Missioni; a destra Musica e Sposta; al centro il riquadro
+   degli avvisi (stagione e obiettivo in cima, pannello missioni e notifiche sotto).
+   La minimappa fissa non c'è più: la mappa si apre e si chiude dal pulsante 🗺️ (o N).
+   ===================================================================== */
+:root { --barra: calc(env(safe-area-inset-top) + 54px); }
+@media (pointer: coarse) { :root { --barra: calc(env(safe-area-inset-top) + 50px); } }
+@media (orientation: landscape) and (max-height: 500px) { :root { --barra: calc(env(safe-area-inset-top) + 42px); } }
+
+body #game { top: var(--barra); height: calc(100% - var(--barra)); }
+body #tilt-top { top: var(--barra); }
+
+#hud #stats { position: fixed !important; top: 0 !important; left: 0 !important; right: 0; width: auto !important; max-width: none !important; min-width: 0 !important;
+  height: var(--barra); translate: none !important; display: flex; align-items: center; gap: 10px;
+  padding: env(safe-area-inset-top) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
+  background: linear-gradient(#1c2350, #121733); border: 0; border-bottom: 2px solid rgba(255,255,255,.28); border-radius: 0;
+  box-shadow: 0 3px 10px rgba(0,0,0,.45); font-size: 13px; pointer-events: auto; z-index: 5; outline: none !important; }
+#hud #stats > .grip, #hud #stats > .rid-btn { display: none !important; }
+#hud #stats #hud-face { width: 38px; height: 38px; border: 2px solid rgba(255,255,255,.6); border-radius: 50%; flex: none; }
+#stats .tb-barre { flex: 1 1 auto; min-width: 70px; max-width: 360px; display: flex; flex-direction: column; justify-content: center; gap: 3px; }
+#hud #stats .bar { display: grid !important; grid-template-columns: 16px 1fr 26px; gap: 6px; margin: 0; font-size: 11px; line-height: 1; }
+#hud #stats .bar label { font-size: 11px !important; text-align: center; }
+#hud #stats .bar label::before { content: none !important; }
+#hud #stats .bar.health label { color: var(--health); }
+#hud #stats .bar span { display: block; font-size: 11px; opacity: .85; }
+#hud #stats .track { height: 7px; }
+#stats #money { flex: none; color: var(--gold); font-size: 16px; padding-left: 10px; border-left: 1px solid rgba(255,255,255,.22); }
+#stats #level { flex: none; font-size: 13px; color: var(--ink); background: var(--gold); border-radius: 8px; padding: 3px 7px; box-shadow: 0 2px 0 rgba(0,0,0,.35); }
+#stats .tb-ora { flex: none; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.05; padding-left: 10px; border-left: 1px solid rgba(255,255,255,.22); }
+#stats .tb-ora b { font-size: 19px; letter-spacing: .5px; }
+#stats .tb-ora small { font-size: 11px; opacity: .85; white-space: nowrap; }
+
+/* pulsanti sotto la barra: due colonne ai lati */
+#hud #quickbar, #hud #quickbar2 { position: absolute; top: calc(var(--barra) + 8px) !important; bottom: auto; display: flex !important; flex-direction: column; gap: 8px !important;
+  pointer-events: auto; z-index: 4; translate: none !important; outline: none !important; }
+#hud #quickbar { left: max(8px, env(safe-area-inset-left)) !important; right: auto !important; }
+#hud #quickbar2 { right: max(8px, env(safe-area-inset-right)) !important; left: auto !important; }
+#hud #quickbar > .grip, #hud #quickbar2 > .grip { display: none !important; }
+#hud #quickbar2 > button { position: relative; top: auto; right: auto; left: auto; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; background: var(--panel); color: var(--paper);
+  border: 2px solid var(--edge); border-radius: 14px; font: inherit; cursor: pointer; box-shadow: 0 3px 10px rgba(0,0,0,.35);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); -webkit-tap-highlight-color: transparent; overflow: hidden; }
+#hud #quickbar > button { width: 44px !important; height: 44px !important; padding: 0 !important; border-radius: 14px; grid-template-rows: none !important; overflow: visible; }
+#quickbar2 .ic, #quickbar .ic { font-size: 20px; line-height: 1; }
+#quickbar2 .lb { display: none; }
+#quickbar2 kbd { position: absolute; right: 1px; bottom: 1px; min-width: 14px; height: 14px; padding: 0 3px; border-radius: 4px; background: var(--gold); color: var(--ink);
+  font: bold 9px/14px "Courier New", monospace; text-align: center; }
+body.touch #quickbar2 kbd { display: none; }
+#quickbar2 > button:active { transform: scale(.92); }
+#quickbar2 > button.on, #quickbar > button.on { border-color: var(--gold) !important; box-shadow: 0 0 0 2px rgba(240,208,80,.35), 0 3px 10px rgba(0,0,0,.35); }
+#quickbar .qb-badge { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; border-radius: 9px; background: #e04848; color: #fff;
+  font: bold 11px/18px system-ui, sans-serif; font-style: normal; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,.5); animation: blink 1.2s infinite; }
+#quickbar .qb-badge[hidden] { display: none; }
+
+/* riquadro degli avvisi: al centro, tra le due colonne di pulsanti */
+#hud #avvisi { position: absolute; top: calc(var(--barra) + 8px); left: 50%; transform: translateX(-50%); width: min(440px, calc(100vw - 128px));
+  display: flex; flex-direction: column; gap: 6px; pointer-events: none; z-index: 3; }
+#hud #avvisi > * { pointer-events: auto; }
+#hud #avvisi > #toasts { pointer-events: none; }
+#hud #avvisi #annata-hud { margin: 0; padding: 6px 10px; border: 2px solid var(--edge); border-radius: 12px; background: var(--panel);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: 0 3px 10px rgba(0,0,0,.35); font-size: 12px; gap: 2px 8px; }
+#hud #avvisi #annata-hud .obj { max-width: none; font-size: 11px; }
+#hud #avvisi #toasts { position: static !important; top: auto; right: auto; bottom: auto; max-width: none; width: 100%; max-height: 32vh; align-items: stretch; translate: none !important; }
+#hud #avvisi .toast { font-size: 12px; border-radius: 10px; }
+#hud #avvisi .toast-tutti { align-self: flex-end; }
+#hud #avvisi > .grip { left: -10px; top: -10px; }
+
+/* pannello missioni (pulsante 📋): dentro il riquadro, sotto la stagione */
+#hud #mission { position: static !important; width: auto !important; max-width: none !important; top: auto; left: auto; right: auto; translate: none !important;
+  display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; font-size: 12px; background: var(--panel); border: 2px solid var(--edge); border-radius: 12px;
+  box-shadow: 0 3px 10px rgba(0,0,0,.35); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); max-height: 42vh; overflow-y: auto; overscroll-behavior: contain; }
+#hud #mission[hidden] { display: none !important; }
+#hud #mission b { display: block !important; color: var(--gold); font-size: 11px; text-transform: uppercase; letter-spacing: .5px; margin-top: 2px; }
+#hud #mission .ms-riga { display: flex; flex-direction: column; gap: 1px; padding: 4px 8px; border-radius: 8px; background: rgba(0,0,0,.22); border-left: 3px solid rgba(255,255,255,.35); }
+#hud #mission .ms-riga span::before { content: none !important; }
+#hud #mission .ms-riga em { font-style: normal; font-size: 11px; opacity: .85; }
+#hud #mission .ms-riga.ok { border-left-color: #80e080; } #hud #mission .ms-riga.ko { border-left-color: #ff6060; }
+#hud #mission .ms-riga.ko em { color: #ffa0a0; opacity: 1; }
+#hud #mission.failed, #hud #mission.done { border-color: var(--edge); }
+#hud #mission .ms-tutti { align-self: flex-end; margin-top: 2px; font: inherit; font-size: 11px; color: var(--gold); background: rgba(240,208,80,.15); border: 1px solid rgba(240,208,80,.6);
+  border-radius: 8px; padding: 4px 8px; cursor: pointer; }
+
+/* la mappa: niente minimappa fissa, solo quella grande quando la apri */
+#minimap:not(.big) { display: none !important; }
+#hud #minimap.big { top: calc(50% + var(--barra) / 2) !important; bottom: auto !important; right: 50% !important; transform: translate(50%, -50%) !important; translate: none !important;
+  width: min(640px, calc(100vw - 24px), calc((100vh - var(--barra) - 24px) * 1.6)); z-index: 6; }
+
+/* gli altri riquadri che stavano in alto scendono sotto la barra */
+body #tel-squillo { top: calc(var(--barra) + 8px); }
+body #gara-hud { top: calc(var(--barra) + 8px); }
+body.touch #truffa, body #truffa { top: calc(var(--barra) + 120px) !important; }
+body.touch #btn-pilot { top: calc(var(--barra) + 120px); }
+
+/* telefono in verticale: barra più stretta, niente numeri accanto alle barre */
+@media (max-width: 640px) {
+  #hud #stats { gap: 7px; padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right)); }
+  #hud #stats #hud-face { width: 32px; height: 32px; }
+  #hud #stats .bar { grid-template-columns: 13px 1fr; gap: 4px; }
+  #hud #stats .bar label { font-size: 9px !important; }
+  #hud #stats .bar span { display: none !important; }
+  #hud #stats .track { height: 6px; }
+  #stats #money { font-size: 13px; padding-left: 7px; }
+  #stats #level { font-size: 11px; padding: 2px 5px; }
+  #stats .tb-ora { padding-left: 7px; } #stats .tb-ora b { font-size: 16px; } #stats .tb-ora small { font-size: 9.5px; }
+  #hud #avvisi { width: calc(100vw - 120px); }
+  #hud #avvisi #annata-hud { font-size: 10.5px; padding: 5px 8px; }
+  #hud #avvisi #annata-hud .obj { font-size: 10px; }
+  #hud #avvisi .toast { font-size: 11px; padding: 5px 8px; }
+}
+/* telefono in orizzontale: barra bassa */
+@media (orientation: landscape) and (max-height: 500px) {
+  #hud #stats #hud-face { width: 30px; height: 30px; }
+  #hud #stats .bar { font-size: 10px; } #hud #stats .track { height: 5px; } #stats .tb-barre { gap: 2px; }
+  #hud #quickbar, #hud #quickbar2 { gap: 6px !important; top: calc(var(--barra) + 6px) !important; }
+  #hud #quickbar > button, #hud #quickbar2 > button { width: 40px !important; height: 40px !important; }
+  #hud #avvisi { top: calc(var(--barra) + 6px); width: min(420px, calc(100vw - 200px)); }
+  #hud #mission { max-height: calc(100vh - var(--barra) - 80px); }
+}
+@media (orientation: landscape) and (max-height: 500px) { body.touch #veh { left: calc(max(8px, env(safe-area-inset-left)) + 50px); top: calc(var(--barra) + 6px); transform: none; width: 140px; } }
+body.touch #hud #stats .bar { grid-template-columns: 13px 1fr; } body.touch #hud #stats .bar span { display: none !important; }

@@ -34,7 +34,8 @@ const camera = new THREE.PerspectiveCamera(30, 16 / 9, 0.1, 200);
 const CAM_OFF = new THREE.Vector3(0, 15, 21);
 
 function resize() {
-  const w = window.innerWidth, h = window.innerHeight;
+  // il canvas sta sotto la barra fissa in alto (style.css): si misura lui, non la finestra
+  const w = canvas.clientWidth || window.innerWidth, h = canvas.clientHeight || window.innerHeight;
   renderer.setSize(w, h, false);
   camera.aspect = w / h; camera.updateProjectionMatrix();
   // in verticale (telefono) la camera si allontana un po', ma Garonio resta ben visibile
@@ -43,6 +44,8 @@ function resize() {
   scene.fog.near = dist + 12; scene.fog.far = dist + 55;
 }
 window.addEventListener('resize', resize); resize();
+// la barra in alto cambia altezza con l'orientamento: si ridimensiona quando cambia il canvas
+if (window.ResizeObserver) new ResizeObserver(() => resize()).observe(canvas);
 
 const audio = new Audio();
 const ui = new UI(audio);
@@ -72,12 +75,11 @@ function checkPerf() {
 const minimap = new Minimap(world.grid);
 // pannelli spostabili col dito o col mouse (posizioni ricordate, barre e missione riducibili)
 const pannelli = game.pannelli = new Pannelli(ui);
-pannelli.aggiungi($('stats'), 'stats', { riducibile: true });
-pannelli.aggiungi($('mission'), 'mission', { riducibile: true });
-pannelli.aggiungi(minimap.el, 'minimap');
-pannelli.aggiungi($('quickbar'), 'quickbar');
+// la barra in alto e i pulsanti accanto restano fissi; la mappa si apre solo dal pulsante 🗺️
 pannelli.aggiungi($('dialog'), 'dialog');
-pannelli.aggiungi($('toasts'), 'toasts');
+pannelli.aggiungi($('avvisi'), 'avvisi');
+// pannello missioni: le missioni secondarie in corso, e il pulsante per il menu completo
+ui.lavori = () => { try { return game.quests?.attive() || []; } catch { return []; } };
 
 // ---------- Input ----------
 const keys = new Set();
@@ -93,6 +95,7 @@ window.addEventListener('keydown', e => {
   }
   if (e.code === 'KeyM') { toggleMusic(); return; }
   if (e.code === 'KeyN' && !game.combat?.active) { toggleMap(); return; }
+  if (e.code === 'KeyK' && !e.repeat) { ui.apriMissioni(); return; }
   if (ui.busy()) {
     if (k === 'u') ui.key('up'); else if (k === 'd') ui.key('down');
     else if (['KeyE', 'Space', 'Enter'].includes(e.code)) ui.key('ok');
@@ -149,6 +152,8 @@ $('btn-music').addEventListener('click', e => { e.stopPropagation(); audio.unloc
 $('btn-sposta').addEventListener('click', e => { e.stopPropagation(); audio.unlock(); if (started) pannelli.sposta(); });
 $('btn-map').addEventListener('click', e => { e.stopPropagation(); audio.unlock(); if (started) toggleMap(); });
 function toggleMap() { minimap.toggle(); $('btn-map').classList.toggle('on', minimap.el.classList.contains('big')); }
+$('btn-missioni').addEventListener('click', e => { e.stopPropagation(); audio.unlock(); if (started) ui.apriMissioni(); });
+$('mission').addEventListener('click', e => { if (e.target.closest('.ms-tutti')) { e.stopPropagation(); if (started && !ui.busy()) game.menu.apri('missioni'); } });
 $('btn-menu').addEventListener('click', e => { e.stopPropagation(); audio.unlock(); if (started) game.menu.apri(); });
 function toggleMusic() { const on = audio.toggle(); $('btn-music').querySelector('.ic').textContent = on ? '♪' : '🔇'; }
 if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch');

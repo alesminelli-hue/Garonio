@@ -40,10 +40,10 @@ export class UI {
   hud(s, mission) {
     const hh = String(Math.floor(s.minutes / 60) % 24).padStart(2, '0');
     const mm = String(Math.floor(s.minutes % 60 / 10) * 10).padStart(2, '0');
-    this._set('clock', 'text', `Giorno ${s.day} · ${hh}:${mm}`);
+    this._set('ora', 'text', `${hh}:${mm}`);
+    this._set('giorno', 'text', `Giorno ${s.day}`);
     this._set('money', 'text', `€ ${Math.floor(s.money)}`);
-    this._set('level', 'text', `Lv ${s.level}`);
-    this._set('xp', 'width', `${Math.min(100, s.xp / (s.level * 20) * 100).toFixed(1)}%`);
+    this._set('level', 'text', `Lv ${s.level}`);   // l'esperienza si guarda nella scheda di Garonio (menu J)
     for (const k of ['health', 'stress', 'tired']) {
       const max = k === 'health' ? (s.maxHealth || 100) : 100;
       const raw = Math.max(0, Math.min(max, s[k])), v = raw / max * 100;
@@ -52,16 +52,56 @@ export class UI {
       if (this._hud['d' + k] !== danger) { this._hud['d' + k] = danger; $('bar-' + k).parentElement.parentElement.classList.toggle('danger', danger); }
       this._set('val-' + k, 'text', String(Math.round(raw)));
     }
-    this._set('inv', 'text', `🥚 ${s.inv.uova}  🍅 ${s.inv.pomodoro}  🌽 ${s.inv.mais}`);
+    this._missioni(s, mission);
+  }
+
+  // ---------- Pannello missioni (pulsante 📋 della barra, tasto K) ----------
+  // Si apre e si chiude a piacere; quando cambia qualcosa e il pannello è chiuso, sul pulsante compare un «!».
+  get missioniAperte() {
+    if (this._mAperte === undefined) { try { this._mAperte = localStorage.getItem('garonio-missioni') === '1'; } catch { this._mAperte = false; } }
+    return this._mAperte;
+  }
+  apriMissioni(on = !this.missioniAperte) {
+    this._mAperte = on;
+    try { localStorage.setItem('garonio-missioni', on ? '1' : '0'); } catch { }
+    $('mission').hidden = !on;
+    $('btn-missioni')?.classList.toggle('on', on);
+    if (on) this._badgeMissioni(false);
+    this._mT = 0;
+  }
+  _badgeMissioni(on) { const b = document.querySelector('#btn-missioni .qb-badge'); if (b && b.hidden === on) b.hidden = !on; }
+
+  _missioni(s, mission) {
+    // un «!» sul pulsante quando arriva una missione nuova o cambia di stato
+    const chiave = mission ? `${mission.text}|${mission.done ? 1 : mission.failed ? 2 : 0}` : '';
+    if (this._mChiave !== undefined && chiave !== this._mChiave && chiave && !this.missioniAperte) this._badgeMissioni(true);
+    this._mChiave = chiave;
     const m = $('mission');
+    if (m.hidden === this.missioniAperte) { m.hidden = !this.missioniAperte; $('btn-missioni')?.classList.toggle('on', this.missioniAperte); }
+    if (!this.missioniAperte) return;
+    const ora = performance.now();
+    if (ora - (this._mT || 0) < 400) return;   // il contenuto si rinfresca un paio di volte al secondo
+    this._mT = ora;
+    const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    let html = '<b>Ordini del Gigante</b>';
     if (mission) {
       const dl = `${String(Math.floor(mission.deadline / 60)).padStart(2, '0')}:00`;
       const st = mission.done ? '✅ completata' : mission.failed ? '❌ fallita' : `${Math.min(mission.progress, mission.n)}/${mission.n} · entro le ${dl}`;
-      this._set('mission', 'html', `<b>Missione del Gigante</b><span>${mission.text}</span><em>${st}</em>`);
-      m.classList.toggle('done', !!mission.done);
-      m.classList.toggle('failed', !!mission.failed);
-      m.hidden = false;
-    } else m.hidden = true;
+      html += `<div class="ms-riga${mission.done ? ' ok' : mission.failed ? ' ko' : ''}"><span>📋 ${esc(mission.text)}</span><em>${st}</em></div>`;
+    } else html += '<div class="ms-riga"><em>😴 Oggi niente ordini.</em></div>';
+    const lavori = (this.lavori?.() || []);
+    if (lavori.length) {
+      html += `<b>Lavoretti (${lavori.length})</b>`;
+      for (const q of lavori.slice(0, 4)) {
+        const st = q.stato === 'pronta' ? '💰 da ritirare' : q.n > 1 ? `${Math.min(q.progresso, q.n)}/${q.n}` : '';
+        html += `<div class="ms-riga${q.stato === 'pronta' ? ' ok' : ''}"><span>${q.def.truffaldina ? '🤫' : '❗'} ${esc(q.def.titolo)}</span>${st ? `<em>${st}</em>` : ''}</div>`;
+      }
+      if (lavori.length > 4) html += `<div class="ms-riga"><em>…e altri ${lavori.length - 4}</em></div>`;
+    }
+    html += '<button type="button" class="ms-tutti">📓 Tutti i lavori</button>';
+    this._set('mission', 'html', html);
+    m.classList.toggle('done', !!mission?.done);
+    m.classList.toggle('failed', !!mission?.failed);
   }
 
   prompt(text) {

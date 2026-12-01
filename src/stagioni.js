@@ -235,12 +235,13 @@ export class Stagioni {
 
   // ---------- Interfaccia ----------
   _hud() {
-    const stats = document.getElementById('stats'); if (!stats) return;
+    // la stagione con l'obiettivo sta in cima al riquadro degli avvisi, sotto la barra in alto
+    const box = document.getElementById('avvisi') || document.getElementById('stats'); if (!box) return;
     const el = document.createElement('div');
     el.id = 'annata-hud';
     el.title = 'L\'annata: tocca per i dettagli';
     el.addEventListener('click', e => { e.stopPropagation(); this.apriCalendario(); });
-    stats.appendChild(el);
+    box.prepend(el);
     this.hudEl = el;
     const b = document.createElement('div');
     b.id = 'capitolo-banner'; b.hidden = true;

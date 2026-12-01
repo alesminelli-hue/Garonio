@@ -9,7 +9,7 @@
 // API (window.__garonio.pannelli):  ripristina()   rimette tutto al suo posto
 //                                    aggiungi(el, id)  rende spostabile un altro pannello
 //                                    sposta(on)     accende o spegne la modalità «Sposta»
-const KEY = 'garonio-pannelli-v1';
+const KEY = 'garonio-pannelli-v2';
 const SOGLIA = 9; // px prima che un tocco diventi un trascinamento
 
 function carica() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } }
