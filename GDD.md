@@ -628,7 +628,20 @@ Ogni tanto, al posto della missione normale o in più, il Gigante abbassa la voc
 | **Ruba l'acqua** | Di notte porti il trattore con la **turbina** sul fosso o sul pozzo del vicino e la attacchi per irrigare il tuo campo. Serve restare lì un'ora di gioco senza farsi vedere. | Mister Frank (pozzo), il Potato (fosso) | 60‑90 € |
 | **Abbatti gli alberi** | Abbatti gli alberi sul confine dei campi degli altri, così il campo del Gigante si allarga. Si fa con la **motosega del Gigante**, che te la presta solo per questa missione. Fa rumore: più alberi tagli, più alto il rischio. | tutti e tre | 40 € ad albero |
 | **Sposta il confine** | Di notte sposti i paletti del confine di qualche metro. | il Postman | 50 € |
-| **Prendi in prestito** | «Prendi» un attrezzo dalla cascina del vicino e portalo nella nostra tettoia. | il Potato | 70 € + l'attrezzo |
+| **Prendi in prestito** | «Prendi» un attrezzo dalla cascina del vicino e portalo nella nostra tettoia. In spalla fa rumore. | il Potato (erpice), Mister Frank (sella), il Postman (binocolo) | 70‑80 € |
+| **Ruba il raccolto** | Scavi le patate del Potato o stacchi le zucche da concorso di Frank. Ogni pezzo nel sacco fa più rumore. Ricrescono dopo qualche giorno. | il Potato, Mister Frank | 60‑95 € |
+| **Spia** | Ti apposti sotto una finestra e resti fermo qualche secondo senza farti vedere (il quaderno del Postman, il listino del mais di Frank). | il Postman, Mister Frank | 55‑70 € |
+
+Le 13 truffe arrivano una alla volta, mescolate tra i vicini. Finite tutte, il Gigante le **ripropone**, mai una delle ultime tre, e ogni volta aggiunge una **variante** con un premio in più:
+
+| Variante | Cosa cambia | Premio in più |
+|---|---|---|
+| Senza farti vedere | il sospetto non deve mai passare metà barra | +50 % se ci riesci |
+| Solo col buio | il lavoro va finito tra le 20 e le 6 | +40 % se ci riesci |
+| Entro domattina | il lavoro va finito prima delle 6 del mattino dopo | +60 % se ci riesci |
+| Il cane è sveglio | il cane non dorme e non si fa accarezzare | +40 % sicuro |
+| Guardia anche di notte | il garzone (Ugo o Kevin) fa la guardia anche di notte | +50 % sicuro |
+| Il vicino non dorme | di notte dalla cascina sentono di più e le voci del Postman non valgono | +40 % sicuro |
 
 **Come funziona il rischio**:
 - Ogni cascina ha il **vicino** e a volte un **cane** con un cono di vista e un raggio di udito. Il rumore del trattore e della motosega allarga il raggio.

@@ -20,7 +20,8 @@
 //   riparato        { mezzo, prezzo, fattura } Zeno ripara un mezzo (src/officina.js)
 //   elaborazione    { mezzo, id, esito }       elaborazione di Zeno: 'ok' | 'male'
 //   cabina          { esito, id }              schianto contro la cabina della corrente: 'niente' | 'comune' | 'leggendario' | 'scarica'
-//   truffa          { tipo, vicino }           colpo truffaldino riuscito: 'acqua' | 'prestito' (src/cascine.js)
+//   truffa          { tipo, vicino }           colpo truffaldino riuscito: 'acqua' | 'prestito' | 'spia' (src/cascine.js)
+//   refurtiva       { vicino }                 una patata o una zucca rubata nel campo del vicino (truffe di tipo 'raccolto')
 //   alberoAbbattuto { vicino }                 albero del confine abbattuto con la motosega del Gigante
 //   palettoSpostato { vicino }                 paletto del confine spostato
 //   truffaScoperta  { vicino, missione, esito }  un vicino ti ha beccato: esito 'scusa' | 'bugia' | 'scappa' | 'rissa'

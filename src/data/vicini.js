@@ -127,9 +127,39 @@ export const BERSAGLI = {
   ricrescita: 5,
   // paletti del confine tra il grano del Postman e il fienile del Gigante: si spostano di "sposta" verso ovest
   paletti: { vicino: 'postino', x: 49, z: [12, 16, 20, 24], sposta: -2.5 },
-  // l'attrezzo da "prendere in prestito" e dove va portato
-  prestito: { vicino: 'patata', x: 106.4, z: 37.6, nome: 'l\'erpice del Potato', oggetto: 'erpice_patata',
-    tettoia: { x: 90.5, z: 65.8 } },
+  // gli attrezzi da "prendere in prestito": stanno davanti alla cascina del vicino e vanno portati sotto la tettoia.
+  // La missione dice quale con def.oggetto (senza = l'erpice, la prima truffa di questo tipo).
+  prestiti: {
+    erpice: { vicino: 'patata', x: 106.4, z: 37.6, nome: 'l\'erpice del Potato', icona: '🔱',
+      ripreso: 'Il Potato è venuto a riprendersi l\'erpice. Ha lasciato una patata come ricevuta.', ricevuta: 'patata' },
+    sella: { vicino: 'frank', x: 149.9, z: 37.6, nome: 'la sella di Mister Frank', icona: '🐎',
+      ripreso: 'Kevin è passato a riprendersi la sella. Ha detto «sorry» in un inglese di Carpi.' },
+    binocolo: { vicino: 'postino', x: 41.9, z: 37.6, nome: 'il binocolo del Postman', icona: '🔭',
+      ripreso: 'Il Postman si è ripreso il binocolo. Ha lasciato un biglietto: «Ti ho visto. Con il binocolo di riserva.»' },
+  },
+  tettoia: { x: 90.5, z: 65.8 },
+  // raccolto rubato: buche di patate del Potato, zucche da concorso di Frank. Ricrescono dopo "ricrescita" giorni.
+  raccolto: {
+    patata: { nome: 'le patate del Potato', azione: 'scava', verbo: 'Scava le patate', sprite: 'patate',
+      punti: [[94, 13], [98, 17], [102, 13], [106, 17], [110, 13], [96, 21], [104, 21]] },
+    frank: { nome: 'le zucche da concorso di Frank', azione: 'zucca', verbo: 'Stacca la zucca da concorso', sprite: 'zucca',
+      punti: [[128.5, 29.5], [131.5, 30], [134.5, 29.5], [137.5, 30], [140.5, 29.5]] },
+  },
+  // punti da cui spiare: resti fermo "sec" secondi (azione a tempo) e scopri qualcosa
+  spia: {
+    postino: { x: 37.2, z: 40.3, nome: 'la finestra del Postman', cosa: 'Leggi il quaderno del Postman dalla finestra',
+      scoperte: [
+        "Nel quaderno c'è scritto: «Il Gigante ha comprato un trattore a rate. 84 rate. Ne ha pagate due.» Interessante.",
+        "Pagina 212: «Garonio dorme fino a mezzogiorno.» Pagina 213: «Garonio dorme anche il pomeriggio.» Ingiusto. Vero, ma ingiusto.",
+        "«Il Potato e Mister Frank litigano per il fosso dal 2011.» Il Gigante sarà contento: chi litiga, non guarda.",
+      ] },
+    frank: { x: 143, z: 39, nome: 'la finestra del ranch', cosa: 'Sbircia il listino del mais dalla finestra del ranch',
+      scoperte: [
+        "Frank rivende il mais a suo cugino a Oldbarley al TRIPLO. Il Gigante vorrà saperlo. E poi vorrà il triplo.",
+        "Appeso al muro c'è un poster del Texas. Sotto c'è scritto «Reggio Emilia». Ora sai tutto.",
+        "Sul calendario di Frank c'è segnato «ballo country» tutti i venerdì. Il ranch resta vuoto. Buono a sapersi.",
+      ] },
+  },
   // il pozzo di Frank: oggetto di scena (solido)
   pozzo: { x: 131.5, z: 37 },
   // cartelli vicino all'acqua da rubare
@@ -137,13 +167,14 @@ export const BERSAGLI = {
 };
 
 // Rumore delle azioni (in caselle, si somma all'udito di chi ascolta). Il ramo Furbizia lo riduce del 12% a grado.
-export const RUMORE = { cammina: 0, corre: 2.5, trattore: 6, turbina: 2.5, motosega: 11, paletto: 1.2, prestito: 1.2 };
+// sacco: rumore in più per ogni pezzo di raccolto rubato che hai addosso (il sacco pieno fa casino).
+export const RUMORE = { cammina: 0, corre: 2.5, trattore: 6, turbina: 2.5, motosega: 11, paletto: 1.2, prestito: 1.2, scava: 2, zucca: 1.5, spia: 0, sacco: 0.5 };
 
 // Quanto in fretta sale il sospetto (al secondo) e quanto scende. A 1 ti scoprono.
 export const SOSPETTO = { vista: 1.3, udito: 0.4, cala: 0.22, notteVista: 0.55, giornoUdito: 0.8, odio: 1.4 };
 
 // Durata (secondi reali) delle azioni truffaldine
-export const DURATE = { albero: 3, paletto: 1.6, prestito: 1.2, turbinaMinuti: 60 };
+export const DURATE = { albero: 3, paletto: 1.6, prestito: 1.2, scava: 2.2, zucca: 1.6, spia: 8, turbinaMinuti: 60 };
 
 // Multa se ti scoprono e la Vigilessa è in giro (segnaposto finché non arriva il lavoro F)
 export const MULTA_TRUFFA = 50;
@@ -152,6 +183,25 @@ export const MULTA_TRUFFA = 50;
 export const OGGETTI_TRUFFA = {
   motosega_gigante: { nome: 'Motosega del Gigante', icona: '🪚', missione: true },
   erpice_patata: { nome: 'Erpice del Potato', icona: '🔱', missione: true },
+};
+
+// Varianti delle truffe ripetute: quando il Gigante ripropone un lavoretto già fatto aggiunge una condizione.
+//  sfida: la variante rende il colpo più difficile e il premio in più è sicuro;
+//  altrimenti il premio in più arriva solo se rispetti la condizione (controllo in src/cascine.js).
+//  bonus: frazione dei soldi della missione in più. soloGarzone: solo contro chi ha un garzone.
+export const VARIANTI_TRUFFA = {
+  pulito: { nome: 'Senza farti vedere', bonus: 0.5, regola: 'il sospetto non deve mai passare metà barra',
+    gigante: "E stavolta pulito, eh. Se qualcuno ti guarda anche solo storto, il premio in più te lo scordi." },
+  notte: { nome: 'Solo col buio', bonus: 0.4, regola: 'finisci il lavoro tra le 20 e le 6',
+    gigante: "Lo fai di notte. Di giorno ci sono troppi occhi, e uno è sempre del Postman." },
+  fretta: { nome: 'Entro domattina', bonus: 0.6, regola: 'finisci il lavoro prima delle 6 di domattina',
+    gigante: "Ah, e mi serve per domattina. Alle sei. Le sei del mattino, Garonio, non le sei del pomeriggio quando ti svegli." },
+  caneSveglio: { nome: 'Il cane è sveglio', bonus: 0.4, sfida: true, regola: 'il cane non dorme e non si fa accarezzare',
+    gigante: "Ti avviso: il cane l'hanno messo a dieta. Ha fame, è nervoso e non dorme. Come me." },
+  garzoneNotte: { nome: 'Guardia anche di notte', bonus: 0.5, sfida: true, soloGarzone: true, regola: 'il garzone fa la guardia anche di notte',
+    gigante: "Ho saputo che il garzone fa gli straordinari. Anche di notte. Pagato in patate, ma li fa." },
+  insonne: { nome: 'Il vicino non dorme', bonus: 0.4, sfida: true, regola: 'di notte dalla cascina sentono di più (e le voci del Postman non valgono)',
+    gigante: "Il vicino ha l'insonnia. Sta alla finestra tutta la notte a contare le pecore. Non ha pecore, conta te." },
 };
 
 // Cosa vendono o fanno i vicini fuori dalle truffe
@@ -191,6 +241,14 @@ export const GIGANTE_TRUFFE = {
   ],
   rinuncia: "Lasci perdere? Va bene. Io non ti ho mai detto niente. Anzi, chi sei?",
   rifiutata: "Onesto, eh? Come tua madre. Va bene, ma il mais non si irriga con l'onestà.",
+  // quando ripropone un lavoretto già fatto
+  ancora: [
+    "*abbassa la voce* Quel lavoretto dell'altra volta... è andato così bene che lo rifacciamo. Il mais ha la memoria corta.",
+    "*si guarda intorno* Ti ricordi quella cosa che non abbiamo mai fatto? Ecco, non la rifacciamo di nuovo.",
+    "*fischietta* Il vicino ha rimesso tutto a posto. Che ingenuo. Rimettiamolo a posto noi. A posto nostro.",
+  ],
+  bonusSi: "E siccome hai fatto come ti ho detto, c'è anche il premio in più. Non dirlo a tua madre. Non dirlo a nessuno, in generale.",
+  bonusNo: "Il premio in più? Ti avevo detto come farlo. Tu l'hai fatto a modo tuo. Come tuo zio. E sai com'è finito tuo zio.",
   fallita: "Ti sei fatto beccare?! E adesso tutto il paese dice che il Gigante manda il figlio a rubare! La colpa è TUA, non mia!",
 };
 
