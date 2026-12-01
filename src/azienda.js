@@ -63,6 +63,9 @@ export class Azienda {
     if (g.boss?.stato?.('mountain') === 'vinto') this.st.erede = true;
     g.on('bossSconfitto', d => { if (d.id === 'mountain' && !d.leggenda && !this.st.erede) { this.st.erede = true; setTimeout(() => this._annuncio(), 2500); } });
     g.on('nuovoGiorno', () => { if (this.comprata()) setTimeout(() => this.notte(), 900); });
+    // il cartello VENDESI davanti alla Cascina dei Salici (src/world.js) sparisce quando Garonio la compra
+    const vendesi = () => { const v = g.world?.accanto?.vendesi; if (v) v.visible = !this.comprata(); };
+    vendesi(); g.on('nuovoGiorno', vendesi);
     // titolo e Vita massima
     const tit = p.titolo.bind(p);
     p.titolo = (level) => level == null && this.comprata() ? A.titolo : tit(level);
@@ -199,6 +202,7 @@ export class Azienda {
     if (this.comprata()) return;
     if (!gratis) this.s.money -= A.prezzo;
     st.comprata = this.s.day; st.lv.casa = 1;
+    if (this.game.world?.accanto?.vendesi) this.game.world.accanto.vendesi.visible = false;
     this.s.maxHealth = g.prog.maxHealth();
     this._prezzi();
     g.audio.sfx('level');

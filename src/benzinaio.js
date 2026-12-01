@@ -15,7 +15,7 @@ import { pick } from './racconto.js';
 
 export const FUEL = {
   pompa: { x: 106, z: 59.6 },          // centro della pensilina (base dello sprite)
-  pompaModello: { x: 113.5, z: 60.6 },  // davanti alle pompe del modello disegnato (edificio 'benzinaio' in src/map.js)
+  pompaModello: { x: 115.2, z: 63.9 },  // davanti alle pompe del modello disegnato (edificio 'benzinaio' in src/map.js)
   orari: [6, 22],
   tanica: 15,                          // € una tanica di gasolio (+50% al serbatoio di un trattore)
   benzina: 12,                         // € una tanica di benzina (motosega)
@@ -36,7 +36,7 @@ export const FUEL = {
 
 PNG.pepe ??= {
   nome: "Pepe di Fuel l'Havana", ruolo: "Il benzinaio sulla provinciale: taniche di gasolio, benzina e il pieno ai mezzi.",
-  posti: [{ ore: FUEL.orari, x: 109.6, z: 61.0 }],
+  posti: [{ ore: FUEL.orari, x: 109.6, z: 64.1 }],
   // sprite del foglio personaggi (il meccanico col cappellino), ricolorato nel turchese di Fuel l'Havana
   aspetto: { sprite: 'meccanico', ricolora: { gradi: -40 }, w: 17, h: 24, skin: '#d89a6a', hair: '#3a2418', shirt: '#2aa8a0', pants: '#2a6a6a', boots: '#1a1a1a', mustache: '#3a2418' },
   amicizia: [-30, 50, 5],

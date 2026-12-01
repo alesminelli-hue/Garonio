@@ -92,7 +92,7 @@ export const ZONES = [
   { tile: 'r', x0: 77.5, x1: 86.8, z0: 21.4, z1: 26.4, name: 'Campo del fosso (Cascina dei Salici)' },
   { tile: 'r', x0: 85.5, x1: 94, z0: 45, z1: 49.8, name: 'Campo del pioppo (Cascina dei Salici)' },
   { tile: 'p', x0: 96, x1: 109, z0: 48, z1: 51, name: 'Piazzale del Consorzio Rodella' },
-  { tile: 'a', x0: 104, x1: 118, z0: 56, z1: 63, name: "Piazzale di Fuel l'Havana" },
+  { tile: 'a', x0: 104, x1: 118, z0: 56, z1: 66, name: "Piazzale di Fuel l'Havana" },
   { tile: 'p', x0: 99, x1: 117, z0: 76, z1: 84, name: 'Recinto della stalla', fence: true, gate: [104, 107] },
 ];
 
@@ -100,51 +100,51 @@ export const ZONES = [
 // I primi hanno una porta usabile (id noto a game.js). decor: true = solo scenografia.
 // wall: 'casa' | 'metallo' | 'legno' | 'bar' oppure un colore '#rrggbb' (intonaco).
 export const BUILDINGS = [
-  { id: 'casa', label: 'CASA', x0: 62, z0: 61, w: 7, d: 5, h: 2.8, wall: 'casa', roof: '#b8432e', windows: 2 },
-  { id: 'officina', label: 'DEPOSITO', x0: 80, z0: 60, w: 7, d: 6, h: 3, wall: 'metallo', roof: '#6a7078', windows: 1 },
-  { id: 'bar', label: 'BAR', x0: 8.1, z0: 45, w: 7, d: 5, h: 2.8, wall: 'bar', roof: '#3a7a4a', windows: 2 },
-  { id: 'maiali', label: 'MAIALI', x0: 128, z0: 62, w: 12, d: 6, h: 2.6, wall: 'metallo', roof: '#8a4a32', windows: 0 },
-  { id: 'magazzino', label: 'BUBETTO', x0: 41, z0: 44, w: 8, d: 5.5, h: 3.2, wall: 'metallo', roof: '#4a7a5a', windows: 1 },
-  { id: 'gallinaio', label: '', x0: 82, z0: 73.5, w: 2.5, d: 2, h: 1.4, wall: 'legno', roof: '#7a4a26', windows: 0, noDoor: true },
+  { id: 'casa', porta: -0.21, label: 'CASA', x0: 62.21, z0: 63, w: 7, d: 3, h: 2.8, wall: 'casa', roof: '#b8432e', windows: 2 },
+  { id: 'officina', porta: 0.6, label: 'DEPOSITO', x0: 79.9, z0: 63, w: 6, d: 3, h: 3, wall: 'metallo', roof: '#6a7078', windows: 1 },
+  { id: 'bar', porta: 1.14, label: 'BAR', x0: 7.46, z0: 47, w: 6, d: 3, h: 2.8, wall: 'bar', roof: '#3a7a4a', windows: 2 },
+  { id: 'maiali', label: 'MAIALI', x0: 129.2, z0: 64, w: 9.6, d: 4, h: 2.6, wall: 'metallo', roof: '#8a4a32', windows: 0 },
+  { id: 'magazzino', porta: 0.64, label: 'BUBETTO', x0: 41.16, z0: 46.5, w: 6.4, d: 3, h: 3.2, wall: 'metallo', roof: '#4a7a5a', windows: 1 },
+  { id: 'gallinaio', porta: -0.43, label: '', x0: 81.88, z0: 73.5, w: 3.6, d: 2, h: 1.4, wall: 'legno', roof: '#7a4a26', windows: 0, noDoor: true },
   // edifici del paese esplorabili (interni in src/data/interni.js, personaggi in src/data/png.js)
-  { id: 'chiesa', label: '', x0: 1.2, z0: 68, w: 8, d: 6.4, h: 4.2, wall: '#efe2c4', roof: '#a8462e', windows: 2 },
-  { id: 'farmacia', label: 'FARMACIA', x0: 14, z0: 69.4, w: 6, d: 5, h: 2.8, wall: '#ece6d6', roof: '#a83a2a', windows: 1 },
-  { id: 'dottore', label: 'STUDIO MEDICO', x0: 23, z0: 67.4, w: 6, d: 5, h: 3, wall: '#e4ecf0', roof: '#8a3a2a', windows: 2 },
-  { id: 'pizzeria', label: 'BELLA NAPOLI', x0: 32.5, z0: 67.4, w: 6, d: 5, h: 2.8, wall: '#f0d8a8', roof: '#b8432e', windows: 1 },
-  { id: 'kebab', label: 'KEBAB', x0: 19, z0: 45.5, w: 4, d: 4, h: 2.8, wall: '#f4e4b8', roof: '#5a4a3a', windows: 0 },
-  { id: 'meccanico', label: 'DA ZENO', x0: 52, z0: 44.4, w: 8, d: 6, h: 3.2, wall: 'metallo', roof: '#3a5a8a', windows: 1 },
-  { id: 'palestra', label: 'PALESTRA', x0: 61, z0: 44.6, w: 7, d: 5.8, h: 3.2, wall: '#d0ccc0', roof: '#4a4a52', windows: 1 },
-  { id: 'castello', label: 'CASTELLO', x0: 2.5, z0: 91, w: 15, d: 7, h: 4.5, wall: '#a8a090', roof: '#8a8476', windows: 0, tetto: 'merli' },
+  { id: 'chiesa', porta: -0.56, label: '', x0: 1.76, z0: 69.4, w: 8, d: 5, h: 4.2, wall: '#efe2c4', roof: '#a8462e', windows: 2 },
+  { id: 'farmacia', porta: 1.28, label: 'FARMACIA', x0: 12.82, z0: 71.4, w: 5.8, d: 3, h: 2.8, wall: '#ece6d6', roof: '#a83a2a', windows: 1 },
+  { id: 'dottore', label: 'STUDIO MEDICO', x0: 23.2, z0: 69.4, w: 5.6, d: 3, h: 3, wall: '#e4ecf0', roof: '#8a3a2a', windows: 2 },
+  { id: 'pizzeria', porta: 1.68, label: 'BELLA NAPOLI', x0: 30.82, z0: 69.4, w: 6, d: 3, h: 2.8, wall: '#f0d8a8', roof: '#b8432e', windows: 1 },
+  { id: 'kebab', porta: 1.01, label: 'KEBAB', x0: 17.19, z0: 46.5, w: 5.6, d: 3, h: 2.8, wall: '#f4e4b8', roof: '#5a4a3a', windows: 0 },
+  { id: 'meccanico', porta: -0.23, label: 'DA ZENO', x0: 52.43, z0: 47.4, w: 7.6, d: 3, h: 3.2, wall: 'metallo', roof: '#3a5a8a', windows: 1 },
+  { id: 'palestra', porta: 2.59, label: 'PALESTRA', x0: 60.41, z0: 47.4, w: 7.2, d: 3, h: 3.2, wall: '#d0ccc0', roof: '#4a4a52', windows: 1 },
+  { id: 'castello', label: 'CASTELLO', x0: 4.25, z0: 92, w: 11.5, d: 6, h: 4.5, wall: '#a8a090', roof: '#8a8476', windows: 0, tetto: 'merli' },
   { id: 'campanile', label: '', x0: 10.7, z0: 70.4, w: 2, d: 2, h: 7.5, wall: '#b4583a', roof: '#7a3a2a', windows: 0, decor: true, noDoor: true, tetto: 'cuspide' },
   { id: 'torre-sx', label: '', x0: 2.5, z0: 92, w: 3, d: 3, h: 6.5, wall: '#9a9484', roof: '#7a3a2a', windows: 0, decor: true, noDoor: true, tetto: 'cuspide' },
   { id: 'torre-dx', label: '', x0: 14.5, z0: 92, w: 3, d: 3, h: 6.5, wall: '#9a9484', roof: '#7a3a2a', windows: 0, decor: true, noDoor: true, tetto: 'cuspide' },
   // scenografia
-  { id: 'capannone2', porta: true, label: '', x0: 142, z0: 62, w: 10, d: 6, h: 2.6, wall: 'metallo', roof: '#8a4a32', windows: 0, decor: true },
-  { id: 'fienile', porta: true, label: 'FIENILE', x0: 51, z0: 19, w: 7, d: 5, h: 3.2, wall: 'legno', roof: '#7a4a26', windows: 0, decor: true },
-  { id: 'alimentari', porta: true, label: 'ALIMENTARI', x0: 1, z0: 45, w: 7, d: 5, h: 2.8, wall: '#e8c070', roof: '#b8432e', windows: 1, decor: true },
-  { id: 'casa-rosa', porta: true, label: '', x0: 33.2, z0: 44, w: 6, d: 6, h: 3.4, wall: '#e8a8a0', roof: '#a83a2a', windows: 2, decor: true },
-  { id: 'casa-azzurra', porta: true, label: '', x0: 3, z0: 62, w: 6, d: 4, h: 2.8, wall: '#a8c8e0', roof: '#8a3a2a', windows: 2, decor: true },
-  { id: 'tabacchi', porta: true, label: 'TABACCHI', x0: 13, z0: 62, w: 6, d: 4, h: 2.8, wall: '#f0e0b0', roof: '#b8432e', windows: 1, decor: true },
-  { id: 'municipio', porta: true, label: 'MUNICIPIO', x0: 25.4, z0: 44.4, w: 5, d: 5, h: 3.2, wall: '#e8dcc0', roof: '#8a3a2a', windows: 1, decor: true }, // ufficio multe (src/vigilessa.js)
-  { id: 'paradiso', label: 'NIGHT WELCOME', x0: 44, z0: 61, w: 8, d: 5, h: 3, wall: '#6a3a7a', roof: '#2a2030', windows: 1, decor: true }, // svago serale (src/paradiso.js)
-  { id: 'tettoia', label: '', x0: 88, z0: 61, w: 5, d: 4, h: 2.2, wall: 'legno', roof: '#6a7078', windows: 0, decor: true, noDoor: true },
+  { id: 'capannone2', porta: -0.24, label: '', x0: 141.24, z0: 64, w: 12, d: 4, h: 2.6, wall: 'metallo', roof: '#8a4a32', windows: 0, decor: true },
+  { id: 'fienile', porta: true, label: 'FIENILE', x0: 51.3, z0: 21, w: 6.4, d: 3, h: 3.2, wall: 'legno', roof: '#7a4a26', windows: 0, decor: true },
+  { id: 'alimentari', porta: 1.68, label: 'ALIMENTARI', x0: 0.02, z0: 47, w: 5.6, d: 3, h: 2.8, wall: '#e8c070', roof: '#b8432e', windows: 1, decor: true },
+  { id: 'casa-rosa', porta: true, label: '', x0: 33.5, z0: 47, w: 5.4, d: 3, h: 3.4, wall: '#e8a8a0', roof: '#a83a2a', windows: 2, decor: true },
+  { id: 'casa-azzurra', porta: true, label: '', x0: 22.4, z0: 83, w: 5.4, d: 3, h: 2.8, wall: '#a8c8e0', roof: '#8a3a2a', windows: 2, decor: true },
+  { id: 'tabacchi', porta: true, label: 'TABACCHI', x0: 37.6, z0: 69.4, w: 5.6, d: 3, h: 2.8, wall: '#f0e0b0', roof: '#b8432e', windows: 1, decor: true },
+  { id: 'municipio', porta: true, label: 'MUNICIPIO', x0: 25, z0: 46.4, w: 5.8, d: 3, h: 3.2, wall: '#e8dcc0', roof: '#8a3a2a', windows: 1, decor: true }, // ufficio multe (src/vigilessa.js)
+  { id: 'paradiso', label: 'NIGHT WELCOME', x0: 45.12, z0: 63, w: 6, d: 3, h: 3, wall: '#6a3a7a', roof: '#2a2030', windows: 1, decor: true }, // svago serale (src/paradiso.js)
+  { id: 'tettoia', label: '', x0: 87.6, z0: 62, w: 5.8, d: 3, h: 2.2, wall: 'legno', roof: '#6a7078', windows: 0, decor: true, noDoor: true },
   // cascine dei vicini (GDD 19.5): la logica è in src/cascine.js, i dati in src/data/vicini.js
-  { id: 'cascina-patata', porta: true, label: 'CASCINA DEL POTATO', x0: 97, z0: 34, w: 8, d: 5, h: 2.8, wall: '#e0c48a', roof: '#a8462e', windows: 2, decor: true },
-  { id: 'cascina-postino', porta: true, label: 'CASCINA DEL POSTMAN', x0: 33, z0: 34, w: 7, d: 5, h: 2.8, wall: '#f0d8b8', roof: '#8a3a2a', windows: 2, decor: true },
-  { id: 'ranch-frank', porta: true, label: 'RANCH MISTER FRANK', x0: 140, z0: 33, w: 9, d: 5, h: 3, wall: 'legno', roof: '#7a2a22', windows: 2, decor: true },
+  { id: 'cascina-patata', porta: -0.99, label: 'CASCINA DEL POTATO', x0: 99.09, z0: 36, w: 5.8, d: 3, h: 2.8, wall: '#e0c48a', roof: '#a8462e', windows: 2, decor: true },
+  { id: 'cascina-postino', porta: true, label: 'CASCINA DEL POSTMAN', x0: 32.9, z0: 36, w: 7.2, d: 3, h: 2.8, wall: '#f0d8b8', roof: '#8a3a2a', windows: 2, decor: true },
+  { id: 'ranch-frank', porta: true, label: 'RANCH MISTER FRANK', x0: 141, z0: 35, w: 7, d: 3, h: 3, wall: 'legno', roof: '#7a2a22', windows: 2, decor: true },
   // Parco Oglio (src/parco.js) e stalla (src/stalla.js)
   // Cascina dei Salici (src/azienda.js): abbandonata finché Garonio non la compra in comune
-  { id: 'salici-casa', porta: -2, label: 'CASCINA DEI SALICI', x0: 76.5, z0: 30.4, w: 7, d: 4.4, h: 2.8, wall: '#e0d0a8', roof: '#9a4a32', windows: 2, decor: true },
-  { id: 'salici-porcilaia', porta: true, label: 'PORCILAIA', x0: 84.5, z0: 30.4, w: 8, d: 4.2, h: 2.4, wall: 'metallo', roof: '#7a4a32', windows: 0, decor: true },
-  { id: 'salici-stalla', porta: true, label: 'STALLA', x0: 90, z0: 38.6, w: 4.6, d: 3.6, h: 2.4, wall: 'legno', roof: '#6a5a3a', windows: 1, decor: true },
-  { id: 'salici-pollaio', porta: true, label: 'POLLAIO', x0: 84.6, z0: 39.1, w: 3.2, d: 2.6, h: 2.0, wall: 'legno', roof: '#8a6a3a', windows: 0, decor: true },
+  { id: 'salici-casa', porta: -0.95, label: 'CASCINA DEI SALICI', x0: 75.55, z0: 31.8, w: 6.8, d: 3, h: 2.8, wall: '#e0d0a8', roof: '#9a4a32', windows: 2, decor: true },
+  { id: 'salici-porcilaia', porta: true, label: 'PORCILAIA', x0: 83.7, z0: 30.6, w: 9.6, d: 4, h: 2.4, wall: 'metallo', roof: '#7a4a32', windows: 0, decor: true },
+  { id: 'salici-stalla', porta: -0.51, label: 'STALLA', x0: 89.61, z0: 39.2, w: 6.4, d: 3, h: 2.4, wall: 'legno', roof: '#6a5a3a', windows: 1, decor: true },
+  { id: 'salici-pollaio', porta: -0.43, label: 'POLLAIO', x0: 84.83, z0: 38.7, w: 3.6, d: 3, h: 2.0, wall: 'legno', roof: '#8a6a3a', windows: 0, decor: true },
   // Consorzio agrario di Mister Rodella (src/consorzio.js): mangimi, sementi gratis, trattori
-  { id: 'consorzio', porta: -3, label: 'CONSORZIO RODELLA', x0: 97.5, z0: 42.6, w: 10, d: 5.2, h: 3.4, wall: 'metallo', roof: '#2a6a3a', windows: 1, decor: true },
-  { id: 'cascina-oglio', porta: -2.8, label: 'CASCINA DEL CAMPER', x0: 49, z0: 84, w: 8, d: 5, h: 2.8, wall: '#d8c08a', roof: '#8a4a2a', windows: 2, decor: true },
-  { id: 'casotto-guardie', porta: 2.6, label: 'GUARDIE DEL PARCO', x0: 108, z0: 85.4, w: 7, d: 4.4, h: 2.8, wall: 'legno', roof: '#3a5a2a', windows: 1, decor: true },
+  { id: 'consorzio', porta: -0.45, label: 'CONSORZIO RODELLA', x0: 97.15, z0: 44.8, w: 5.6, d: 3, h: 3.4, wall: 'metallo', roof: '#2a6a3a', windows: 1, decor: true },
+  { id: 'cascina-oglio', porta: true, label: 'CASCINA DEL CAMPER', x0: 46.4, z0: 86, w: 7.6, d: 3, h: 2.8, wall: '#d8c08a', roof: '#8a4a2a', windows: 2, decor: true },
+  { id: 'casotto-guardie', porta: -0.5, label: 'GUARDIE DEL PARCO', x0: 109.6, z0: 86.8, w: 10, d: 3, h: 2.8, wall: 'legno', roof: '#3a5a2a', windows: 1, decor: true },
   // Fuel l'Havana, il benzinaio sulla provinciale (src/benzinaio.js): chiosco con la cassa, la pensilina è uno sprite
-  { id: 'benzinaio', label: "FUEL L'HAVANA", x0: 111, z0: 57, w: 5, d: 3.4, h: 2.8, wall: '#f2dca8', roof: '#2aa8a0', windows: 1, decor: true, noDoor: true },
-  { id: 'stalla', porta: true, label: 'STALLA', x0: 108, z0: 77, w: 7, d: 4.5, h: 3, wall: 'legno', roof: '#7a4a26', windows: 0, decor: true },
+  { id: 'benzinaio', label: "FUEL L'HAVANA", x0: 110.03, z0: 60.5, w: 5.6, d: 3, h: 2.8, wall: '#f2dca8', roof: '#2aa8a0', windows: 1, decor: true, noDoor: true },
+  { id: 'stalla', porta: -1.3, label: 'STALLA', x0: 107.8, z0: 77.5, w: 10, d: 4, h: 3, wall: 'legno', roof: '#7a4a26', windows: 0, decor: true },
 ];
 
 // ---------- Oggetti di scena ----------

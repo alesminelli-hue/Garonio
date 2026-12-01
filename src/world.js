@@ -291,8 +291,15 @@ export class World {
     const doorX = b.x0 + b.w / 2 + (typeof b.porta === 'number' ? b.porta : 0);
     const spr = this._spriteModello(c, md.largo ?? W, doorX, b.z0 + b.d, P);
     b.hMuro = spr.scale.y * 0.55;
+    b.img = this._ultimoModello;   // la parte di mappa coperta dal disegno (src/world.js updateOcclusion)
     this.solids.push({ x0: b.x0, z0: b.z0, x1: b.x0 + b.w, z1: b.z0 + b.d, px: SPALLE });
     b.mats = [spr.material];
+    // un oggetto disegnato accanto (il cartello VENDESI della Cascina dei Salici: src/azienda.js lo toglie)
+    if (md.accanto && modello(md.accanto)) {
+      const [wa] = MISURE[md.accanto];
+      const sa = this._spriteModello(modello(md.accanto), wa, b.img.x1 + 0.2 + wa / 2, b.z0 + b.d + 0.6, 0.5);
+      this.accanto = { ...(this.accanto || {}), [md.accanto]: sa };
+    }
     if (!b.decor || b.porta) b.door = { x: doorX, z: b.z0 + b.d + 0.5 };
     // cascine: gli altri edifici e il cartello si sistemano dopo, quando tutti gli edifici sono al loro posto
     if (md.pezzi || md.cartello) (this._cascine ||= []).push({ b, md, img: this._ultimoModello });
@@ -300,14 +307,15 @@ export class World {
 
   _spriteModello(c, W, x, z, fx) {
     const t = new THREE.CanvasTexture(c);
-    t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.magFilter = THREE.NearestFilter;   // pixel art: pixel netti da vicino
     const H = W * c.height / c.width;
     const s = this.sprite(t, { w: W, h: H });
     s.position.set(x + (0.5 - fx) * W, 0, z);
     this.scene.add(s);
     // ingombro visto dalla camera: tutta la larghezza del disegno, e dietro quanto la sua altezza «sdraiata»
     // (la camera guarda giù di ~35°): qui alberi, cespugli e arredi non si piantano, se no spuntano dal disegno
-    (this.ingombri ||= []).push({ x0: s.position.x - W / 2 - 0.3, x1: s.position.x + W / 2 + 0.3, z0: z - H * 1.4, z1: z + 0.8 });
+    (this.ingombri ||= []).push({ x0: s.position.x - W / 2 - 0.3, x1: s.position.x + W / 2 + 0.3, z0: z - H * 1.72, z1: z + 0.8 });
     // ingombro del disegno (non solo dell'impronta): serve per non accavallare i pezzi delle cascine
     this._ultimoModello = { x0: s.position.x - W / 2, x1: s.position.x + W / 2, zf: z, h: H };
     (this._ingombri ||= []).push(this._ultimoModello);
@@ -373,7 +381,9 @@ export class World {
   _liberoPerPezzo(r, ing) {
     // l'erba sotto e davanti (per arrivarci), niente strade
     for (let z = Math.floor(r.z0) - 1; z <= Math.ceil(r.z1) + 1; z++) for (let x = Math.floor(r.x0) - 1; x <= Math.ceil(r.x1); x++) {
-      if (this.grid[z]?.[x] !== 'g') return false;
+      const ch = this.grid[z]?.[x];
+      // davanti va bene anche l'aia o un vialetto (ci si arriva); sotto solo erba
+      if (ch !== 'g' && !(z > r.z1 && (ch === 'p' || ch === 'q'))) return false;
     }
     for (const s of this.solids) if (r.x0 < s.x1 + 0.6 && r.x1 > s.x0 - 0.6 && r.z0 < s.z1 + 0.6 && r.z1 > s.z0 - 0.6) return false;
     for (const o of BUILDINGS) if (r.x0 < o.x0 + o.w + 0.6 && r.x1 > o.x0 - 0.6 && r.z0 < o.z0 + o.d + 0.6 && r.z1 > o.z0 - 0.6) return false;
@@ -641,10 +651,16 @@ export class World {
   updateOcclusion(px, pz) {
     for (const b of BUILDINGS) {
       if (!b.mats) continue;
-      const behind = px > b.x0 - 0.6 && px < b.x0 + b.w + 0.6 && pz < b.z0 + b.d - 0.2 && pz > b.z0 - 5.5;
+      // dietro al disegno: tutta la sua larghezza, e in profondità quanto la sua altezza vista dalla camera
+      const behind = b.img
+        ? px > b.img.x0 - 0.3 && px < b.img.x1 + 0.3 && pz < b.img.zf - 0.1 && pz > b.img.zf - b.img.h * 1.72
+        : px > b.x0 - 0.6 && px < b.x0 + b.w + 0.6 && pz < b.z0 + b.d - 0.2 && pz > b.z0 - 5.5;
       const target = behind ? 0.35 : 1;
       for (const m of b.mats) {
         m.opacity += (target - m.opacity) * 0.2;
+        // i disegni ritagliati (alphaTest) a metà trasparenza sparirebbero del tutto: la soglia scende mentre sbiadiscono
+        const at = m.opacity < 0.97 ? 0.05 : 0.5;
+        if (m.alphaTest !== at) { m.alphaTest = at; m.needsUpdate = true; }
         m.depthWrite = m.opacity > 0.95;
       }
     }
