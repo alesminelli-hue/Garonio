@@ -353,6 +353,7 @@ export class Azienda {
   _t(nome, fn) { return (this._tex[nome] ??= PIX.toTexture(fn())); }
   _segno(key, tex, x, z, w, h) {
     const W = this.game.world;
+    if (tex.image?.ppu) { w = tex.image.width / tex.image.ppu; h = tex.image.height / tex.image.ppu; }   // cartelli del kit: misura vera, come i cartelli stradali
     const spr = W.sprite(tex, { w, h });
     spr.position.set(x, h / 2, z);
     W.scene.add(spr);

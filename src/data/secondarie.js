@@ -63,8 +63,10 @@ export const SECONDARIE = {
   },
 
   // ---------- Missioni truffaldine del Gigante (GDD 19.6) ----------
-  // Le offre il Gigante (src/cascine.js), una alla volta. obiettivo.evento = 'truffa' viene mandato da src/cascine.js
-  // quando il colpo riesce. vicino = contro chi (src/data/vicini.js). Se ti beccano la missione fallisce.
+  // Le offre il Gigante (src/cascine.js), una alla volta, nell'ordine di questa lista. obiettivo.evento = 'truffa' viene
+  // mandato da src/cascine.js quando il colpo riesce. tipo: acqua | alberi | confine | prestito | raccolto | spia.
+  // prestito: oggetto = quale attrezzo (BERSAGLI.prestiti, default erpice). Finite tutte, il Gigante le ripropone
+  // con una variante (VARIANTI_TRUFFA in src/data/vicini.js). vicino = contro chi (src/data/vicini.js). Se ti beccano la missione fallisce.
   truffa_acqua_frank: {
     da: 'gigante', truffaldina: true, vicino: 'frank', tipo: 'acqua', torna: false,
     titolo: 'Ruba l\'acqua dal pozzo di Frank',
@@ -88,12 +90,28 @@ export const SECONDARIE = {
     obiettivo: { evento: 'palettoSpostato', filtro: {}, n: 4 },
     premio: { soldi: 50, xp: 20 },
   },
+  truffa_raccolto_patata: {
+    da: 'gigante', truffaldina: true, vicino: 'patata', tipo: 'raccolto', torna: false,
+    titolo: 'Scava le patate del Potato',
+    offerta: "Il Potato ha più patate che amici. Vai nel suo campo e scava quattro buche. Quattro, non di più: le conta. Le patate, non le buche. Occhio che il sacco pieno fa rumore.",
+    accetta: 'Prendo il sacco', rifiuta: 'Sono le patate della sua vita!',
+    obiettivo: { evento: 'refurtiva', filtro: { vicino: 'patata' }, n: 4 },
+    premio: { soldi: 60, xp: 25, oggetti: { patata: 2 } },
+  },
   truffa_prestito_patata: {
     da: 'gigante', truffaldina: true, vicino: 'patata', tipo: 'prestito', torna: false,
     titolo: 'Prendi in prestito l\'erpice del Potato',
     offerta: "Il Potato ha un erpice che non usa mai. Noi invece lo useremmo. Vai a «prenderlo in prestito» e portalo sotto la nostra tettoia. In prestito. Per sempre.",
     obiettivo: { evento: 'truffa', filtro: { tipo: 'prestito', vicino: 'patata' }, n: 1 },
     premio: { soldi: 70, xp: 25 },
+  },
+  truffa_spia_postino: {
+    da: 'gigante', truffaldina: true, vicino: 'postino', tipo: 'spia', torna: false,
+    titolo: 'Leggi il quaderno del Postman',
+    offerta: "Il Postman scrive tutto in un quaderno. TUTTO. Voglio sapere cosa scrive di me. Mettiti sotto la sua finestra e leggi. Fermo e zitto, come in chiesa. Più che in chiesa.",
+    accetta: 'Vado a leggere', rifiuta: 'Non mi interessa',
+    obiettivo: { evento: 'truffa', filtro: { tipo: 'spia', vicino: 'postino' }, n: 1 },
+    premio: { soldi: 55, xp: 30 },
   },
   truffa_acqua_patata: {
     da: 'gigante', truffaldina: true, vicino: 'patata', tipo: 'acqua', torna: false,
@@ -104,6 +122,15 @@ export const SECONDARIE = {
     premio: { soldi: 65, xp: 25 },
     requisiti: { dopo: 'truffa_acqua_frank' },
   },
+  truffa_prestito_frank: {
+    da: 'gigante', truffaldina: true, vicino: 'frank', tipo: 'prestito', oggetto: 'sella', torna: false,
+    titolo: 'Prendi in prestito la sella di Frank',
+    offerta: "Mister Frank ha una sella di cuoio vero. Sul trattore. Una sella. Sul trattore. Se lui può, posso anch'io. Portala sotto la nostra tettoia. Kevin di giorno la lucida, quindi... notte.",
+    accetta: 'Yeehaw', rifiuta: 'Non è roba nostra',
+    obiettivo: { evento: 'truffa', filtro: { tipo: 'prestito', vicino: 'frank' }, n: 1 },
+    premio: { soldi: 80, xp: 30 },
+    requisiti: { dopo: 'truffa_prestito_patata' },
+  },
   truffa_alberi_frank: {
     da: 'gigante', truffaldina: true, vicino: 'frank', tipo: 'alberi', torna: false,
     titolo: 'Abbatti gli alberi del ranch',
@@ -113,6 +140,15 @@ export const SECONDARIE = {
     premio: { soldi: 120, xp: 35 },
     requisiti: { dopo: 'truffa_alberi_patata' },
   },
+  truffa_raccolto_frank: {
+    da: 'gigante', truffaldina: true, vicino: 'frank', tipo: 'raccolto', torna: false,
+    titolo: 'Ruba le zucche da concorso di Frank',
+    offerta: "Frank coltiva zucche giganti per il concorso della «county». Il concorso della county è la sagra di Gualtieri. Prendine tre. Le portiamo noi, alla sagra. Primo premio: un prosciutto.",
+    accetta: 'Il prosciutto è nostro', rifiuta: 'Le zucche no, dai',
+    obiettivo: { evento: 'refurtiva', filtro: { vicino: 'frank' }, n: 3 },
+    premio: { soldi: 95, xp: 35 },
+    requisiti: { dopo: 'truffa_raccolto_patata' },
+  },
   truffa_alberi_postino: {
     da: 'gigante', truffaldina: true, vicino: 'postino', tipo: 'alberi', torna: false,
     titolo: 'Abbatti gli alberi del Postman',
@@ -121,6 +157,24 @@ export const SECONDARIE = {
     obiettivo: { evento: 'alberoAbbattuto', filtro: { vicino: 'postino' }, n: 2 },
     premio: { soldi: 80, xp: 25 },
     requisiti: { dopo: 'truffa_confine_postino' },
+  },
+  truffa_spia_frank: {
+    da: 'gigante', truffaldina: true, vicino: 'frank', tipo: 'spia', torna: false,
+    titolo: 'Sbircia il listino di Frank',
+    offerta: "Frank compra il nostro mais a quattordici euro. Voglio sapere a quanto lo rivende. Il listino è appeso in cucina: guarda dalla finestra e non muoverti finché non hai letto tutto. Lentamente. Come leggi tu.",
+    accetta: 'Leggo piano', rifiuta: 'Non sono una spia',
+    obiettivo: { evento: 'truffa', filtro: { tipo: 'spia', vicino: 'frank' }, n: 1 },
+    premio: { soldi: 70, xp: 35 },
+    requisiti: { dopo: 'truffa_spia_postino' },
+  },
+  truffa_prestito_postino: {
+    da: 'gigante', truffaldina: true, vicino: 'postino', tipo: 'prestito', oggetto: 'binocolo', torna: false,
+    titolo: 'Prendi il binocolo del Postman',
+    offerta: "Il Postman ci spia col binocolo. Senza binocolo, il Postman è solo un uomo con un quaderno. Prendilo e mettilo sotto la nostra tettoia. Francobollo sente anche le formiche: cammina, non correre.",
+    accetta: 'Senza binocolo non vede', rifiuta: 'Poi ci scrive sopra',
+    obiettivo: { evento: 'truffa', filtro: { tipo: 'prestito', vicino: 'postino' }, n: 1 },
+    premio: { soldi: 75, xp: 30 },
+    requisiti: { dopo: 'truffa_spia_postino' },
   },
 
   // ---------- Quest degli edifici del paese (GDD capitolo 25) ----------

@@ -9,11 +9,13 @@
 // trattore (R / 🔧) e quando il trattore resta a secco (E).
 // Stato: nessuno (i soldi in s.money, le taniche in s.inv.tanica).
 import * as HDB from './hd/benzinaio.js';
+import { modelliPronti } from './hd/modelli.js';
 import { PNG } from './data/png.js';
 import { pick } from './racconto.js';
 
 export const FUEL = {
   pompa: { x: 106, z: 59.6 },          // centro della pensilina (base dello sprite)
+  pompaModello: { x: 113.5, z: 60.6 },  // davanti alle pompe del modello disegnato (edificio 'benzinaio' in src/map.js)
   orari: [6, 22],
   tanica: 15,                          // € una tanica di gasolio (+50% al serbatoio di un trattore)
   benzina: 12,                         // € una tanica di benzina (motosega)
@@ -60,10 +62,13 @@ export class Benzinaio {
 
   init() {
     const g = this.game, W = g.world, P = FUEL.pompa;
-    // la pensilina con le colonnine (96x72 px = 6 x 4.5 caselle)
-    const spr = W.sprite(HDB.distributore(), { w: 6, h: 4.5 });
-    spr.position.set(P.x, 0, P.z); W.scene.add(spr);
-    W.solids.push({ x0: P.x - 1.9, z0: P.z - 0.35, x1: P.x + 1.9, z1: P.z + 0.1 });   // isola delle colonnine
+    // la pensilina con le colonnine (96x72 px = 6 x 4.5 caselle): solo senza il modello disegnato del benzinaio,
+    // che ha già pensilina e pompe (src/hd/modelli.js); col modello si fa il pieno davanti alle sue pompe
+    if (!modelliPronti()) {
+      const spr = W.sprite(HDB.distributore(), { w: 6, h: 4.5 });
+      spr.position.set(P.x, 0, P.z); W.scene.add(spr);
+      W.solids.push({ x0: P.x - 1.9, z0: P.z - 0.35, x1: P.x + 1.9, z1: P.z + 0.1 });   // isola delle colonnine
+    } else Object.assign(P, FUEL.pompaModello);
     g.png.aggiungiScelte('pepe', () => this.scelte());
   }
 

@@ -2,6 +2,7 @@
 // AZIENDA AGRICOLA GARONIO, una tabella per struttura col livello) e il leggio del registro della cascina.
 // Stile di src/hd/kit.js: contorno scuro, luce da in alto a sinistra, carattere pixel 3x5.
 import { pen, ramp, outline, text, textWidth } from './hd/kit.js';
+import { cartelloRighe } from './hd/kit_edifici.js';
 
 const LEGNO = ramp('#a8743e');
 
@@ -14,6 +15,10 @@ function tavola(d, x, y, w, h, R) {
 
 // cartello di legno con una o due righe di testo. colori: { fondo, testo, ombra }
 export function cartelloScritta(righe, { fondo = '#e8d8a8', testo = '#3a2414', ombra = null, pallini = 0, max = 4 } = {}) {
+  // col kit degli edifici: tavola e caratteri del kit (la tavola più vicina al colore del fondo)
+  const tipo = { '#3a7a3a': 'c:verde', '#2a5aa8': 'c:blu' }[fondo] || 'c:crema';
+  const k = cartelloRighe(righe, { tipo, col: tipo === 'c:crema' ? '#3a2414' : testo, pallini, max });
+  if (k) return k;
   const w = Math.max(...righe.map(textWidth)) + 8, hTesto = righe.length * 7 + (pallini ? 6 : 0) + 4;
   const H = hTesto + 9, W = Math.max(w, 20);
   const d = pen(W, H);
@@ -30,6 +35,7 @@ export function cartelloScritta(righe, { fondo = '#e8d8a8', testo = '#3a2414', o
 
 // targa blu del comune, sul fianco del municipio
 export function targaUfficio() {
+  const k = cartelloRighe(['UFFICIO', 'AGRICOLO'], { tipo: 'c:blu', col: '#ffffff', pali: 1 }); if (k) return k;
   const d = pen(46, 30), B = ramp('#2a5aa8');
   d.P('#7a7a82', 21, 18, 4, 12); d.P('#a8a8b0', 21, 18, 1, 12);
   tavola(d, 0, 0, 46, 19, B);
@@ -41,6 +47,7 @@ export function targaUfficio() {
 
 // VENDESI: cartello storto, con la scritta rossa
 export function vendesi() {
+  const k = cartelloRighe(['VENDESI'], { tipo: 'c:paese', col: '#c02020', pali: 1 }); if (k) return k;
   const d = pen(36, 30), R = ramp('#f0ece0');
   pali(d, [16], 12, 30);
   d.poly([[1, 3], [34, 0], [35, 14], [2, 17]], R[1]); d.poly([[2, 4], [33, 1], [34, 13], [3, 16]], R[3]);

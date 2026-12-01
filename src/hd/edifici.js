@@ -3,6 +3,7 @@
 import { pen, ramp, tone, rng, hash, outline, text, textWidth, INK } from './kit.js';
 import { facciata as fuelHavana } from './benzinaio.js';
 import * as HDF from './fogli.js';
+import { kitEdificio } from './kit_edifici.js';
 
 // ---------- Materiali ----------
 function intonaco(d, x, y, w, h, col, seed = 1, scrostato = 1) {
@@ -765,6 +766,8 @@ function coloreTetto(f, gr) {
 }
 
 export function texEdificio(b) {
+  const kit = kitEdificio(b);   // edifici composti col kit di pezzi (src/hd/kit_edifici.js)
+  if (kit) return kit;
   const mf = misureFacciata(b);
   if (mf) {
     const gr = HDF.gronda('f:' + b.id), [tipo, , tetto] = MAT[b.id] || ['intonaco', '#e8d8b0', 'coppi'];

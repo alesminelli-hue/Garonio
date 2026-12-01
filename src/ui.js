@@ -197,7 +197,9 @@ export class UI {
     const c = p.choices[q.sel];
     if (c.disabled) { this.audio.sfx('bad'); return; }
     this.audio.sfx('blip');
-    const more = c.fn ? c.fn() : null;
+    let more = null;
+    // se la scelta va in errore il dialogo si chiude lo stesso: altrimenti resta "occupato" e Garonio non si muove più
+    try { more = c.fn ? c.fn() : null; } catch (e) { console.error('[dialogo]', e); window.__garonio?.game?.segnalaErrore?.('dialogo', e); }
     q.pages.shift();
     if (Array.isArray(more)) q.pages.unshift(...more);
     this._advanceOrClose();

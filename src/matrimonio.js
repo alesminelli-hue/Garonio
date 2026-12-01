@@ -50,7 +50,8 @@ export class Matrimonio {
     });
     g.on('nuovoGiorno', () => this._giorno());
     // l'Anagrafe
-    const W = g.world, spr = W.sprite(PIX.toTexture(cartelloScritta(['ANAGRAFE'], { fondo: '#2a5aa8', testo: '#ffffff', ombra: '#10204a' })), { w: 0.95, h: 0.6 });
+    const cv = cartelloScritta(['ANAGRAFE'], { fondo: '#2a5aa8', testo: '#ffffff', ombra: '#10204a' });
+    const W = g.world, spr = W.sprite(PIX.toTexture(cv), cv.ppu ? { w: cv.width / cv.ppu, h: cv.height / cv.ppu } : { w: 0.95, h: 0.6 });
     spr.position.set(N.anagrafe.x, 0.3, N.anagrafe.z); W.scene.add(spr);
     g.bersagli.push(() => this._bersaglio());
     g.menu?.aggiungiStatistica?.(() => [

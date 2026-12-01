@@ -4,6 +4,9 @@ import * as PIX from './pixel.js';
 import * as HDE from './hd/edifici.js';
 import * as HDO from './hd/oggetti.js';
 import * as HDF from './hd/fogli.js';
+import { MODELLI, MISURE, DENTRO, IMPRONTE, modello, modelliPronti } from './hd/modelli.js';
+import { cartelloRighe } from './hd/kit_edifici.js';
+import { VICINI, BERSAGLI } from './data/vicini.js';
 import { MAP_W, MAP_H, AREAS, BUILDINGS, ZONES, ROADS, PROPS, PLACES, CANAL, PONTI_FIUME, buildTileGrid, inZone } from './map.js';
 
 // I dati della mappa (luoghi, strade, zone) stanno in map.js.
@@ -32,6 +35,9 @@ if (!THREE.ShaderLib.sprite.vertexShader.includes('spriteInPiedi')) {
 	gl_Position.z = clipProf.z / clipProf.w * gl_Position.w;`);
 }
 
+// texture filtrata morbida (terreno, alberi, oggetti di scena): sta coi disegni dipinti degli edifici
+function morbida(t) { t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; return t; }
+
 export class World {
   constructor(scene) {
     this.scene = scene;
@@ -48,8 +54,10 @@ export class World {
     this._makeGround();
     this._makeLights();
     BUILDINGS.forEach(b => this._makeBuilding(b));
+    if (this._cascine) this._sistemaCascine();
     this._makeFences();
     this._makeBridges();
+    this._ombreEdifici();
     this._makeTrees();
     this._makeProps();
     this._setupShadows();
@@ -83,6 +91,12 @@ export class World {
     for (let z = 0; z < MAP_H; z++) for (let x = 0; x < MAP_W; x++) this.paint(x, z, null);
     this._paintRoadMarks(g);
     this.groundTex = PIX.toTexture(c);
+    // terreno filtrato (non a pixel netti): si fonde coi disegni dipinti degli edifici, che sono lisci;
+    // i personaggi e gli oggetti restano in pixel art
+    this.groundTex.magFilter = THREE.LinearFilter;
+    this.groundTex.minFilter = THREE.LinearMipmapLinearFilter;
+    this.groundTex.generateMipmaps = true;
+    this.groundTex.anisotropy = 8;
     const geo = new THREE.PlaneGeometry(MAP_W, MAP_H);
     geo.rotateX(-Math.PI / 2);
     const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: this.groundTex }));
@@ -171,11 +185,35 @@ export class World {
     }
   }
 
+  // Per amalgamare i disegni degli edifici col terreno: ombra di contatto sul davanti del basamento,
+  // e ombra portata verso nord-est (il sole è a sud-ovest).
+  _ombreEdifici() {
+    const g = this.groundCtx, P = PIX.PX;
+    for (const r of this.ingombri || []) {
+      const x0 = (r.x0 + 0.5) * P, x1 = (r.x1 - 0.5) * P, zf = (r.z1 - 0.8) * P;
+      // contatto: fascia scura che sfuma in avanti
+      const gr = g.createLinearGradient(0, zf - 6, 0, zf + 14);
+      gr.addColorStop(0, 'rgba(25,30,15,0.38)'); gr.addColorStop(0.45, 'rgba(25,30,15,0.18)'); gr.addColorStop(1, 'rgba(25,30,15,0)');
+      g.fillStyle = gr; g.fillRect(x0 - 6, zf - 6, x1 - x0 + 12, 20);
+      // portata: un trapezio morbido a destra del disegno, verso il fondo
+      const gr2 = g.createLinearGradient(x1, 0, x1 + 2.2 * P, 0);
+      gr2.addColorStop(0, 'rgba(25,30,15,0.28)'); gr2.addColorStop(1, 'rgba(25,30,15,0)');
+      g.fillStyle = gr2;
+      g.beginPath(); g.moveTo(x1 - 4, zf + 4); g.lineTo(x1 + 2.2 * P, zf - 0.8 * P); g.lineTo(x1 + 2.2 * P, (r.z0 + 1) * P); g.lineTo(x1 - 4, (r.z0 + 1.5) * P); g.closePath(); g.fill();
+    }
+  }
+
   _makeBuilding(b) {
+    // modelli completi (Canva): un disegno solo al posto di muri e tetto
+    if (modelliPronti()) {
+      if (DENTRO.has(b.id)) return;   // campanile, torri: già nel disegno del modello
+      if (MODELLI[b.id]) return this._modelloEdificio(b, MODELLI[b.id]);
+    }
     // facciate e tetti disegnati in src/hd/edifici.js
     const hd = HDE.texEdificio(b);
     // con la facciata disegnata i muri arrivano alla sua gronda (lati e retro proporzionati alla facciata)
-    const mf = hd.facciata, bh = mf ? mf.muro : b.h;
+    const mf = hd.facciata, bh = hd.altezza ?? (mf ? mf.muro : b.h);
+    b.hMuro = bh;   // altezza vera dei muri (con il kit è più di b.h)
     const front = PIX.toTexture(hd.front), side = PIX.toTexture(hd.side), back = PIX.toTexture(hd.back);
     const M = t => new THREE.MeshLambertMaterial({ map: t });
     const box = new THREE.Mesh(new THREE.BoxGeometry(b.w, bh, b.d), [M(side), M(side), M(back), M(back), M(front), M(back)]);
@@ -184,9 +222,11 @@ export class World {
     // tetto: a capanna (di serie), a cuspide (campanile, torri) o piatto coi merli (castello)
     // con la facciata disegnata il tetto 3D non sporge davanti (la gronda coprirebbe la facciata)
     const fac = mf?.f;
-    const o = fac ? 0.02 : 0.3, rh = b.d * 0.45;
+    // col kit: tetto più basso e quasi a filo dei muri (prima sporgeva tutto intorno e copriva la facciata)
+    const kit = !!hd.muroTile;
+    const o = fac ? 0.02 : kit ? 0.08 : 0.3, rh = b.d * (kit ? 0.3 : 0.45);
     const rt = PIX.toTexture(hd.roof, true);
-    rt.repeat.set(1, 1);
+    rt.repeat.set(hd.roofRepeat || 1, hd.roofRepeat || 1);
     let roof;
     if (b.tetto === 'merli') {
       const pm = side.clone(); pm.needsUpdate = true;
@@ -211,7 +251,12 @@ export class World {
       shape.moveTo(-b.d / 2 - o, 0); shape.lineTo(b.d / 2 + o, 0); shape.lineTo(0, rh); shape.lineTo(-b.d / 2 - o, 0);
       const geo = new THREE.ExtrudeGeometry(shape, { depth: b.w + o * 2, bevelEnabled: false });
       geo.rotateY(Math.PI / 2);
-      roof = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: rt }));
+      const tegole = new THREE.MeshLambertMaterial({ map: rt });
+      if (kit) {
+        // i due triangoli ai lati (gruppo 0 della geometria) col muro dell'edificio: una casella da 64 px ogni 2 caselle di mondo
+        const mt = PIX.toTexture(hd.muroTile, true); mt.repeat.set(0.5, 0.5);
+        roof = new THREE.Mesh(geo, [new THREE.MeshLambertMaterial({ map: mt }), tegole]);
+      } else roof = new THREE.Mesh(geo, tegole);
       roof.position.set(b.x0 - o, bh, b.z0 + b.d / 2);
     }
     this.scene.add(roof);
@@ -228,15 +273,115 @@ export class World {
     if (b.label && !hd.insegna && !fac) {
       const sc = PIX.sign(b.label);
       const s = this.sprite(sc, { anchorBottom: false, lit: true });
-      s.position.set(b.x0 + b.w / 2, b.h - 0.5, b.z0 + b.d + 0.36);
+      s.position.set(b.x0 + b.w / 2, bh - 0.5, b.z0 + b.d + 0.36);
       this.scene.add(s);
     }
     // px: margine in più sui fianchi, perché lo sprite (braccia comprese) è più largo del raggio di collisione
     this.solids.push({ x0: b.x0, z0: b.z0, x1: b.x0 + b.w, z1: b.z0 + b.d, px: SPALLE });
-    b.mats = [...box.material, roof.material, ...(facMat ? [facMat] : [])];
+    b.mats = [...box.material, ...[roof.material].flat(), ...(facMat ? [facMat] : [])];
     b.mats.forEach(m => { m.transparent = true; });
     // porta: true (o uno spostamento sulla x) = edificio di facciata in cui però si entra (src/dentro.js)
     if (!b.decor || b.porta) b.door = { x: b.x0 + b.w / 2 + (typeof b.porta === 'number' ? b.porta : 0), z: b.z0 + b.d + 0.5 };
+  }
+
+  // Un modello in piedi sull'impronta: la porta disegnata cade sul punto d'ingresso (b.door), il resto si adatta.
+  _modelloEdificio(b, md) {
+    const c = modello(md.m);
+    const [W, P] = MISURE[md.m] || [b.w * 1.25, 0.45];
+    const doorX = b.x0 + b.w / 2 + (typeof b.porta === 'number' ? b.porta : 0);
+    const spr = this._spriteModello(c, md.largo ?? W, doorX, b.z0 + b.d, P);
+    b.hMuro = spr.scale.y * 0.55;
+    this.solids.push({ x0: b.x0, z0: b.z0, x1: b.x0 + b.w, z1: b.z0 + b.d, px: SPALLE });
+    b.mats = [spr.material];
+    if (!b.decor || b.porta) b.door = { x: doorX, z: b.z0 + b.d + 0.5 };
+    // cascine: gli altri edifici e il cartello si sistemano dopo, quando tutti gli edifici sono al loro posto
+    if (md.pezzi || md.cartello) (this._cascine ||= []).push({ b, md, img: this._ultimoModello });
+  }
+
+  _spriteModello(c, W, x, z, fx) {
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    const H = W * c.height / c.width;
+    const s = this.sprite(t, { w: W, h: H });
+    s.position.set(x + (0.5 - fx) * W, 0, z);
+    this.scene.add(s);
+    // ingombro visto dalla camera: tutta la larghezza del disegno, e dietro quanto la sua altezza «sdraiata»
+    // (la camera guarda giù di ~35°): qui alberi, cespugli e arredi non si piantano, se no spuntano dal disegno
+    (this.ingombri ||= []).push({ x0: s.position.x - W / 2 - 0.3, x1: s.position.x + W / 2 + 0.3, z0: z - H * 1.4, z1: z + 0.8 });
+    // ingombro del disegno (non solo dell'impronta): serve per non accavallare i pezzi delle cascine
+    this._ultimoModello = { x0: s.position.x - W / 2, x1: s.position.x + W / 2, zf: z, h: H };
+    (this._ingombri ||= []).push(this._ultimoModello);
+    return s;
+  }
+
+  // Cascine: attorno alla casa i pezzi (stalla, fienile, garage, tettoia) con un po' di cortile fra un disegno
+  // e l'altro, mai sopra strade, oggetti delle cascine (cucce, pozzi, erpici...) o altri edifici; poi il cartello.
+  _sistemaCascine() {
+    const punti = [];
+    const raccogli = o => { if (!o || typeof o !== 'object') return; if (typeof o.x === 'number' && typeof o.z === 'number') punti.push(o); for (const v of Object.values(o)) if (v && typeof v === 'object') raccogli(v); };
+    raccogli(VICINI); raccogli(BERSAGLI);
+    for (const p of PROPS) punti.push(p);   // silos, balle, panchine... (si mettono dopo)
+    for (const v of Object.values(VICINI)) if (v.cane) punti.push({ x: v.cane.x - 1.1, z: v.cane.z - 0.4 });   // cuccia
+    this._punti = punti;
+    for (const { b, md, img } of this._cascine || []) {
+      (this._noAlberi ||= []).push({ x0: img.x0, z0: img.zf, x1: img.x1, z1: img.zf + 3.5 });   // il cortile davanti
+      for (const pz of md.pezzi || []) this._pezzoCascina(b, img, pz);
+      const nome = md.cartello ?? b.label;
+      const cart = nome && cartelloRighe([nome], { tipo: 'c:legno', col: '#fff4d8' });
+      if (!cart) continue;
+      const zf = b.z0 + b.d, dx = b.door?.x ?? b.x0 + b.w / 2;
+      const posti = [[dx - 3, zf + 1.8], [dx + 3, zf + 1.8], [dx - 4.5, zf + 2.4], [dx + 4.5, zf + 2.4], [dx - 3, zf + 3], [dx + 3, zf + 3], [dx + 5.5, zf + 1.8]];
+      // il posto libero più lontano dagli altri edifici (il cartello deve stare nel cortile giusto)
+      const lontano = ([x, z]) => Math.min(9, ...this._ingombri.filter(o => o !== img && Math.abs(o.zf - z) < 5).map(o => Math.max(o.x0 - x, x - o.x1, 0)));
+      const liberi = posti.filter(([x, z]) => this._postoLibero(x, z, 1));
+      const [x, z] = liberi.sort((a, c) => lontano(c) - lontano(a))[0] || posti[0];
+      const s = this.sprite(cart);
+      s.position.set(x, 0, z);
+      this.scene.add(s);
+      this.solids.push({ x0: x - 0.3, z0: z - 0.15, x1: x + 0.3, z1: z + 0.15 });
+      (this._noAlberi ||= []).push({ x0: x - 2, z0: z - 1, x1: x + 2, z1: z + 4 });   // che si veda: niente alberi davanti
+    }
+  }
+
+  _postoLibero(x, z, r) {
+    const ch = this.grid[Math.floor(z)]?.[Math.floor(x)];
+    if (ch !== 'g' && ch !== 'p') return false;
+    if (this._punti.some(p => Math.abs(p.x - x) < r + 0.6 && Math.abs(p.z - z) < r)) return false;
+    for (const s of this.solids) if (x > s.x0 - r && x < s.x1 + r && z > s.z0 - r * 0.6 && z < s.z1 + r * 0.6) return false;
+    return true;
+  }
+
+  _pezzoCascina(b, img, pz) {
+    const W = MISURE[pz.m]?.[0] ?? 5, [, d] = IMPRONTE[pz.m] || [4, 3.5];
+    const zf0 = b.z0 + b.d;
+    const prove = [];
+    for (const gap of [1.4, 2.2, 3]) for (const dz of [0, -1, -2, 1]) {
+      const zf = zf0 + dz;
+      const dx = img.x1 + gap, sx = img.x0 - gap - W;
+      for (const x0 of pz.lato === 'sx' ? [sx, dx] : [dx, sx]) prove.push([x0, zf]);
+    }
+    for (const [x0, zf] of prove) {
+      const ing = { x0, x1: x0 + W, zf };
+      const box = { x0: x0 + W * 0.1, z0: zf - d, x1: x0 + W * 0.9, z1: zf };
+      if (!this._liberoPerPezzo(box, ing)) continue;
+      this._spriteModello(modello(pz.m), W, x0 + W / 2, zf, 0.5);
+      this.solids.push({ ...box, px: SPALLE });
+      return;
+    }
+    console.log('pezzo senza posto', b.id, pz.m);
+  }
+  _liberoPerPezzo(r, ing) {
+    // l'erba sotto e davanti (per arrivarci), niente strade
+    for (let z = Math.floor(r.z0) - 1; z <= Math.ceil(r.z1) + 1; z++) for (let x = Math.floor(r.x0) - 1; x <= Math.ceil(r.x1); x++) {
+      if (this.grid[z]?.[x] !== 'g') return false;
+    }
+    for (const s of this.solids) if (r.x0 < s.x1 + 0.6 && r.x1 > s.x0 - 0.6 && r.z0 < s.z1 + 0.6 && r.z1 > s.z0 - 0.6) return false;
+    for (const o of BUILDINGS) if (r.x0 < o.x0 + o.w + 0.6 && r.x1 > o.x0 - 0.6 && r.z0 < o.z0 + o.d + 0.6 && r.z1 > o.z0 - 0.6) return false;
+    // i disegni vicini (stessa fila) non si toccano
+    for (const o of this._ingombri) if (ing.x0 < o.x1 + 0.8 && ing.x1 > o.x0 - 0.8 && Math.abs(ing.zf - o.zf) < 5) return false;
+    // oggetti delle cascine: cucce, pozzi, erpici, porte, cani
+    for (const p of this._punti) if (p.x > ing.x0 - 0.8 && p.x < ing.x1 + 0.8 && p.z > r.z0 - 1 && p.z < r.z1 + 1.5) return false;
+    return true;
   }
 
   // Staccionate: pollaio e recinto dei maiali, con un cancello aperto sul lato nord.
@@ -294,22 +439,25 @@ export class World {
   _makeTrees() {
     const R = PIX.rng(42);
     this.alberi = [];   // tutti gli alberi piantati (src/alberi.js ci nasconde il bottino): { x, z, spr, w, h, bordo }
-    const texs = [1, 2, 3, 4, 6, 8].map(s => PIX.toTexture(PIX.tree(s)));
-    const pops = [1, 2].map(s => PIX.toTexture(PIX.poplar(s)));
+    // alberi e cespugli filtrati come il terreno (morbidi, non a pixel netti): stanno coi disegni dipinti degli edifici
+    const liscia = t => { t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; return t; };
+    const texs = [1, 2, 3, 4, 6, 8].map(s => liscia(PIX.toTexture(PIX.tree(s))));
+    const pops = [1, 2].map(s => liscia(PIX.toTexture(PIX.poplar(s))));
     const clear = (x, z, m = 1) => {
       for (let dz = -m; dz <= m; dz++) for (let dx = -m; dx <= m; dx++) {
         const ch = this.grid[z + dz]?.[x + dx];
         if (ch !== undefined && ch !== 'g') return false;
       }
       for (const s of this.solids) if (x + 1 > s.x0 - m && x < s.x1 + m && z + 1 > s.z0 - m && z < s.z1 + m) return false;
-      return true;
+      for (const s of this._noAlberi || []) if (x + 1 > s.x0 && x < s.x1 && z + 1 > s.z0 && z < s.z1) return false;
+      return !this.ingombro(x + 0.5, z + 0.5, 0.6);
     };
     const used = new Set();
     const plant = (x, z, tex, w, h, jitter = 0.4) => {
       x = Math.round(x); z = Math.round(z);
       if (x < 0 || z < 0 || x >= MAP_W || z >= MAP_H || used.has(x + ',' + z)) return;
       const edge = x < 2 || z < 2 || x >= MAP_W - 2 || z >= MAP_H - 2;
-      if (this.grid[z][x] !== 'g' || (!edge && !clear(x, z))) return;
+      if (this.grid[z][x] !== 'g' || (!edge && !clear(x, z)) || this.ingombro(x + 0.5, z + 0.5, 0.6)) return;
       used.add(x + ',' + z);
       const s = this.sprite(tex, { w, h });
       s.position.set(x + 0.5 + (R() - 0.5) * jitter, 0, z + 0.5 + (R() - 0.5) * jitter);
@@ -335,7 +483,7 @@ export class World {
     for (const [gx, gz, r] of groves) for (let i = 0; i < r * 3; i++) oak(gx + (R() - 0.5) * r * 2, gz + (R() - 0.5) * r * 2);
     for (let i = 0; i < 70; i++) oak(2 + R() * (MAP_W - 4), 8 + R() * (MAP_H - 10));
     // cespugli
-    const bts = [PIX.toTexture(PIX.bush()), PIX.toTexture(PIX.bush()), PIX.toTexture(PIX.bush(true))];
+    const bts = [PIX.toTexture(PIX.bush()), PIX.toTexture(PIX.bush()), PIX.toTexture(PIX.bush(true))].map(liscia);
     for (let i = 0; i < 160; i++) {
       const x = 2 + (R() * (MAP_W - 4) | 0), z = 7 + (R() * (MAP_H - 9) | 0);
       if (this.grid[z][x] !== 'g' || !clear(x, z, 0) || used.has(x + ',' + z)) continue;
@@ -345,6 +493,11 @@ export class World {
       this._paintBlobShadow(x + 0.5, z + 0.5, 0.45, 0.2);
     }
     this.groundTex.needsUpdate = true;
+  }
+
+  // la casella (x, z) cade dentro il disegno di un edificio (con un margine r)?
+  ingombro(x, z, r = 0) {
+    return (this.ingombri || []).some(g => x + r > g.x0 && x - r < g.x1 && z + r > g.z0 && z - r < g.z1);
   }
 
   _makeProps() {
@@ -366,19 +519,24 @@ export class World {
         s.position.set(p.x, 0, p.z); this.scene.add(s);
         this.solids.push({ x0: p.x - 0.55, z0: p.z - 0.3, x1: p.x + 0.55, z1: p.z + 0.2 });
       } else if (p.kind === 'silo') {
-        const t = silo.clone(); t.needsUpdate = true; t.repeat.set(Math.round(p.r * 4), Math.round(p.h / 1.5));
-        const body = new THREE.Mesh(new THREE.CylinderGeometry(p.r, p.r, p.h, 12), new THREE.MeshLambertMaterial({ map: t }));
-        body.position.set(p.x, p.h / 2, p.z);
-        const cap = new THREE.Mesh(new THREE.ConeGeometry(p.r * 1.05, p.r * 0.8, 12), new THREE.MeshLambertMaterial({ color: '#8a949c' }));
-        cap.position.set(p.x, p.h + p.r * 0.4, p.z);
-        this.scene.add(body, cap);
+        // il silo disegnato (foglio della scena) al posto del cilindro 3D grigio; senza foglio resta il cilindro
+        const c = HDF.foglio('o:silo');
+        if (c) {
+          const h = p.h * 1.3, w = h * c.width / c.height;
+          const s = this.sprite(morbida(PIX.toTexture(c)), { w, h });
+          s.position.set(p.x, 0, p.z + p.r * 0.6); this.scene.add(s);
+          this._paintBlobShadow(p.x, p.z + p.r * 0.6, w * 0.45, 0.35);
+        } else {
+          const t = silo.clone(); t.needsUpdate = true; t.repeat.set(Math.round(p.r * 4), Math.round(p.h / 1.5));
+          const body = new THREE.Mesh(new THREE.CylinderGeometry(p.r, p.r, p.h, 12), new THREE.MeshLambertMaterial({ map: t }));
+          body.position.set(p.x, p.h / 2, p.z);
+          const cap = new THREE.Mesh(new THREE.ConeGeometry(p.r * 1.05, p.r * 0.8, 12), new THREE.MeshLambertMaterial({ color: '#8a949c' }));
+          cap.position.set(p.x, p.h + p.r * 0.4, p.z);
+          this.scene.add(body, cap);
+        }
         this.solids.push({ x0: p.x - p.r, z0: p.z - p.r * 0.8, x1: p.x + p.r, z1: p.z + p.r * 0.8 });
-      } else if (p.kind === 'cartello') {
-        const c = PIX.signpost(p.text);
-        const s = this.sprite(c, { w: c.width / PIX.PX, h: c.height / PIX.PX });
-        s.position.set(p.x, 0, p.z); this.scene.add(s);
-        this.solids.push({ x0: p.x - 0.1, z0: p.z - 0.1, x1: p.x + 0.1, z1: p.z + 0.1 });
       }
+      // i cartelli stradali verdi (kind: 'cartello') non si disegnano più: gli edifici hanno già insegne e cartelli
     }
     this._arrediFogli();
   }
@@ -386,29 +544,42 @@ export class World {
   // Oggetti di scena dai fogli disegnati (src/hd/fogli.js): ognuno cerca la casella libera più vicina al suo posto.
   _arrediFogli() {
     const ARREDI = [
-      ['o:pozzo', 58.5, 66.5, 0.9], ['o:carriola', 79, 67.5, 0], ['o:alberello', 70.5, 70.5, 0.3], ['o:staccionata', 57, 62, 0],
+      ['o:pozzo', 58.5, 66.5, 0.9], ['o:carriola', 71, 67.5, 0], ['o:alberello', 70.5, 70.5, 0.3], ['o:staccionata', 57, 62, 0],
       ['o:cassettaPosta', 41.2, 40.2, 0.1], ['o:panchina', 19.5, 60, 0.3], ['o:panchina', 29, 60.5, 0.3],
       ['o:ballaQuadra', 59.5, 22.5, 0.6], ['o:fieno', 49.5, 25.5, 0.6], ['o:ballaQuadra', 60, 25, 0.6],
-      ['o:silo', 109, 47, 0.7], ['o:cisterna', 127.5, 70.5, 0.4], ['o:pozzo', 104.5, 40.5, 0.9], ['o:carriola', 96.5, 40.5, 0],
+      ['o:silo', 115.5, 38.5, 0.7], ['o:cisterna', 154.5, 65.5, 0.4], ['o:pozzo', 104.5, 40.5, 0.9], ['o:carriola', 96.5, 40.5, 0],
       ['o:alberello', 88, 44, 0.3], ['o:cespuglioRose', 26, 50.5, 0], ['o:cassettaPosta', 104.5, 39.6, 0.1],
     ];
-    const libera = (x, z, r) => {
-      const ch = this.grid[Math.floor(z)]?.[Math.floor(x)];
-      if (ch !== 'g' && ch !== 'q') return false;
-      return !this.solids.some(s => x + r + 0.3 > s.x0 && x - r - 0.3 < s.x1 && z + 0.5 > s.z0 && z - 0.5 < s.z1);
+    // Altezza vera in caselle (Garonio è alto ~2 caselle, le porte dei modelli ~2,3): un metro ≈ 1,1 caselle
+    const ALTEZZA = {
+      'o:pozzo': 2.2, 'o:carriola': 1.0, 'o:cassettaPosta': 1.35, 'o:panchina': 1.0, 'o:ballaQuadra': 1.0, 'o:fieno': 1.3,
+      'o:silo': 6.5, 'o:cisterna': 2.2, 'o:alberello': 2.6, 'o:staccionata': 1.1, 'o:cespuglioRose': 1.1,
+    };
+    // posto libero: erba, lontano almeno una casella da strade e aie, fuori dai disegni degli edifici
+    // (cassette della posta e panchine invece stanno proprio sul bordo della strada)
+    const BORDO = new Set(['o:cassettaPosta', 'o:panchina']);
+    const libera = (x, z, r, nome) => {
+      if (this.grid[Math.floor(z)]?.[Math.floor(x)] !== 'g') return false;
+      const m = BORDO.has(nome) ? 0 : 1.3;
+      if (m) for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
+        const c = this.grid[Math.floor(z + dz * m)]?.[Math.floor(x + dx * (r + m))];
+        if (c === 'a' || c === 'p' || c === 'q' || c === 'w' || c === 'b') return false;
+      }
+      if (this.ingombro(x, z, r + 0.6)) return false;
+      return !this.solids.some(s => x + r + 0.6 > s.x0 && x - r - 0.6 < s.x1 && z + 0.8 > s.z0 && z - 0.8 < s.z1);
     };
     for (const [nome, x0, z0, solido] of ARREDI) {
       const c = HDF.foglio(nome);
       if (!c) continue;
-      const w = c.width / PIX.PX, h = c.height / PIX.PX;
+      const h = ALTEZZA[nome] ?? c.height / PIX.PX, w = h * c.width / c.height;
       let pos = null;
-      for (let r = 0; r <= 4 && !pos; r += 0.5) for (let a = 0; a < 8 && !pos; a++) {
-        const x = x0 + Math.cos(a * Math.PI / 4) * r, z = z0 + Math.sin(a * Math.PI / 4) * r;
-        if (libera(x, z, w / 2)) pos = [x, z];
+      for (let r = 0; r <= 6 && !pos; r += 0.5) for (let a = 0; a < 12 && !pos; a++) {
+        const x = x0 + Math.cos(a * Math.PI / 6) * r, z = z0 + Math.sin(a * Math.PI / 6) * r;
+        if (libera(x, z, w / 2, nome)) pos = [x, z];
         if (r === 0) break;
       }
       if (!pos) continue;
-      const s = this.sprite(c, { w, h });
+      const s = this.sprite(morbida(PIX.toTexture(c)), { w, h });
       s.position.set(pos[0], 0, pos[1]); this.scene.add(s);
       this._paintBlobShadow(pos[0], pos[1], w * 0.4, 0.2);
       if (solido) this.solids.push({ x0: pos[0] - w * solido / 2, z0: pos[1] - 0.25, x1: pos[0] + w * solido / 2, z1: pos[1] + 0.15 });
@@ -422,7 +593,7 @@ export class World {
     const img = map.image;
     const mat = new THREE.SpriteMaterial({ map, alphaTest: 0.5, transparent: false });
     const s = new THREE.Sprite(mat);
-    s.scale.set(w ?? img.width / PIX.PX, h ?? img.height / PIX.PX, 1);
+    s.scale.set(w ?? img.width / (img.ppu || PIX.PX), h ?? img.height / (img.ppu || PIX.PX), 1);   // ppu: canvas a più pixel per casella (kit)
     if (anchorBottom) s.center.set(0.5, 0);
     if (lit) { this.spriteMats.add(mat); mat.color.copy(this.tint); }
     return s;

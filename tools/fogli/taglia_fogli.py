@@ -13,7 +13,7 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
 sys.path.insert(0, os.path.dirname(__file__))
-from maschera import maschera
+from maschera import maschera, maschera_tinta
 
 O = 'assets/sprites/originali/'
 FOGLI = {  # nome: (file, soglia del magenta, togli le ombre viola)
@@ -22,7 +22,14 @@ FOGLI = {  # nome: (file, soglia del magenta, togli le ombre viola)
     'A': ('fogli_facciate_azienda.png', 200, False),
     'S': ('fogli_scena.jpg', 110, True),
     'I': ('fogli_interni.jpg', 150, False),
+    # fogli fatti con Canva (prompt C del documento): sfondo a tinta unita, si toglie quello collegato al bordo
+    'IC': ('interni_casa.png', 'tinta', False),
+    'IK': ('interni_chiesa_castello.png', 'tinta', False),
+    'IU': ('interni_uffici.png', 'tinta', False),
+    'IN': ('interni_negozi.png', 'tinta', False),
+    'T6': ('kit_6_terreni.png', 'tinta', False),
 }
+KC = 0.2  # scala dei fogli Canva (1360 px di larghezza)
 FPX = 24  # pixel per casella delle facciate
 def fac(nome, f, r, larghezza):  # facciata: larghezza in caselle dell'edificio in src/map.js
     return (nome, f, r, round(larghezza * FPX), 'facciata')
@@ -100,6 +107,30 @@ VOCI = [
         ('i:tapis', (866, 629, 937, 757)), ('i:sacco', (949, 605, 988, 720)), ('i:manubri', (999, 662, 1105, 748)),
         ('i:specchio', (1115, 609, 1173, 708)), ('i:armadietti', (1179, 609, 1286, 749)), ('i:doccia', (1292, 601, 1359, 750)),
     ]],
+    # ---- terreni fatti con Canva (da mischiare con quelli sopra) ----
+    # ('come', nome): stesso colore medio della casella vecchia, così si mischiano senza macchie
+    ('t:ciottoliScuri', 'T6', (241, 28, 499, 237), 'casella', ('come', 't:ciottolato')),
+    ('t:asfaltoCrepe', 'T6', (551, 28, 809, 237), 'casella', ('come', 't:asfalto1')),
+    ('t:ghiaia', 'T6', (861, 27, 1120, 238), 'casella'), ('t:tracce', 'T6', (240, 279, 500, 489), 'casella', ('come', 't:terra2')),
+    ('t:fango', 'T6', (550, 279, 810, 489), 'casella'), ('t:arato', 'T6', (861, 279, 1119, 489), 'casella', ('come', 't:campo')),
+    ('t:pratoFiori', 'T6', (240, 531, 500, 741), 'casella', ('come', 't:erba1')),
+    ('t:sterrato', 'T6', (551, 531, 810, 741), 'casella', ('come', 't:terra1')),
+    ('t:neve', 'T6', (861, 531, 1120, 741), 'casella'),
+    # ---- arredi fatti con Canva ----
+    *[(n, f, r, ('scala', KC)) for n, f, r in [
+        ('i:sediaLegno', 'IC', (190, 15, 360, 246)), ('i:tavoloTondo', 'IC', (564, 57, 793, 236)), ('i:libreria2', 'IC', (985, 16, 1191, 246)),
+        ('i:poltrona', 'IC', (163, 259, 399, 485)), ('i:letto2', 'IC', (535, 251, 824, 494)), ('i:cassettiera', 'IC', (966, 260, 1206, 485)),
+        ('i:divano2', 'IC', (113, 510, 453, 737)), ('i:armadio2', 'IC', (572, 495, 786, 746)), ('i:scrivania2', 'IC', (943, 515, 1230, 736)),
+        ('i:altare', 'IK', (136, 15, 412, 258)), ('i:confessionale', 'IK', (570, 6, 781, 258)), ('i:candelabro', 'IK', (984, 15, 1190, 257)),
+        ('i:pancaChiesa', 'IK', (93, 274, 439, 484)), ('i:fonte', 'IK', (570, 274, 789, 484)), ('i:armatura', 'IK', (1007, 260, 1166, 493)),
+        ('i:trono', 'IK', (163, 485, 368, 754)), ('i:banchetto', 'IK', (493, 531, 865, 743)), ('i:forziere', 'IK', (958, 521, 1222, 744)),
+        ('i:bancoCassa', 'IU', (97, 31, 416, 258)), ('i:vetrinaFarmaci', 'IU', (569, 16, 787, 258)), ('i:lettino', 'IU', (931, 77, 1259, 257)),
+        ('i:ottotipo', 'IU', (164, 272, 340, 494)), ('i:attesa', 'IU', (478, 302, 882, 484)), ('i:scrivaniaMacchina', 'IU', (944, 287, 1275, 498)),
+        ('i:accettazione', 'IU', (82, 521, 430, 740)), ('i:archivio', 'IU', (595, 500, 761, 743)), ('i:sughero', 'IU', (953, 515, 1260, 730)),
+        ('i:fornoPizza', 'IN', (132, 12, 417, 245)), ('i:bancoPizza', 'IN', (507, 47, 857, 244)), ('i:tavoloQuadri', 'IN', (930, 64, 1275, 245)),
+        ('i:spiedo', 'IN', (174, 257, 361, 494)), ('i:frigoBibite', 'IN', (593, 256, 781, 494)), ('i:bancoTabacchi', 'IN', (953, 256, 1254, 494)),
+        ('i:affettatrice', 'IN', (94, 515, 429, 734)), ('i:frutta', 'IN', (515, 514, 842, 734)), ('i:tavolinoBistrot', 'IN', (931, 532, 1275, 732)),
+    ]],
 ]
 
 def ritaglia(a, m, r, tieni_grandi=True):
@@ -165,12 +196,17 @@ def main():
             a = np.array(Image.open(O + file).convert('RGB')).astype(int)
             if f == 'F':  # Cascina dei Salici: via il cartello «VENDESI» (ci si ricopia sopra il muro e i fiori a sinistra)
                 a = a.copy(); a[737:806, 845:934] = a[737:806, 755:844]
-            cache[f] = (a, maschera(a, soglia, ombre, file.endswith('.jpg')))
+            cache[f] = (a, maschera_tinta(a) if soglia == 'tinta' else maschera(a, soglia, ombre, file.endswith('.jpg')))
         a, m = cache[f]
         meta = {}
         if dim == 'casella':
             x0, y0, x1, y1 = r
             img = casella(a[y0:y1, x0:x1])
+            if len(voce) > 4 and isinstance(voce[4], tuple) and voce[4][0] == 'come':
+                rif = next(i for n, i, _ in pezzi if n == voce[4][1]).astype(float)
+                c = img.astype(float)
+                c[..., :3] = c[..., :3] - c[..., :3].mean((0, 1)) * 0.85 + rif[..., :3].mean((0, 1)) * 0.85
+                img = np.clip(c, 0, 255).astype(np.uint8)
         else:
             rgb, al = ritaglia(a, m, r)
             if isinstance(dim, tuple): W = max(2, round(al.shape[1] * dim[1]))

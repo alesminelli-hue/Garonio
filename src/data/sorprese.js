@@ -9,7 +9,7 @@ export const LAVORETTI = {
   xpExtra: { zappa: 2, semina: 2, annaffia: 2, raccogli: 3, uovo: 2, nutri: 3, scaccia: 2 },
   lavoratore: { soglia: 10, xp: 15, testo: 'Dieci lavoretti in un giorno! Il Gigante ti ha visto. Quasi sorride. +{xp} XP' },
   legna: {
-    ceppo: [58.6, 64.6], catasta: [56.9, 63.7],
+    ceppo: [76.6, 64.9], catasta: [77.8, 63.4],   // tra il vialetto e il deposito (prima finivano sotto il garage di casa)
     max: 8, xp: 5, stanchezza: 4, stress: -2, minuti: 15, prezzoMamma: 2,
     testi: ["TOC! Un ciocco perfetto. Sfogarsi sulla legna fa bene.", "CRAC! Garonio immagina che il ciocco sia Mister Mountain. Funziona.", "TUNK. L'accetta resta incastrata. Al secondo colpo va meglio."],
     finita: 'La catasta di oggi è finita. Anche la voglia.',

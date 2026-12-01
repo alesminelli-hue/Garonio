@@ -30,7 +30,9 @@ import * as PIX from './pixel.js';
 import { ramp, tone as hdTono, hash as hdHash } from './hd/kit.js';
 import * as HDO from './hd/oggetti.js';
 import * as HDF from './hd/fogli.js';
+import * as HDI from './hd/interni_atlante.js';
 import { INTERNI, TESTI, MAIALI_FINTI, PORTE } from './data/interni.js';
+import { DECO } from './data/interni_deco.js';
 import { BUILDINGS, MAP_W, PLACES } from './map.js';
 import { SPALLE } from './world.js';
 import { VESTITI } from './data/armi.js';
@@ -159,6 +161,106 @@ const MURI = {
   lamiera2: (P, W, H, g, r) => { MURI.lamiera(P, W, H); for (let i = 0; i < W / 4; i++) P('rgba(150,80,30,0.35)', r() * W, r() * H, 2, 3 + r() * 8); },
 };
 function zoccolo(P, W, H, col, h) { const R = ramp(col); P(R[2], 0, H - h, W, h); P(R[4], 0, H - h, W, 1); P(R[3], 0, H - h + 1, W, 1); P(R[1], 0, H - 3, W, 2); P(R[0], 0, H - 1, W, 1); }
+
+// ---------- Pavimenti e pareti dai fogli Canva (src/hd/interni_atlante.js) ----------
+// Ogni casella del foglio copre `TEX_LATO` unità di mondo: così piastrelle, assi e mattoni hanno la misura giusta
+// rispetto a Garonio (alto 2,3 unità) e ai mobili. Le superfici si dipingono a PPU pixel per unità.
+const PPU = 40;
+const TEX_LATO = {
+  'pav:parquetChiaro': 1.0, 'pav:parquetScuro': 1.0, 'pav:spina': 1.5, 'pav:piastrelle': 1.5, 'pav:marmo': 2.6,
+  'pav:scacchi': 1.15, 'pav:cotto': 1.3, 'pav:gres': 1.8, 'pav:pietra': 2.4, 'pav:mosaico': 1.4, 'pav:moquette': 2.2, 'pav:cemento': 3.0,
+  'par:bianca': 2.6, 'par:beige': 2.6, 'par:azzurra': 2.6, 'par:verde': 2.6, 'par:floreale': 1.7, 'par:righe': 1.5,
+  'par:mattoni': 1.7, 'par:pietra': 2.2, 'par:legno': 1.6, 'par:boiserie': 1.6, 'par:piastrelle': 1.0, 'par:cemento': 2.8,
+};
+// nomi usati in src/data/interni.js e src/data/dentro.js -> casella del foglio (gli altri restano disegnati via codice)
+const PAV_FOGLIO = {
+  parquet: 'pav:parquetChiaro', assi: 'pav:parquetScuro', parquetScuro: 'pav:parquetScuro', spina: 'pav:spina',
+  piastrelle: 'pav:piastrelle', marmo: 'pav:marmo', scacchi: 'pav:scacchi', cotto: 'pav:cotto', gres: 'pav:gres',
+  pietra: 'pav:pietra', mosaico: 'pav:mosaico', moquette: 'pav:moquette', cemento: 'pav:cemento',
+};
+// pareti: casella principale, fascia in basso (h in unità, con il listello), zoccolo, riga colorata
+const MURI_FOGLIO = {
+  carta: { tex: 'par:floreale', basso: { tex: 'par:boiserie', h: 1.15 } },
+  carta2: { tex: 'par:righe', basso: { tex: 'par:legno', h: 1.0 } },
+  piastrelle: { tex: 'par:bianca', basso: { tex: 'par:piastrelle', h: 1.6 }, zoccolo: null },
+  legno: { tex: 'par:legno', zoccolo: '#4a2e16' },
+  verde: { tex: 'par:verde', basso: { tex: 'par:legno', h: 1.15 } },
+  mattoni: { tex: 'par:mattoni', zoccolo: null },
+  chiesa: { tex: 'par:beige', basso: { tex: 'par:pietra', h: 1.1 }, zoccolo: null },
+  pietra: { tex: 'par:pietra', zoccolo: null },
+  farmacia: { tex: 'par:bianca', basso: { tex: 'par:verde', h: 1.1 } },
+  palestra: { tex: 'par:cemento', riga: { col: '#e8b030', y: 1.5, h: 0.22 }, zoccolo: '#3a3a42' },
+  azzurra: { tex: 'par:azzurra' }, beige: { tex: 'par:beige' }, bianca: { tex: 'par:bianca' }, intonaco: { tex: 'par:beige' },
+  floreale: { tex: 'par:floreale', basso: { tex: 'par:boiserie', h: 1.15 } }, righe: { tex: 'par:righe' },
+  boiserie: { tex: 'par:bianca', basso: { tex: 'par:boiserie', h: 1.5 } }, cemento: { tex: 'par:cemento', zoccolo: null },
+  legnoChiaro: { tex: 'par:beige', basso: { tex: 'par:legno', h: 1.3 } },
+  castello: { tex: 'par:pietra', zoccolo: null },
+  salone: { tex: 'par:beige', basso: { tex: 'par:legno', h: 1.7 }, zoccolo: '#3a2414' },
+};
+const _scalate = {};
+// la casella rimpicciolita alla misura giusta (una volta sola per nome)
+function casellaScalata(nome) {
+  if (_scalate[nome]) return _scalate[nome];
+  const src = HDI.spriteInterni(nome); if (!src) return null;
+  const w = Math.max(4, Math.round((TEX_LATO[nome] || 2) * PPU)), h = Math.max(4, Math.round(w * src.height / src.width));
+  const [c, g] = PIX.makeCanvas(w, h);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.drawImage(src, 0, 0, w, h);
+  return (_scalate[nome] = c);
+}
+function riempi(g, nome, x, y, w, h, daSotto = false) {
+  const c = casellaScalata(nome); if (!c) return false;
+  g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+  const oy = daSotto ? (y + h) % c.height - c.height : y;
+  for (let yy = oy; yy < y + h; yy += c.height) for (let xx = x; xx < x + w; xx += c.width) g.drawImage(c, xx, yy);
+  g.restore();
+  return true;
+}
+// pavimento (wu x du unità) dal foglio, o null
+function pavimentoFoglio(tipo, wu, du) {
+  const nome = PAV_FOGLIO[tipo] || (TEX_LATO['pav:' + tipo] ? 'pav:' + tipo : null);
+  if (!nome || !casellaScalata(nome)) return null;
+  const [c, g] = PIX.makeCanvas(Math.round(wu * PPU), Math.round(du * PPU));
+  riempi(g, nome, 0, 0, c.width, c.height);
+  // ombra morbida contro il muro di fondo
+  const gr = g.createLinearGradient(0, 0, 0, PPU * 0.9);
+  gr.addColorStop(0, 'rgba(30,20,40,0.38)'); gr.addColorStop(1, 'rgba(30,20,40,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, c.width, PPU * 0.9);
+  return PIX.toTexture(c);
+}
+// parete (wu x hu unità) dal foglio, o null
+function pareteFoglio(tipo, wu, hu) {
+  const spec = MURI_FOGLIO[tipo] || (TEX_LATO['par:' + tipo] ? { tex: 'par:' + tipo } : null);
+  if (!spec || !casellaScalata(spec.tex)) return null;
+  const W = Math.round(wu * PPU), H = Math.round(hu * PPU);
+  const [c, g] = PIX.makeCanvas(W, H);
+  riempi(g, spec.tex, 0, 0, W, H, true);
+  if (spec.basso && casellaScalata(spec.basso.tex)) {
+    const hb = Math.round(spec.basso.h * PPU);
+    riempi(g, spec.basso.tex, 0, H - hb, W, hb, true);
+    // listello di legno sopra la fascia
+    const R = ramp('#7a4a26');
+    g.fillStyle = R[1]; g.fillRect(0, H - hb - 5, W, 6);
+    g.fillStyle = R[3]; g.fillRect(0, H - hb - 5, W, 2);
+    g.fillStyle = 'rgba(20,10,20,0.3)'; g.fillRect(0, H - hb + 1, W, 3);
+  }
+  if (spec.riga) {
+    const y = H - Math.round(spec.riga.y * PPU), h = Math.round(spec.riga.h * PPU), R = ramp(spec.riga.col);
+    g.fillStyle = R[2]; g.fillRect(0, y, W, h); g.fillStyle = R[3]; g.fillRect(0, y, W, 2); g.fillStyle = R[1]; g.fillRect(0, y + h - 2, W, 2);
+  }
+  const zc = spec.zoccolo === undefined ? '#5a3a22' : spec.zoccolo;
+  if (zc) {
+    const R = ramp(zc), hz = Math.round(PPU * 0.16);
+    g.fillStyle = R[2]; g.fillRect(0, H - hz, W, hz); g.fillStyle = R[4]; g.fillRect(0, H - hz, W, 2); g.fillStyle = R[0]; g.fillRect(0, H - 2, W, 2);
+  }
+  // luce: più scuro in alto (soffitto) e appena in basso (ombra del pavimento)
+  const gr = g.createLinearGradient(0, 0, 0, H);
+  gr.addColorStop(0, 'rgba(25,15,35,0.42)'); gr.addColorStop(0.35, 'rgba(25,15,35,0.06)'); gr.addColorStop(0.85, 'rgba(25,15,35,0)'); gr.addColorStop(1, 'rgba(25,15,35,0.18)');
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  return PIX.toTexture(c);
+}
+// l'altezza vera dei muri: i dati storici (h ≈ 3) facevano muri più bassi di una volta e mezza Garonio
+export const altezzaMuro = def => def.hMuro ?? Math.round(Math.max(def.h * 1.3, 3.8) * 10) / 10;
 
 // facce dei mobili
 const F = {
@@ -492,39 +594,45 @@ export class Interni {
     const c = { grp, solidi: [], vetri: [], maiali: [], avventori: {}, mobili: [], ruote: [], luci: [] };
     const M = t => new THREE.MeshLambertMaterial({ map: t });
     const add = (m, x, y, z) => { m.position.set(x, y, z); grp.add(m); m.traverse?.(k => { if (k.isMesh) { k.castShadow = !k.userData.piatto; k.receiveShadow = true; } }); return m; };
-    const D = def.d, Hh = def.h;
+    const D = def.d, Hh = altezzaMuro(def);
     let seme = 1;
+    // superfici: prima i fogli Canva (pav:/par:), altrimenti i disegni via codice
+    const texPav = (tipo, wu, du) => pavimentoFoglio(tipo, wu, du) || tex(wu, du, PAVIMENTI[tipo] || PAVIMENTI.cemento, seme++);
+    const texMuro = (tipo, wu, hu) => pareteFoglio(tipo, wu, hu) || tex(wu, hu, MURI[tipo] || MURI.lamiera, seme++);
     // pavimento e muro di fondo, stanza per stanza
     for (const s of def.stanze) {
       const w = s.x1 - s.x0;
-      const ft = tex(w, D, PAVIMENTI[s.pavimento || def.pavimento] || PAVIMENTI.cemento, seme++);
-      const floor = new THREE.Mesh(new THREE.PlaneGeometry(w, D).rotateX(-Math.PI / 2), M(ft));
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(w, D).rotateX(-Math.PI / 2), M(texPav(s.pavimento || def.pavimento, w, D)));
       floor.userData.piatto = true;
       add(floor, s.x0 + w / 2, 0, D / 2);
-      const wt = tex(w, Hh, MURI[s.muro || def.muro] || MURI.lamiera, seme++);
-      const back = new THREE.Mesh(new THREE.PlaneGeometry(w, Hh), M(wt));
+      const back = new THREE.Mesh(new THREE.PlaneGeometry(w, Hh), M(texMuro(s.muro || def.muro, w, Hh)));
       back.userData.piatto = true;
       add(back, s.x0 + w / 2, Hh / 2, 0);
     }
     // muri laterali
     const first = def.stanze[0], last = def.stanze[def.stanze.length - 1];
     const lato = (s, x, rot) => {
-      const t = tex(D, Hh, MURI[s.muro || def.muro] || MURI.lamiera, seme++);
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(D, Hh).rotateY(rot), M(t));
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(D, Hh).rotateY(rot), M(texMuro(s.muro || def.muro, D, Hh)));
       m.userData.piatto = true; add(m, x, Hh / 2, D / 2);
     };
     lato(first, 0, Math.PI / 2); lato(last, def.w, -Math.PI / 2);
-    // muri divisori, con il varco della porta davanti
-    const varco = 2.3;
+    // muri divisori, con il varco della porta davanti: in fondo alti fino al soffitto, poi tagliati a mezza
+    // altezza (spaccato da casa delle bambole), così non coprono Garonio né i mobili della stanza accanto
+    const varco = 2.3, basso = 1.1;
     for (let i = 1; i < def.stanze.length; i++) {
-      const x = def.stanze[i].x0, len = D - varco;
-      const t = tex(len, Hh, MURI[def.stanze[i].muro || def.muro] || MURI.lamiera, seme++);
-      const top = new THREE.MeshLambertMaterial({ color: '#3a2e26' });
-      const m = new THREE.Mesh(new THREE.BoxGeometry(0.22, Hh, len), [M(t), M(t), top, top, top, top]);
-      add(m, x, Hh / 2, len / 2);
+      const x = def.stanze[i].x0, len = D - varco, alto = Math.min(len, 1.6);
+      const t = texMuro(def.stanze[i].muro || def.muro, len, Hh);
+      const top = new THREE.MeshLambertMaterial({ color: '#4a3a30' });
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.22, Hh, alto), [M(t), M(t), top, top, top, top]);
+      add(m, x, Hh / 2, alto / 2);
+      if (len > alto) {
+        const t2 = texMuro(def.stanze[i].muro || def.muro, len - alto, basso);
+        const m2 = new THREE.Mesh(new THREE.BoxGeometry(0.22, basso, len - alto), [M(t2), M(t2), top, top, top, top]);
+        add(m2, x, basso / 2, alto + (len - alto) / 2);
+      }
       // stipite
-      const st = new THREE.Mesh(new THREE.BoxGeometry(0.3, Hh, 0.12), new THREE.MeshLambertMaterial({ color: '#5a3a22' }));
-      add(st, x, Hh / 2, len);
+      const st = new THREE.Mesh(new THREE.BoxGeometry(0.3, basso + 0.1, 0.14), new THREE.MeshLambertMaterial({ color: '#5a3a22' }));
+      add(st, x, (basso + 0.1) / 2, len);
       c.solidi.push({ x0: x - 0.15, z0: 0, x1: x + 0.15, z1: len + 0.08 });
     }
     // bordo del pavimento davanti (stile diorama)
@@ -554,10 +662,14 @@ export class Interni {
     }
     // mobili
     c.id = id; c.conMobileTv = def.mobili.some(m => m.tipo === 'mobiletv');
-    for (const m of def.mobili) {
+    // gli oggetti in più dei fogli Canva (src/data/interni_deco.js), solo se l'atlante c'è
+    const deco = (DECO[id] || []).filter(m => HDI.spriteInterni(m.foglio));
+    for (const m0 of [...def.mobili, ...deco]) {
+      // le porte dei dati erano più basse di Garonio: alte quanto una porta vera
+      const m = m0.tipo === 'porta' && m0.h < 2.8 ? { ...m0, h: 2.9, w: Math.max(m0.w, 1.3) } : m0;
       const obj = this._mobile(m, c, seme++);
       if (obj) add(obj, m.x + m.w / 2, obj.position.y, m.parete ? 0.03 : m.z + m.d / 2);
-      if (!m.parete && !m.pavimento) c.solidi.push({ x0: m.x, z0: m.z, x1: m.x + m.w, z1: m.z + m.d });
+      if (!m.parete && !m.pavimento && !m.sopra) c.solidi.push({ x0: m.x, z0: m.z, x1: m.x + m.w, z1: m.z + m.d });
       c.mobili.push({ m, obj });
     }
     W.scene.add(grp);
@@ -572,6 +684,63 @@ export class Interni {
     const ed = c.id, t = m.tipo;
     if (m.foglio) return m.foglio;
     const notte = ed === 'paradiso';
+    // oggetti da parete e soprammobili del foglio Canva nuovo (src/hd/interni_atlante.js): via i disegni a pixel colorati
+    const z = m.zona;
+    const parete = {
+      poster: ed === 'casa' ? 'w:posterMusica' : 'w:posterCinema',
+      bacheca: z === 'bacheca' || z === 'abbonamenti' ? 'w:bachecaSughero' : 'w:bachecaAnnunci',
+      calendario: ed === 'meccanico' ? null : 'w:calendario',
+      quadro: z === 'vesuvio' ? 'w:posterPaesaggio' : 'd:quadroOro',
+      ritratto: ed === 'castello' ? null : 'w:foto',
+      menu: 'w:lavagnaMenu',
+      pianta: (Math.round(m.x * 3) % 3 === 1) ? 'd:piantaFiori' : 'd:felce',
+      credenza: 'i:cassettiera',
+      cassapanca: 'i:forziere',
+      mensola: m.merce === 'bottiglie' ? null : 'mensolaDeco',
+      sacchi: 'a:sacchiGrano',
+      infermeria: ed === 'maiali' ? 'a:armadiettoMedico' : null,
+      rastrelliera: 'a:rastrelliera',
+      armadietti: ed === 'officina' ? 'a:armadiettiVerdi' : null,
+      usato: 'a:usato',
+      // ultimi oggetti disegnati a pixel: per ora il disegno più vicino dei fogli (le insegne con le scritte restano)
+      trofei: 'd:quadroOro',
+      cassa: 'd:baule',
+      secchio: 'd:cesto',
+      paglia: 'a:rotoballa',
+      crocifisso: 'd:quadroOro',
+      vetrata: 'w:posterPaesaggio',
+      offerte: 'i:candelabro',
+      corda: ed === 'chiesa' ? 'd:campana' : 'w:appendiabiti',
+      arazzo: z === 'arazzo' ? 'd:quadroOro' : 'a:tenda',
+      camino: 'i:fornoPizza',
+      catene: 'w:lanterna',
+      croce: 'w:insegnaNegozio',
+      espositore: 'a:vetrinaDolci',
+      bilancia: 'i:archivio',
+      banco: ed === 'palestra' ? 'i:pancaChiesa' : null,
+      bandiera: 'a:tenda',
+      sella: 'd:cesto',
+      lavagna: 'w:lavagna',
+      porta: 'a:tenda',
+      buco: 'd:cesto',
+      bancone: { officina: 'i:bancoLavoro', tabacchi: 'i:bancoTabacchi', alimentari: 'i:affettatrice', magazzino: 'a:registratore',
+        municipio: 'i:accettazione', consorzio: 'i:bancoCassa', kebab: 'i:bancoPizza', 'ranch-frank': 'i:banconeSolo', paradiso: 'a:banconeNeon' }[ed],
+      scaffale: m.merce === 'manuali' || (m.merce === 'oggetti' && ed !== 'magazzino') ? 'i:libreria2'
+        : m.merce === 'bottiglie' || !m.merce ? 'i:scaffale'
+        : ['ricambi', 'vestiti', 'armi', 'oggetti'].includes(m.merce) ? 'a:scaffaleMerce' : null,
+    }[t];
+    if (parete && HDI.spriteInterni(parete) || parete === 'mensolaDeco' || (parete && HDF.foglio(parete))) return parete;
+    // arredi fatti con Canva (tools/fogli/taglia_fogli.py, fogli interni_*.png): vincono sui disegni vecchi
+    const nuovo = {
+      casa: { letto: 'i:letto2', armadio: 'i:armadio2', libreria: 'i:libreria2', divano: 'i:divano2', scrivania: 'i:scrivania2', comodino: 'i:cassettiera', poltrona: 'i:poltrona' },
+      chiesa: { altare: 'i:altare', confessionale: 'i:confessionale', candele: 'i:candelabro', banco: 'i:pancaChiesa', acquasantiera: 'i:fonte' },
+      castello: { armatura: 'i:armatura', trono: 'i:trono', forziere: 'i:forziere', candele: 'i:candelabro', libreria: 'i:libreria2', tavolo: m.zona === 'banchetto' ? 'i:banchetto' : null },
+      farmacia: { bancone: 'i:bancoCassa', scaffale: m.merce === 'medicine' ? 'i:vetrinaFarmaci' : null },
+      dottore: { lettino: 'i:lettino', ottotipo: 'i:ottotipo', bancone: 'i:accettazione', scrivania: 'i:scrivaniaMacchina', infermeria: 'i:vetrinaFarmaci', bacheca: 'i:sughero', sedia: m.zona === 'attesa' ? 'i:attesa' : null },
+      pizzeria: { forno: 'i:fornoPizza', bancone: 'i:bancoPizza', tavolo: 'i:tavoloQuadri', sedia: 'nascondi' },   // le sedie sono già nel disegno del tavolo
+      kebab: { spiedo: 'i:spiedo', frigogelati: 'i:frigoBibite', tavolino: 'i:tavolinoBistrot', sgabello: 'nascondi' },
+    }[ed]?.[t];
+    if (nuovo) return nuovo;
     switch (t) {
       case 'letto': case 'comodino': case 'armadio': case 'libreria': case 'lavello': case 'frigo': case 'scrivania':
       case 'cassaforte': case 'biliardo': case 'bacheca': case 'calendario': case 'mola': case 'gomme': case 'tapis':
@@ -603,9 +772,12 @@ export class Interni {
   // il mobile come sprite in piedi sul bordo davanti del suo ingombro (o come quadro, se sta sulla parete)
   _mobileFoglio(m, nome) {
     if (nome === 'nascondi') return new THREE.Group();
-    const src = HDF.foglio(nome);
+    if (nome === 'mensolaDeco') return this._mensolaDeco(m);
+    const src = HDF.foglio(nome) || HDI.spriteInterni(nome);
     if (!src) return null;
-    const { w, d = 0.1, h = 1 } = m;
+    const { d = 0.1, h = 1 } = m;
+    // le piante dei dati sono un vaso stretto: lo sprite è la pianta intera, un po' più larga
+    const w = m.tipo === 'pianta' ? Math.max(m.w, 0.95) : m.w;
     const asp = src.height / src.width;
     const map = PIX.toTexture(src);
     if (m.parete) {
@@ -626,6 +798,42 @@ export class Interni {
     spr.position.set(0, m.y || 0, d / 2 - 0.02);
     this.game.world.spriteMats.add(mat);
     const o = new THREE.Group(); o.add(spr);
+    return o;
+  }
+
+  // mensola da parete (foglio Canva) con sopra i soprammobili adatti alla merce
+  _mensolaDeco(m) {
+    const o = new THREE.Group();
+    const piano = (nome, w, x, y, z) => {
+      const src = HDI.spriteInterni(nome); if (!src) return 0;
+      const h = w * src.height / src.width;
+      const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map: PIX.toTexture(src), transparent: true, alphaTest: 0.5 }));
+      p.userData.piatto = true; p.position.set(x, y + h / 2, z); o.add(p);
+      return h;
+    };
+    const SOPRA = {
+      ricambi: ['d:cesto', 'd:libri', 'd:campana', 'd:cesto', 'd:libri'],
+      oggetti: ['d:pallaNeve', 'd:carillon', 'd:portagioie', 'd:pendoletta', 'd:mappamondo', 'd:candela'],
+      conserve: ['d:fruttiera', 'd:cesto', 'd:fruttiera', 'd:candela'],
+      manuali: ['d:libri', 'd:candela', 'd:libri', 'd:mappamondo'],
+    }[m.merce] || ['d:libri', 'd:candela', 'd:piantaFiori', 'd:pendoletta'];
+    const ripiani = m.h >= 1.2 ? 2 : 1, passo = 0.9;
+    for (let r = 0; r < ripiani; r++) {
+      const yb = r * passo;
+      // la mensola del foglio è lunga poco più di un metro: per i muri lunghi se ne mettono più d'una in fila
+      const nm = Math.max(1, Math.round(m.w / 1.5)), lm = m.w / nm;
+      let hm = 0;
+      for (let k = 0; k < nm; k++) hm = piano('w:mensola', lm * 0.96, -m.w / 2 + (k + 0.5) * lm, yb - 0.28, 0.01);
+      if (!hm) return null;
+      const n = Math.max(1, Math.floor(m.w / 0.62));
+      for (let i = 0; i < n; i++) {
+        const nome = SOPRA[(i + r * 2) % SOPRA.length];
+        const x = -m.w / 2 + (i + 0.5) * (m.w / n);
+        piano(nome, nome === 'd:libri' || nome === 'd:fruttiera' || nome === 'd:cesto' ? 0.5 : 0.4, x, yb - 0.28 + hm * 0.62, 0.03);
+      }
+    }
+    o.position.y = (m.y || 0) + 0.28;   // il primo ripiano all'altezza y dei dati
+    o.position.z = 0.02;
     return o;
   }
 
@@ -1313,14 +1521,14 @@ export class Interni {
     const def = this.defs[this.edificio], o = this.origini[this.edificio], s = this._stanza || def.stanze[0];
     const P = this.game.player.group.position, lx = P.x - o.x;
     const tanV = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)), tanH = tanV * cam.aspect;
-    const span = def.d * Math.sin(EL) + def.h * Math.cos(EL);
+    const span = def.d * Math.sin(EL) + altezzaMuro(def) * 0.92 * Math.cos(EL);
     const dV = (span / 2 + 0.5) / tanV;
     const sw = s.x1 - s.x0;
     const dH = (sw / 2 + 0.3) / tanH;
     const dist = clamp(dH, dV, dV * (cam.aspect < 1 ? 1.9 : 1.45)); // in verticale (telefono) si allarga di più
     const half = dist * tanH;
     const cx = half * 2 >= sw ? s.x0 + sw / 2 : clamp(lx, s.x0 + half - 0.2, s.x1 - half + 0.2);
-    const look = this._camL.set(o.x + cx, 0.9, o.z + def.d * 0.52);
+    const look = this._camL.set(o.x + cx, 0.9 + (altezzaMuro(def) - 3) * 0.45, o.z + def.d * 0.5);
     const pos = this._camT.set(look.x, look.y + Math.sin(EL) * dist, look.z + Math.cos(EL) * dist);
     if (this.scatto) { cam.position.copy(pos); this._lookNow = look.clone(); this.scatto = false; }
     else { cam.position.lerp(pos, 1 - Math.exp(-dt * 5)); this._lookNow.lerp(look, 1 - Math.exp(-dt * 5)); }

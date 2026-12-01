@@ -8,6 +8,11 @@ import { UI } from './ui.js';
 import { Audio } from './audio.js';
 import { loadGaronio, loadPersonaggi } from './pixel.js';
 import { caricaFogli } from './hd/fogli.js';
+import { caricaEsterni } from './hd/esterni.js';
+import { caricaInterni } from './hd/interni_atlante.js';
+import { caricaKit } from './hd/kit_edifici.js';
+import { caricaNemici } from './hd/nemici.js';
+import { caricaModelli } from './hd/modelli.js';
 import { PLACES } from './map.js';
 import { Minimap } from './minimap.js';
 import { Pannelli } from './pannelli.js';
@@ -41,7 +46,7 @@ window.addEventListener('resize', resize); resize();
 
 const audio = new Audio();
 const ui = new UI(audio);
-await Promise.all([loadGaronio(), loadPersonaggi(), caricaFogli()]);
+await Promise.all([loadGaronio(), loadPersonaggi(), caricaFogli(), caricaEsterni(), caricaInterni(), caricaKit(), caricaNemici(), caricaModelli()]);
 const world = new World(scene);
 world.build();
 const game = new Game(world, ui, audio);
@@ -194,7 +199,7 @@ const camPos = new THREE.Vector3();
 const smooth = { x: 0, z: 0 };            // input addolcito: Garonio accelera e frena invece di scattare
 const look = new THREE.Vector2();          // la camera guarda un po' avanti nella direzione di marcia
 const lastP = new THREE.Vector2();
-function frame() {
+function passo() {
   const dt = Math.min(0.05, clock.getDelta());
   if (started && game.player) {
     let x = 0, z = 0;
@@ -207,7 +212,8 @@ function frame() {
     smooth.x += (x - smooth.x) * a; smooth.z += (z - smooth.z) * a;
     if (Math.hypot(smooth.x, smooth.z) < 0.08 && l < 0.05) smooth.x = smooth.z = 0;
     game.input = { x: smooth.x, z: smooth.z, run: keys.has('run') || stickRun };
-    game.update(dt);
+    // un'eccezione qui fermava il ciclo per sempre (requestAnimationFrame non veniva più chiamato)
+    try { game.update(dt); } catch (e) { game.segnalaErrore('ciclo', e); }
     const p = game.player.group.position;
     if (dt > 0) {
       const vx = (p.x - lastP.x) / dt, vz = (p.z - lastP.y) / dt;
@@ -235,6 +241,10 @@ function frame() {
     camera.lookAt(C.x + Math.sin(t) * 10, 0, C.z);
   }
   renderer.render(scene, camera);
+}
+// il fotogramma successivo si chiede sempre, anche se questo è andato in errore
+function frame() {
+  try { passo(); } catch (e) { (game.segnalaErrore ? game.segnalaErrore('fotogramma', e) : console.error(e)); }
   requestAnimationFrame(frame);
 }
 frame();
