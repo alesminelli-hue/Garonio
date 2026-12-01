@@ -8,6 +8,7 @@ import { MODELLI, MISURE, DENTRO, IMPRONTE, modello, modelliPronti } from './hd/
 import { cartelloRighe } from './hd/kit_edifici.js';
 import { VICINI, BERSAGLI } from './data/vicini.js';
 import { MAP_W, MAP_H, AREAS, BUILDINGS, ZONES, ROADS, PROPS, PLACES, CANAL, PONTI_FIUME, buildTileGrid, inZone } from './map.js';
+import * as HDD from './hd/disegni.js';
 
 // I dati della mappa (luoghi, strade, zone) stanno in map.js.
 export { MAP_W, MAP_H, AREAS, BUILDINGS } from './map.js';
@@ -36,8 +37,35 @@ if (!THREE.ShaderLib.sprite.vertexShader.includes('spriteInPiedi')) {
 }
 
 // texture filtrata morbida (terreno, alberi, oggetti di scena): sta coi disegni dipinti degli edifici
-// alberi e oggetti a pixel netti come le facciate: filtrati morbidi, il bordo si mischiava col trasparente (nero) e veniva sporco
-function morbida(t) { return t; }
+// Il bordo resta pulito: i pixel trasparenti prendono il colore del vicino pieno (se no il filtro ci mischia
+// il nero del trasparente e il contorno viene sporco). Per questo si carica dai pixel e non dal canvas.
+function morbida(t) {
+  const c = t.image;
+  if (c?.getContext) {
+    const w = c.width, h = c.height, d = c.getContext('2d').getImageData(0, 0, w, h).data;
+    const pieno = new Uint8Array(w * h);
+    for (let i = 0; i < w * h; i++) pieno[i] = d[i * 4 + 3] >= 128 ? 1 : 0;
+    for (let giro = 0; giro < 4; giro++) {
+      const nuovi = [];
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const i = y * w + x; if (pieno[i]) continue;
+        let r = 0, g = 0, b = 0, n = 0;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
+          const j = yy * w + xx; if (!pieno[j]) continue;
+          r += d[j * 4]; g += d[j * 4 + 1]; b += d[j * 4 + 2]; n++;
+        }
+        if (n) nuovi.push([i, r / n, g / n, b / n]);
+      }
+      for (const [i, r, g, b] of nuovi) { d[i * 4] = r; d[i * 4 + 1] = g; d[i * 4 + 2] = b; d[i * 4 + 3] = 0; pieno[i] = 1; }
+    }
+    const dt = new THREE.DataTexture(new Uint8Array(d.buffer), w, h, THREE.RGBAFormat);
+    dt.flipY = true; dt.colorSpace = THREE.SRGBColorSpace; dt.needsUpdate = true;
+    t = dt;
+  }
+  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true;
+  return t;
+}
 
 export class World {
   constructor(scene) {
@@ -481,7 +509,7 @@ export class World {
   _makeTrees() {
     const R = PIX.rng(42);
     this.alberi = [];   // tutti gli alberi piantati (src/alberi.js ci nasconde il bottino): { x, z, spr, w, h, bordo }
-    // alberi e cespugli a pixel netti, come le facciate degli edifici
+    // alberi e cespugli filtrati come il terreno (morbidi), col bordo pulito
     const liscia = morbida;
     const texs = [1, 2, 3, 4, 6, 8].map(s => liscia(PIX.toTexture(PIX.tree(s))));
     const pops = [1, 2].map(s => liscia(PIX.toTexture(PIX.poplar(s))));
@@ -611,7 +639,7 @@ export class World {
       return !this.solids.some(s => x + r + 0.6 > s.x0 && x - r - 0.6 < s.x1 && z + 0.8 > s.z0 && z - 0.8 < s.z1);
     };
     for (const [nome, x0, z0, solido] of ARREDI) {
-      const c = HDF.foglio(nome);
+      const c = nome === 'o:cassettaPosta' ? HDD.cassettaPosta() : HDF.foglio(nome);   // la cassetta dei fogli era di 12 pixel
       if (!c) continue;
       const h = ALTEZZA[nome] ?? c.height / PIX.PX, w = h * c.width / c.height;
       let pos = null;
@@ -671,7 +699,7 @@ export class World {
     if (stage > 0) {
       const tk = plot.crop + stage;
       this.cropTex[tk] ??= PIX.toTexture(PIX.crop(plot.crop, stage));
-      const s = this.sprite(this.cropTex[tk], { w: 1, h: this.cropTex[tk].image.height / PIX.PX });   // il mais maturo è più alto
+      const s = this.sprite(this.cropTex[tk], { w: 1, h: this.cropTex[tk].image.height / (this.cropTex[tk].image.ppu || PIX.PX) });   // il mais maturo è più alto
       s.position.set(x + 0.5, 0, z + 0.55);
       s.userData = { stage, crop: plot.crop };
       this.scene.add(s);
