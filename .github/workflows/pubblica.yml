@@ -1,0 +1,45 @@
+# Pubblica il gioco su GitHub Pages in versione leggera per i telefoni (tools/pubblica/costruisci.mjs):
+# codice in un file solo minificato, atlanti in WebP, service worker che parte dalle copie salvate e riscarica
+# solo quando esce una versione nuova.
+# Serve una volta sola, nelle impostazioni del repository: Settings › Pages › Build and deployment › Source:
+# «GitHub Actions» (al posto di «Deploy from a branch»).
+name: Pubblica il sito
+
+on:
+  push:
+    branches: [claude/project-thread-3w5r7e]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  costruisci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Costruisci il sito
+        working-directory: tools/pubblica
+        run: npm ci --no-audit --no-fund && node costruisci.mjs
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  pubblica:
+    needs: costruisci
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

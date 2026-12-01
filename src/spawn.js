@@ -10,7 +10,7 @@
 //   bersaglio()            prompt E "Attacca per primo" (lo chiama game._findTarget tramite game.bestie)
 import * as PIX from './pixel.js';
 import { ENEMIES } from './combat.js';
-import { fotogrammiNemico } from './hd/nemici.js';
+import { fotogrammiNemico, nemiciPronti } from './hd/nemici.js';
 import { NEMICI, puoComparire } from './data/nemici.js';
 import { ZONE, ORARI, GRUPPI, SPAWN, AVVISI, NEMICI_NUOVI } from './data/bestie.js';
 import { fill } from './racconto.js';
@@ -101,6 +101,7 @@ export class Spawn {
     const R = L.map(c => PIX.mirror(c));
     const fr = [R[0], R[1 % R.length], L[0], L[1 % L.length]];
     fr.largo = vecchi[0].width / PIX.PX;                 // sulla mappa restano larghi come i disegni di prima
+    if (!nemiciPronti()) return fr;   // atlante non ancora arrivato: si riprova alla prossima creatura
     return (this.framesCache[k] = fr);
   }
 

@@ -28,6 +28,11 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      # codice in un file solo e atlanti in WebP, come il sito pubblicato (tools/pubblica/costruisci.mjs)
+      - name: Costruisci il gioco
+        working-directory: tools/pubblica
+        run: npm ci --no-audit --no-fund && node costruisci.mjs --senza-sw
+
       # l'Android SDK è già installato sul runner (ANDROID_HOME)
       - name: Prepara il progetto Android
         run: ./app-android/prepara.sh ${{ github.run_number }} "1.0.${{ github.run_number }}"

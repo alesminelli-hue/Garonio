@@ -3,9 +3,13 @@
 // se manca, ogni nemico torna al suo frames() di sempre (src/combat.js, src/bestie.js, src/boss.js).
 import { NEMICI_FILE, NEMICI_SPRITE } from '../data/sprite_nemici.js';
 
+// L'atlante non blocca l'avvio: main.js lo chiede in sottofondo appena il gioco parte, Combat.start() lo aspetta.
 const S = {};   // id -> [canvas rivolti a sinistra]
+let caricamento = null, pronto = false;
 
-export async function caricaNemici() {
+export const caricaNemici = () => caricamento || (caricamento = carica());
+export const nemiciPronti = () => pronto;
+async function carica() {
   try {
     const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = NEMICI_FILE; });
     for (const [id, fot] of Object.entries(NEMICI_SPRITE)) {
@@ -18,6 +22,7 @@ export async function caricaNemici() {
       });
     }
   } catch { /* senza atlante restano i disegni via codice */ }
+  pronto = true;
 }
 
 // fotogrammi (rivolti a sinistra) del nemico, o null se non c'è il disegno nuovo

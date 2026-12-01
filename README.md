@@ -96,8 +96,17 @@ poi apri <http://localhost:8000>.
 ## Pubblicarlo online (GitHub Pages)
 
 1. Su GitHub apri il repository → **Settings** → **Pages**.
-2. In **Build and deployment** scegli *Deploy from a branch*, seleziona il branch del gioco e la cartella `/ (root)`, poi **Save**.
-3. Dopo un minuto il gioco è su `https://<tuo-utente>.github.io/Garonio/`.
+2. In **Build and deployment** → **Source** scegli **GitHub Actions**.
+3. A ogni merge sul branch del gioco parte «Pubblica il sito» (`.github/workflows/pubblica.yml`, si può lanciare anche a mano da *Actions*): dopo un paio di minuti il gioco è su `https://<tuo-utente>.github.io/Garonio/`.
+
+La versione pubblicata la prepara `tools/pubblica/costruisci.mjs` (provarla in locale: `cd tools/pubblica && npm ci && node costruisci.mjs`, poi servire la cartella `_site/`), così i telefoni la caricano in fretta:
+
+- tutto il codice di `src/` e three.js in **un solo file minificato** (`gioco.<impronta>.js`) al posto di ~140 moduli;
+- gli **atlanti degli sprite in WebP** (9 MB di PNG → circa 2 MB, a occhio identici, trasparenza uguale); nel repository restano i PNG, la conversione si fa a ogni pubblicazione;
+- un **service worker con la versione** (`tools/pubblica/sw.js`): il gioco parte dalle copie salvate sul telefono senza ricontrollare niente col server; quando esce una versione nuova la scarica in sottofondo (solo i file cambiati) e la usa al volo se si è ancora sul titolo, altrimenti al prossimo avvio. Mai file di due versioni mescolati;
+- gli atlanti degli **interni e dei nemici** non bloccano l'avvio: si caricano in sottofondo e li aspetta solo chi entra in un edificio o in uno scontro.
+
+Aprendo il gioco direttamente dai sorgenti (in locale, o dal branch) tutto funziona come prima: `src/main.js` a moduli, PNG e il `sw.js` del repository.
 
 ## Musica
 
