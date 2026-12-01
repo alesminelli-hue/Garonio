@@ -23,6 +23,7 @@ import { Banco } from './banco.js';
 import { Azienda } from './azienda.js';
 import { Consorzio } from './consorzio.js';
 import { Benzinaio } from './benzinaio.js';
+import { Pescatore } from './pescatore.js';
 import { Paese } from './paese.js';
 import { Endgame } from './endgame.js';
 import { Trucchi } from './trucchi.js';
@@ -237,6 +238,8 @@ export class Game {
     this.consorzio = new Consorzio(this); this.consorzio.init();
     // Fuel l'Havana, il benzinaio sulla provinciale: taniche di gasolio e pieni (src/benzinaio.js)
     this.benzinaio = new Benzinaio(this); this.benzinaio.init();
+    // Fishman UKC, il pescatore del laghetto: missioni di cattura e animali luccicanti (src/pescatore.js, src/shiny.js)
+    this.pescatore = new Pescatore(this); this.pescatore.init();
     // il paese reagisce all'azienda; Concilio del Gambalone, Notte delle Leggende, taglie, marchi, record
     this.paese = new Paese(this); this.paese.init();
     this.endgame = new Endgame(this); this.endgame.init();

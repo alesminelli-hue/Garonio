@@ -5,7 +5,7 @@
 //
 // API (game.bestie.spawn):
 //   gruppi                 gruppi sulla mappa: { id, membri, x, z, zona, ... }
-//   crea(gruppo, vicino)   fa comparire un gruppo (vicino = accanto a Garonio, per le prove)
+//   crea(gruppo, vicino, { shiny })   fa comparire un gruppo (vicino = accanto a Garonio, per le prove; shiny = il capo luccica)
 //   togliTutti()
 //   bersaglio()            prompt E "Attacca per primo" (lo chiama game._findTarget tramite game.bestie)
 import * as PIX from './pixel.js';
@@ -15,6 +15,8 @@ import { NEMICI, puoComparire } from './data/nemici.js';
 import { ZONE, ORARI, GRUPPI, SPAWN, AVVISI, NEMICI_NUOVI } from './data/bestie.js';
 import { fill } from './racconto.js';
 import { surfaceAt } from './map.js';
+import * as SHN from './shiny.js';
+import { SHINY } from './data/pescatore.js';
 
 const H = 60;
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -90,14 +92,16 @@ export class Spawn {
   }
 
   // ---------- Creazione ----------
-  _frames(id) {
-    if (this.framesCache[id]) return this.framesCache[id];
+  _frames(id, shiny = false) {
+    const k = shiny ? id + ':shiny' : id;
+    if (this.framesCache[k]) return this.framesCache[k];
     const vecchi = ENEMIES[id].frames();                // rivolti a sinistra
-    const L = fotogrammiNemico(id) || vecchi;           // disegni nuovi (src/hd/nemici.js), se ci sono
+    let L = fotogrammiNemico(id) || vecchi;             // disegni nuovi (src/hd/nemici.js), se ci sono
+    if (shiny) L = L.map(c => SHN.tingi(c, id));        // animale luccicante (src/shiny.js)
     const R = L.map(c => PIX.mirror(c));
     const fr = [R[0], R[1 % R.length], L[0], L[1 % L.length]];
     fr.largo = vecchi[0].width / PIX.PX;                 // sulla mappa restano larghi come i disegni di prima
-    return (this.framesCache[id] = fr);
+    return (this.framesCache[k] = fr);
   }
 
   _punto(zona, vicino) {
@@ -121,32 +125,43 @@ export class Spawn {
     return null;
   }
 
-  crea(gr, vicino = false) {
+  crea(gr, vicino = false, { shiny: forza = false } = {}) {
     const membri = this.componi(gr);
     if (!membri.length) return null;
     const p = this._punto(gr.zona, vicino);
     if (!p) return null;
     const W = this.game.world;
+    // animali luccicanti: si decide qui, così si vedono già sulla mappa (scintilla sopra la testa)
+    const shiny = membri.map((id, i) => (forza && i === 0) ? SHN.puoLuccicare(id) : SHN.tira(this.game, id));
     const actors = membri.map((id, i) => {
-      const fr = this._frames(id);
+      const fr = this._frames(id, shiny[i]);
       const nn = NEMICI_NUOVI[id];
       const w = nn?.mappa ?? ENEMIES[id]?.mappa ?? fr.largo ?? fr[0].width / PIX.PX, h = w * fr[0].height / fr[0].width;
       const a = W.actor(fr, { w, h, shadow: w * 0.3 });
       const ang = i * 2.3, r = i ? 0.9 + i * 0.15 : 0;
-      return { a, id, ox: Math.cos(ang) * r, oz: Math.sin(ang) * r * 0.6, vola: !!nn?.vola, ph: Math.random() * 6 };
+      let luce = null;
+      if (shiny[i]) {
+        this._lucTex ??= PIX.toTexture(SHN.scintilla());
+        luce = W.sprite(this._lucTex, { w: 0.45, h: 0.45 });
+        luce.position.set(0, h + 0.25, 0); a.group.add(luce);
+      }
+      return { a, id, ox: Math.cos(ang) * r, oz: Math.sin(ang) * r * 0.6, vola: !!nn?.vola, ph: Math.random() * 6, shiny: shiny[i], luce, h };
     });
     // "!" sopra il capogruppo quando insegue
     this._bang ??= PIX.toTexture(PIX.bubble(' !'));
     const bang = W.sprite(this._bang, { w: 0.8, h: 0.5 });
     bang.visible = false; bang.position.set(0.2, actors[0].a.spr.scale.y + 0.2, 0); actors[0].a.group.add(bang);
     const g = {
-      id: ++this.n, gr, membri, actors, bang, zona: gr.zona, x: p.x, z: p.z, tx: p.x, tz: p.z,
+      id: ++this.n, gr, membri, shiny, actors, bang, zona: gr.zona, x: p.x, z: p.z, tx: p.x, tz: p.z,
       nato: this.s.minutes, stato: 'giro', pausa: 0, dir: 1, anim: 0, calma: 0,
       nome: this._nome(membri), piccolo: membri.every(m => NEMICI_NUOVI[m]?.piccolo || m === 'nutria' || m === 'volpe'),
     };
     this._meta(g);
     this.gruppi.push(g);
-    if (!vicino && Math.random() < 0.6) this.game.ui.toast(fill(AVVISI.nuovo, { nome: g.nome, zona: ZONE[g.zona].nome.toLowerCase() }));
+    if (shiny.some(Boolean)) {
+      const i = shiny.indexOf(true);
+      this.game.ui.toast(fill(SHINY.avvisoMappa, { nome: SHN.nome(membri[i], ENEMIES[membri[i]].name) }), 'good');
+    } else if (!vicino && Math.random() < 0.6) this.game.ui.toast(fill(AVVISI.nuovo, { nome: g.nome, zona: ZONE[g.zona].nome.toLowerCase() }));
     this.game.emit('gruppo', { stato: 'comparso', membri, zona: g.zona });
     return g;
   }
@@ -225,8 +240,14 @@ export class Spawn {
         m.a.group.position.set(g.x + m.ox, 0, g.z + m.oz);
         m.a.setFrame(fx + f);
         if (m.vola) m.a.spr.position.y = 0.35 + Math.sin((g.anim + m.ph) * 4) * 0.12;
+        if (m.luce) {                                     // scintilla che lampeggia e gira intorno alla testa
+          const t = g.anim * 3 + m.ph;
+          m.luce.visible = Math.sin(t * 2.1) > -0.3;
+          m.luce.position.set(Math.cos(t) * 0.35, m.h + 0.2 + Math.sin(t * 1.7) * 0.12 + (m.vola ? m.a.spr.position.y : 0), 0.05);
+        }
       }
-      window.__garonio?.minimap?.setMarker('gruppo' + g.id, g.x, g.z, g.stato === 'insegue' ? '#ff3020' : '#e08040');
+      const oro = g.shiny?.some(Boolean);
+      window.__garonio?.minimap?.setMarker('gruppo' + g.id, g.x, g.z, g.stato === 'insegue' ? '#ff3020' : oro ? '#ffd23a' : '#e08040');
     }
   }
 
@@ -265,7 +286,7 @@ export class Spawn {
     g.stato = 'giro'; g.calma = 999;
     const notte = this.ora() >= 20 && g.zona !== 'paese';
     const res = await game.combat.start({
-      enemies: g.membri, place: PLACE[g.zona] + (notte ? ' notte' : ''), heroFirst: primo,
+      enemies: g.membri.map((id, i) => ({ id, shiny: !!g.shiny?.[i] })), place: PLACE[g.zona] + (notte ? ' notte' : ''), heroFirst: primo,
       script: this.bestie.scriptBase(),
       intro: primo ? `Garonio li prende alla sprovvista: ${g.nome}! Il primo turno è suo.` : null,
     });

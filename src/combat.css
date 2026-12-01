@@ -56,6 +56,13 @@ body.in-battle #touch, body.in-battle #hud, body.in-battle #prompt { display: no
 .b-einfo .b-elv.boss { background: #7a1020; color: #ffe08a; }
 .b-enemy.feroce .b-einfo span { color: #ff9a6a; }
 .b-enemy.feroce .b-sprite { filter: drop-shadow(0 0 3px rgba(255,80,40,.75)); }
+.b-enemy.shiny .b-einfo span { color: #ffe27a; text-shadow: 0 0 4px rgba(255,220,90,.8); }
+.b-enemy.shiny .b-sprite { animation: shiny-brilla 1.4s ease-in-out infinite; }
+.b-enemy.shiny::after { content: '✦'; position: absolute; left: 30%; top: 20%; color: #fff6b0; font-size: 18px; pointer-events: none;
+  text-shadow: 0 0 6px #ffd23a; animation: shiny-scintilla 1.1s steps(1) infinite; }
+.b-enemy.scappa { opacity: 0; transform: translate(60px, -10px) scale(.6); transition: opacity .6s, transform .6s; pointer-events: none; }
+@keyframes shiny-brilla { 0%, 100% { filter: drop-shadow(0 0 2px rgba(255,230,120,.6)) brightness(1); } 50% { filter: drop-shadow(0 0 7px rgba(255,220,90,.95)) brightness(1.18); } }
+@keyframes shiny-scintilla { 0% { left: 28%; top: 18%; opacity: 1; } 33% { left: 62%; top: 34%; opacity: .2; } 66% { left: 45%; top: 8%; opacity: 1; } }
 .b-enemy.boss .b-einfo span { color: #ffe08a; font-weight: bold; }
 .b-enemy.boss .b-einfo .track { width: 110px; height: 8px; }
 .b-einfo .fill { background: #e04848; }

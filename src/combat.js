@@ -12,6 +12,7 @@
 //   start(c) · heroTurn(c) → true salta il turno di Garonio · enemyTurn(c, e) → true = turno gestito dallo script
 //   enemyMove(c, e, mossa) dopo una mossa nemica · roundEnd(c) · immune(e) → true = non si può colpire
 //   hit(c, e, danno) · skill(c, id) · item(c, id, bersaglio)
+// Animali luccicanti (src/shiny.js): addEnemy(id, { shiny }) — se shiny non è dato si tira a sorte (1 su 40).
 // c.addEnemy(id, { noXp, lv, feroce }) aggiunge un nemico a scontro in corso (es. il Re dei Ratti chiama rinforzi).
 // Livelli: ogni nemico nasce con un suo livello (src/data/nemici.js → livelloNemico, scalaNemico, statBoss).
 // enemies può contenere anche oggetti { id, lv, feroce } per fissare il livello (sfide leggendarie dei boss).
@@ -22,6 +23,8 @@ import { fotogrammiNemico } from './hd/nemici.js';
 import { MOSSE_ARMI, MOSSE_GARONIO, NEMICI_PICCOLI, OGGETTI } from './data/armi.js';
 import { NEMICI, DIFFICOLTA, livelloNemico, scalaNemico, statBoss } from './data/nemici.js';
 import { LIVELLI } from './data/progressione.js';
+import { SHINY } from './data/pescatore.js';
+import * as SHN from './shiny.js';
 
 const rand = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -229,6 +232,7 @@ export class Combat {
     await this._sleep(700);
     this.root.classList.remove('intro');
     await this._say(intro || this._introText(), 1400);
+    for (const e of this.enemies.filter(e => e.shiny)) { this.game.audio.sfx('level'); await this._say(SHINY.appare.replace('{nome}', e.name), 1600); }
     await this._hook('start');
 
     let result = null;
@@ -238,25 +242,34 @@ export class Combat {
   }
 
   // nemico nuovo nello scontro; le lettere (A, B, C...) distinguono quelli dello stesso tipo
-  addEnemy(id, { noXp = false, lv = null, feroce = null } = {}) {
+  addEnemy(id, { noXp = false, lv = null, feroce = null, shiny = null } = {}) {
     const d = ENEMIES[id];
-    const st = this._statistiche(id, d, lv, feroce);
+    // animale luccicante: tirato a sorte se non è già deciso (i gruppi sulla mappa lo decidono quando compaiono)
+    if (shiny == null) shiny = !noXp && !d.boss && !d.bar && this.place !== 'bar' && SHN.tira(this.game, id);
+    shiny = !!shiny && SHN.puoLuccicare(id);
+    const st = this._statistiche(id, d, lv, shiny ? false : feroce);
+    if (shiny) {
+      st.hp = Math.round(st.hp * SHINY.hp); st.xp = Math.round(st.xp * SHINY.xp);
+      st.money += SHINY.soldi[0] + Math.floor(Math.random() * (SHINY.soldi[1] - SHINY.soldi[0] + 1));
+    }
     const wrap = el('div', 'b-enemy', this.enemyBox);
     wrap.style.setProperty('--size', d.size);
     wrap.style.setProperty('--row', this.enemies.length);
     if (st.feroce) wrap.classList.add('feroce');
+    if (shiny) wrap.classList.add('shiny');
     if (d.boss) wrap.classList.add('boss');
     const info = el('div', 'b-einfo', wrap, `<span></span>${st.lv ? `<em class="b-elv${d.boss ? ' boss' : ''}">Lv ${st.lv}</em>` : ''}<div class="track"><div class="fill"></div></div>`);
     const cv = el('canvas', 'b-sprite', wrap);
-    const frames = fotogrammiNemico(id) || d.frames();
+    const base = fotogrammiNemico(id) || d.frames();
+    const frames = shiny ? base.map(f => SHN.tingi(f, id)) : base;
     drawFrame(cv, frames[0]);
-    const nome = (st.feroce ? `${d.name} feroce` : d.name);
-    const e = { id, def: d, name: nome, hp: st.hp, max: st.hp, atk: st.atk, def_: st.def, spd: st.spd, xp: st.xp, money: st.money, lv: st.lv, feroce: st.feroce,
+    const nome = shiny ? `✨ ${SHN.nome(id, d.name)}` : (st.feroce ? `${d.name} feroce` : d.name);
+    const e = { id, def: d, name: nome, hp: st.hp, max: st.hp, atk: st.atk, def_: st.def, spd: st.spd, xp: st.xp, money: st.money, lv: st.lv, feroce: st.feroce, shiny,
       scared: 0, sleep: 0, stun: 0, blind: 0, frames, wrap, cv, fill: info.querySelector('.fill'), alive: true, noXp, label: info.querySelector('span') };
     e.label.textContent = nome;
     wrap.addEventListener('click', () => this.input && this.input('target', e));
     this.enemies.push(e);
-    const same = this.enemies.filter(o => o.id === id && o.feroce === e.feroce);
+    const same = this.enemies.filter(o => o.id === id && o.feroce === e.feroce && o.shiny === e.shiny);
     if (same.length > 1) same.forEach((o, i) => { o.name = `${nome} ${'ABCDEFGH'[i] || i + 1}`; o.label.textContent = o.name; });
     return e;
   }
@@ -306,9 +319,15 @@ export class Combat {
       this._heroPose('win');
       s.stress = clamp(s.stress - calm, 0, 100);
       s.money += money;
-      await this._say(`Vittoria! +${xp} esperienza${money ? `, +${money}€ (offre il bar)` : ''}, stress -${calm}.`, 2200, true);
+      const soloFuga = this.enemies.every(e => e.scappato);   // c'era solo un luccicante, ed è scappato
+      if (!soloFuga) await this._say(`Vittoria! +${xp} esperienza${money ? `, +${money}€${this.place === 'bar' ? ' (offre il bar)' : ''}` : ''}, stress -${calm}.`, 2200, true);
       game._xp(xp);
-      for (const e of this.enemies) game.emit?.('nemicoSconfitto', { id: e.id, place: this.place, lv: e.lv, feroce: !!e.feroce, noXp: !!e.noXp });
+      for (const e of this.enemies) if (!e.scappato) game.emit?.('nemicoSconfitto', { id: e.id, place: this.place, lv: e.lv, feroce: !!e.feroce, noXp: !!e.noXp, shiny: !!e.shiny });
+      // animali luccicanti: il pelo raro (e il quaderno del pescatore, src/pescatore.js)
+      const luccicanti = this.enemies.filter(e => e.shiny && !e.scappato);
+      const peli = luccicanti.length ? (game.pescatore?.premioShiny?.(luccicanti) || []) : [];
+      if (peli.length) await this._say(`${peli.join(', ')}!`, 1800, true);
+      if (this.enemies.some(e => e.scappato)) await this._say(SHINY.scappato, 1500, true);
       // bottino: lo decide src/boss.js (tabelle in src/data/boss.js)
       const bottino = game.boss?.bottino?.(this.enemies.filter(e => !e.noXp), this.place) || [];
       if (bottino.length) await this._say(`Bottino: ${bottino.join(', ')}.`, 2000, true);
@@ -671,6 +690,14 @@ export class Combat {
   // ---------- Turno dei nemici ----------
   async _enemyTurn(e) {
     const s = this.s, h = this.hero;
+    // un animale luccicante, da metà scontro, può scappare (niente esperienza né cattura)
+    if (e.shiny && this.round >= SHINY.scappaDa && !e.stun && !e.sleep && Math.random() < SHINY.pScappa) {
+      e.alive = false; e.scappato = true; e.noXp = true;
+      e.wrap.classList.add('scappa');
+      const fr = SHINY.scappa[Math.floor(Math.random() * SHINY.scappa.length)];
+      await this._say(fr.replace('{nome}', e.name), 1500);
+      return;
+    }
     if (e.sleep > 0) { e.sleep--; await this._say(`${e.name} russa...`, 900); return; }
     if (e.stun > 0) { e.stun--; this._float(e.wrap, 'Zzz', 'miss'); await this._say(`${e.name} è stordito e non si muove.`, 900); return; }
     const tot = e.def.moves.reduce((a, m) => a + m.w, 0);
