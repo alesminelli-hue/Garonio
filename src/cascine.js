@@ -201,11 +201,13 @@ export class Cascine {
     });
 
     // attrezzi da «prendere in prestito»
-    const disegni = { erpice: [HDD.erpice, 1.6, 0.85], sella: [HDD.sella, 1.25, 0.9], binocolo: [HDD.binocolo, 0.7, 0.5] };
+    // l'erpice del Potato è la falciatrice ricolorata dei fogli (x:falciatriceLato, 58x20); il disegno a codice resta di riserva
+    const falc = HDF.foglio('x:falciatriceLato');
+    const disegni = { erpice: falc ? [() => falc, 1.9, 0.66] : [HDD.erpice, 1.6, 0.85], sella: [HDD.sella, 1.25, 0.9], binocolo: [HDD.binocolo, 0.7, 0.5] };
     this.prestiti = {};
     for (const [k, E] of Object.entries(BERSAGLI.prestiti)) {
       const [fn, w, h] = disegni[k] || disegni.erpice;
-      this.prestiti[k] = add(PIX.toTexture(fn()), w, h, E.x, E.z);
+      this.prestiti[k] = add(liscia(PIX.toTexture(fn())), w, h, E.x, E.z);
       this._mostraPrestito(k);
     }
 
