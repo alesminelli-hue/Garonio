@@ -9,6 +9,7 @@ import * as HDF from './hd/fogli.js';
 import * as HDE from './hd/esterni.js';
 import { insegnaKit, cartelloKit } from './hd/kit_edifici.js';
 import { ATLANTE, ATLANTE_FILE } from './data/sprite_personaggi.js';
+import * as HDD from './hd/disegni.js';
 
 export const PX = 16; // pixel per unità di mondo (1 casella = 16 px)
 
@@ -22,9 +23,10 @@ export function makeCanvas(w, h) {
 
 export function toTexture(canvas, repeat = false) {
   const t = new THREE.CanvasTexture(canvas);
-  t.magFilter = THREE.NearestFilter;
-  t.minFilter = THREE.NearestFilter;
-  t.generateMipmaps = false;
+  // i disegni in alta definizione (src/hd/disegni.js) si filtrano morbidi, la pixel art resta a pixel netti
+  t.magFilter = canvas.hd ? THREE.LinearFilter : THREE.NearestFilter;
+  t.minFilter = canvas.hd ? THREE.LinearMipmapLinearFilter : THREE.NearestFilter;
+  t.generateMipmaps = !!canvas.hd;
   t.colorSpace = THREE.SRGBColorSpace;
   if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; }
   return t;
@@ -190,12 +192,8 @@ export function egg() {
 
 // ---------- Piante ----------
 // stage: 1 germoglio, 2 crescita, 3 maturo
-// Colture HD (src/hd/oggetti.js): 16x24
-const FOGLIO_COLTURA = { mais: ['c:mais1', 'c:mais3', 'c:mais4'], pomodoro: ['c:pomodoro1', 'c:pomodoro2', 'c:pomodoro3'] };
-export function crop(type, stage) {
-  const n = FOGLIO_COLTURA[type]?.[stage - 1];
-  return (n && HDF.adatta(n, 16, type === 'mais' && stage === 3 ? 34 : stage === 1 ? 16 : 28)) || HDO.coltura(type, stage);
-}
+// Colture: 16x24 (il mais maturo 16x34)
+export function crop(type, stage) { return HDD.coltura(type, stage); }   // in alta definizione (src/hd/disegni.js)
 
 // ---------- Scenografia ----------
 // dai fogli disegnati (src/hd/fogli.js): quattro querce, una con le mele e una col nido

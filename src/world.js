@@ -8,6 +8,7 @@ import { MODELLI, MISURE, DENTRO, IMPRONTE, modello, modelliPronti } from './hd/
 import { cartelloRighe } from './hd/kit_edifici.js';
 import { VICINI, BERSAGLI } from './data/vicini.js';
 import { MAP_W, MAP_H, AREAS, BUILDINGS, ZONES, ROADS, PROPS, PLACES, CANAL, PONTI_FIUME, buildTileGrid, inZone } from './map.js';
+import * as HDD from './hd/disegni.js';
 
 // I dati della mappa (luoghi, strade, zone) stanno in map.js.
 export { MAP_W, MAP_H, AREAS, BUILDINGS } from './map.js';
@@ -638,7 +639,7 @@ export class World {
       return !this.solids.some(s => x + r + 0.6 > s.x0 && x - r - 0.6 < s.x1 && z + 0.8 > s.z0 && z - 0.8 < s.z1);
     };
     for (const [nome, x0, z0, solido] of ARREDI) {
-      const c = HDF.foglio(nome);
+      const c = nome === 'o:cassettaPosta' ? HDD.cassettaPosta() : HDF.foglio(nome);   // la cassetta dei fogli era di 12 pixel
       if (!c) continue;
       const h = ALTEZZA[nome] ?? c.height / PIX.PX, w = h * c.width / c.height;
       let pos = null;
@@ -698,7 +699,7 @@ export class World {
     if (stage > 0) {
       const tk = plot.crop + stage;
       this.cropTex[tk] ??= PIX.toTexture(PIX.crop(plot.crop, stage));
-      const s = this.sprite(this.cropTex[tk], { w: 1, h: this.cropTex[tk].image.height / PIX.PX });   // il mais maturo è più alto
+      const s = this.sprite(this.cropTex[tk], { w: 1, h: this.cropTex[tk].image.height / (this.cropTex[tk].image.ppu || PIX.PX) });   // il mais maturo è più alto
       s.position.set(x + 0.5, 0, z + 0.55);
       s.userData = { stage, crop: plot.crop };
       this.scene.add(s);

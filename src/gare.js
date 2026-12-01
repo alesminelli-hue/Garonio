@@ -52,7 +52,7 @@ export class Gare {
     // lavagna delle sfide e striscione del traguardo
     const L = G.lavagna;
     const lav = SM.lavagnaGare();
-    const ls = W.sprite(lav, { w: lav.width / PIX.PX, h: lav.height / PIX.PX });
+    const ls = W.sprite(lav, { w: lav.width / (lav.ppu || PIX.PX), h: lav.height / (lav.ppu || PIX.PX) });
     ls.position.set(L.x, 0, L.z); W.scene.add(ls);
     W.solids.push({ x0: L.x - 0.5, z0: L.z - 0.1, x1: L.x + 0.5, z1: L.z + 0.1 });
     const st = SM.striscione('GARE');
@@ -60,7 +60,7 @@ export class Gare {
     ss.position.set(G.partenza.x, 0, G.partenza.z - 0.4); W.scene.add(ss);
     ss.material.depthWrite = false; ss.renderOrder = 1;
     const fl = SM.bandierina('#f0d050');
-    this.boa = W.sprite(fl, { w: fl.width / PIX.PX, h: fl.height / PIX.PX });
+    this.boa = W.sprite(fl, { w: fl.width / (fl.ppu || PIX.PX), h: fl.height / (fl.ppu || PIX.PX) });
     this.boa.position.set(G.boa.x + 1.2, 0, G.boa.z - 2.2); W.scene.add(this.boa);
     // DOM
     const style = document.createElement('style'); style.textContent = CSS; document.head.appendChild(style);

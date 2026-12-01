@@ -45,11 +45,11 @@ export class Mercato {
       const key = 'merc_' + b.id;
       PIX.CHARACTERS[key] ??= b.aspetto;   // sprite e ritratto nei dialoghi
       const tex = b.carretto ? SM.carretto() : SM.bancarella(b.tenda, b.merce, b.nome);
-      const banco = W.sprite(tex, { w: tex.width / PIX.PX, h: tex.height / PIX.PX });
+      const ppu = tex.ppu || PIX.PX, banco = W.sprite(tex, { w: tex.width / ppu, h: tex.height / ppu });
       banco.position.set(b.x, 0, b.z); W.scene.add(banco);
       const a = W.actor(PIX.characterFrames(key), { w: b.aspetto.w / 16, h: b.aspetto.h / 16, shadow: 0.35 });
       a.group.position.set(b.x + (b.carretto ? 1.9 : 0), 0, b.z - (b.carretto ? -0.1 : 0.3));
-      const hw = tex.width / PIX.PX / 2;
+      const hw = tex.width / (tex.ppu || PIX.PX) / 2;
       const solido = { x0: b.x - hw + 0.1, z0: b.z - 0.9, x1: b.x + hw - 0.1, z1: b.z + 0.15 };
       this.banchi.push({ def: b, key, banco, a, solido, t: Math.random() * 3 });
     }

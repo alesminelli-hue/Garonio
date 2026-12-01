@@ -5,6 +5,7 @@ import * as PIX from './pixel.js';
 import * as HDM from './hd/mezzi.js';
 import * as HDF from './hd/fogli.js';
 import * as HDB from './hd/bestiario.js';
+import * as HDD from './hd/disegni.js';   // oggetti di scena in alta definizione
 
 const INK = '#1a1420';
 export function outline(c, color = INK) {
@@ -144,10 +145,7 @@ export const cartelloLavori = () => disegna(16, 24, P => {
 export const carriola = () => disegna(18, 10, P => { P('#4a7a4a', 2, 1, 11, 5); P('#3a6a3a', 3, 5, 9, 2); P('#6a6a72', 12, 4, 6, 1); ruota(P, 4, 7, 0); P('#2a2a30', 9, 7, 1, 3); });
 
 // ---------- Luci della sera ----------
-export const lampione = () => disegna(8, 50, P => {
-  P('#3a3a44', 3, 6, 2, 44); P('#2a2a34', 2, 47, 4, 3);
-  P('#3a3a44', 1, 3, 6, 3); P('#fff0b0', 2, 6, 4, 2);
-});
+export const lampione = HDD.lampione;
 // alone radiale (senza bordo) per luci additive
 export function alone(rgb = '255,210,140', size = 64) {
   const [c, g] = PIX.makeCanvas(size, size);
@@ -172,25 +170,10 @@ export function fumetto(testo) {
 }
 
 // ---------- Lavoretti ed easter egg ----------
-export const ceppo = (accetta = true) => disegna(16, 14, P => {
-  P('#7a5434', 2, 6, 12, 8); P('#c8a070', 3, 5, 10, 2); P('#8a6038', 6, 5, 3, 1);
-  if (accetta) { P('#7a5a3a', 9, 0, 2, 7); P('#b8b8c0', 7, 0, 5, 3); }
-});
-export const catasta = () => disegna(30, 20, P => {
-  for (let r = 0; r < 3; r++) for (let i = 0; i < 5 - r; i++) {
-    const x = 2 + i * 5 + r * 2.5, y = 14 - r * 5;
-    P('#7a5434', x, y, 5, 5); P('#c8a070', x + 1, y + 1, 3, 3); P('#8a6038', x + 2, y + 2, 1, 1);
-  }
-});
-export const pontile = () => disegna(32, 14, P => {
-  P('#8a6038', 0, 2, 32, 6); for (let x = 0; x < 32; x += 4) P('#6a4826', x, 2, 1, 6);
-  P('#5a3a20', 3, 8, 2, 6); P('#5a3a20', 27, 8, 2, 6);
-});
-export const fontana = () => disegna(26, 22, P => {
-  P('#a8a8b0', 1, 12, 24, 9); P('#c8c8d0', 1, 12, 24, 2); P('#5a90c8', 3, 14, 20, 4);
-  P('#a8a8b0', 11, 3, 4, 10); P('#c8c8d0', 8, 2, 10, 2);
-  P('#8ad0ff', 12, 0, 2, 2); P('#8ad0ff', 7, 4, 1, 6); P('#8ad0ff', 18, 4, 1, 6);
-});
+export const ceppo = HDD.ceppo;
+export const catasta = HDD.catasta;
+export const pontile = HDD.pontile;
+export const fontana = HDD.fontana;
 // i cinque nani da giardino (src/sorprese.js): ognuno il suo, dai fogli Canva (atlante «x:»)
 const NANI = ['gnomoPala1', 'gnomoBlu1', 'gnomoSaluta1', 'gnomoGiallo', 'gnomoSeduto2'];
 export const gnomo = (i = 0) => HDF.adatta('x:' + NANI[i % NANI.length], 15, 24) || disegna(10, 16, P => {

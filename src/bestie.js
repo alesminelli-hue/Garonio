@@ -144,7 +144,8 @@ export class Bestie {
 
   _segno(sg) {
     const W = this.game.world;
-    sg.spr = W.sprite(sg.canvas, { w: sg.canvas.width / 16 * 1.25, h: sg.canvas.height / 16 * 1.25 });
+    const ppu = sg.canvas.ppu || 16;   // i disegni in alta definizione hanno più pixel per casella
+    sg.spr = W.sprite(sg.canvas, { w: sg.canvas.width / ppu * 1.25, h: sg.canvas.height / ppu * 1.25 });
     sg.spr.position.set(sg.x, 0.01, sg.z);
     W.scene.add(sg.spr);
     if (sg.colore) window.__garonio?.minimap?.setMarker(sg.key, sg.x, sg.z, sg.colore);

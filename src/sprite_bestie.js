@@ -4,6 +4,7 @@
 import * as PIX from './pixel.js';
 import * as HDA from './hd/animali.js';
 import * as HDB from './hd/bestiario.js';
+import * as HDD from './hd/disegni.js';
 
 function outline(c, color = '#1a1420') {
   const g = c.getContext('2d');
@@ -55,23 +56,4 @@ export function traccia(tipo) {
   return outline(c);
 }
 
-export function ingresso(tipo) {
-  if (tipo === 'grata') {
-    const [c, P] = canvas(18, 10);
-    P('#3a3e44', 0, 2, 18, 8); for (let x = 2; x < 17; x += 3) P('#1a1c20', x, 3, 1, 6);
-    P('#6a7078', 0, 2, 18, 1); P('#e03030', 8, 5, 1, 1); P('#e03030', 11, 5, 1, 1); // occhi nel buio
-    return outline(c);
-  }
-  if (tipo === 'ponte') {
-    const [c, P] = canvas(20, 12);
-    P('#2a2420', 2, 2, 16, 10); P('#3a78c0', 0, 9, 20, 3); P('#6a5a3a', 0, 0, 20, 3);
-    P('#f08a1c', 9, 6, 1, 2); P('#f08a1c', 11, 6, 1, 2);                // denti nel buio
-    return outline(c);
-  }
-  // rovi della radura
-  const [c, P] = canvas(22, 16);
-  P('#2e4a24', 0, 4, 22, 12); P('#3e6a2e', 2, 2, 8, 8); P('#3e6a2e', 12, 1, 9, 9);
-  for (let i = 0; i < 10; i++) P('#7a2a3a', 1 + (i * 5) % 20, 3 + (i * 3) % 11, 1, 1);
-  P('#60e0ff', 9, 9, 1, 1); P('#60e0ff', 12, 9, 1, 1);
-  return outline(c);
-}
+export const ingresso = HDD.ingresso;   // grata, ponte e rovi in alta definizione (src/hd/disegni.js)

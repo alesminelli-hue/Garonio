@@ -25,6 +25,7 @@ import * as THREE from 'three';
 import { gira, guarda } from './sguardo.js';
 import * as PIX from './pixel.js';
 import * as HDF from './hd/fogli.js';
+import * as HDD from './hd/disegni.js';   // attrezzi, cucce e raccolto in alta definizione
 import { ENEMIES } from './combat.js';
 import { OGGETTI } from './data/armi.js';
 import { PNG } from './data/png.js';
@@ -72,10 +73,6 @@ export function cane(a, frame = 0) {
     P('#c03030', 13, 7, 2, 1);                                       // collare
   });
 }
-const cuccia = () => canvas(18, 16, P => {
-  P('#8a3a2a', 1, 4, 16, 3); P('#a84a32', 3, 1, 12, 3); P('#9a6a3a', 2, 7, 14, 9);
-  P('#2a1a12', 6, 9, 6, 7); P('#6e4826', 2, 7, 14, 1);
-});
 // pozzo di pietra con l'acqua: livello 2 = pieno, 1 = a metà, 0 = vuoto (si svuota mentre la turbina pompa)
 const pozzo = (livello = 2) => canvas(26, 32, P => {
   P('#6e4826', 3, 2, 2, 18); P('#6e4826', 21, 2, 2, 18); P('#a8462e', 1, 0, 24, 3); P('#c85a3a', 3, 0, 20, 1);  // tettuccio
@@ -83,26 +80,6 @@ const pozzo = (livello = 2) => canvas(26, 32, P => {
   P('#2a3a4a', 2, 18, 22, 4);                                                                                    // bocca del pozzo
   if (livello > 0) { P(livello > 1 ? '#3a8ad0' : '#2a5a90', 3, livello > 1 ? 18 : 20, 20, livello > 1 ? 4 : 2); if (livello > 1) P('#a8dcff', 6, 19, 5, 1); }
   P('#9a9aa0', 1, 21, 24, 10); P('#b8b8c0', 1, 21, 24, 2); P('#6a6a72', 7, 24, 1, 7); P('#6a6a72', 17, 24, 1, 7); P('#6a6a72', 1, 27, 24, 1);
-});
-const ceppo = () => canvas(14, 9, P => { P('#7a5434', 2, 2, 10, 7); P('#c8a070', 3, 1, 8, 2); P('#8a6038', 5, 1, 3, 1); P('#5a3a22', 0, 7, 3, 2); P('#5a3a22', 11, 7, 3, 2); });
-const paletto = () => canvas(5, 18, P => { P('#9a6a3a', 1, 4, 3, 14); P('#e03a2a', 1, 0, 3, 2); P('#f4f4f4', 1, 2, 3, 2); });
-const erpice = () => canvas(26, 14, P => {
-  P('#c84a2a', 1, 2, 24, 3); P('#c84a2a', 1, 2, 3, 8); P('#c84a2a', 22, 2, 3, 8); P('#a83a22', 1, 7, 24, 2);
-  for (let x = 3; x < 24; x += 3) P('#6a6a72', x, 9, 1, 4);
-});
-const sella = () => canvas(20, 14, P => {
-  P('#7a4422', 2, 3, 16, 6); P('#9a5a2e', 3, 2, 14, 2); P('#5a3018', 1, 1, 3, 4); P('#5a3018', 16, 1, 3, 3);
-  P('#c8a050', 9, 3, 2, 2); P('#6a3a1c', 4, 9, 2, 4); P('#6a3a1c', 14, 9, 2, 4); P('#a8a8b0', 3, 12, 4, 2); P('#a8a8b0', 13, 12, 4, 2);
-});
-const binocolo = () => canvas(14, 10, P => {
-  P('#2a2a32', 1, 2, 5, 7); P('#2a2a32', 8, 2, 5, 7); P('#4a4a56', 5, 4, 4, 2);
-  P('#8ab8e0', 2, 3, 3, 2); P('#8ab8e0', 9, 3, 3, 2); P('#6a3a2a', 3, 0, 8, 1);
-});
-// patate: ciuffo verde sulla terra (0) o buca scavata (1)
-const patate = buca => canvas(14, 10, P => {
-  if (buca) { P('#5a3a22', 2, 5, 10, 4); P('#3a2414', 4, 6, 6, 2); P('#7a5432', 0, 7, 3, 2); P('#7a5432', 11, 7, 3, 2); return; }
-  P('#7a5432', 2, 6, 10, 4); P('#4a9a3a', 5, 1, 2, 5); P('#5ab04a', 3, 2, 2, 4); P('#5ab04a', 8, 2, 2, 4); P('#3a7a2a', 10, 3, 2, 3);
-  P('#c8a060', 4, 8, 2, 1);
 });
 // zucca da concorso disegnata in alta definizione (i fogli non ne hanno): spicchi sfumati, contorno scuro, picciolo
 function zuccaHD(colta) {
@@ -206,7 +183,7 @@ export class Cascine {
 
     // alberi del confine
     this._texAlbero = [1, 2, 3].map(i => PIX.toTexture(PIX.tree(40 + i)));
-    this._texCeppo = PIX.toTexture(ceppo());
+    this._texCeppo = PIX.toTexture(HDD.ceppoTagliato());
     for (const [vic, list] of Object.entries(BERSAGLI.alberi)) list.forEach(([x, z], i) => {
       const id = `${vic}:${i}`;
       const t = { id, vicino: vic, x: x + 0.5, z: z + 0.5, cut: false };
@@ -217,14 +194,14 @@ export class Cascine {
     });
 
     // paletti del confine
-    const PL = BERSAGLI.paletti, ptex = PIX.toTexture(paletto());
+    const PL = BERSAGLI.paletti, ptex = PIX.toTexture(HDD.paletto());
     PL.z.forEach((z, i) => {
       const p = { i, z: z + 0.5, x0: PL.x + 0.5, spr: add(ptex, 0.32, 1.1, PL.x + 0.5, z + 0.5) };
       this.paletti.push(p); this._mostraPaletto(p);
     });
 
     // attrezzi da «prendere in prestito»
-    const disegni = { erpice: [erpice, 1.6, 0.85], sella: [sella, 1.25, 0.9], binocolo: [binocolo, 0.7, 0.5] };
+    const disegni = { erpice: [HDD.erpice, 1.6, 0.85], sella: [HDD.sella, 1.25, 0.9], binocolo: [HDD.binocolo, 0.7, 0.5] };
     this.prestiti = {};
     for (const [k, E] of Object.entries(BERSAGLI.prestiti)) {
       const [fn, w, h] = disegni[k] || disegni.erpice;
@@ -234,7 +211,7 @@ export class Cascine {
 
     // raccolto da rubare (patate del Potato, zucche di Frank)
     this.raccolto = [];
-    const texR = { patate: [0, 1].map(b => PIX.toTexture(patate(b))), zucca: [0, 1].map(b => liscia(PIX.toTexture(zuccaHD(b)))) };
+    const texR = { patate: [0, 1].map(b => PIX.toTexture(HDD.patate(b))), zucca: [0, 1].map(b => liscia(PIX.toTexture(zuccaHD(b)))) };
     for (const [vic, Rc] of Object.entries(BERSAGLI.raccolto)) Rc.punti.forEach(([x, z], i) => {
       const [w, h] = Rc.sprite === 'zucca' ? [1.1, 0.85] : [0.9, 0.62];
       const r = { id: `${vic}:${i}`, vicino: vic, x: x + 0.5, z: z + 0.5, tex: texR[Rc.sprite] };
@@ -245,7 +222,7 @@ export class Cascine {
     // cani e cucce
     for (const [vic, V] of Object.entries(VICINI)) {
       const c = V.cane;
-      add(PIX.toTexture(cuccia()), 1.1, 1, c.x - 1.1, c.z - 0.4); solid(c.x - 1.1, c.z - 0.4, 0.5, 0.25);
+      add(PIX.toTexture(HDD.cuccia()), 1.1, 1, c.x - 1.1, c.z - 0.4); solid(c.x - 1.1, c.z - 0.4, 0.5, 0.25);
       const fr = [0, 1, 2].map(k => cane(c.aspetto, k));
       const t = c.aspetto.taglia;
       const a = W.actor([...fr, ...fr.map(PIX.mirror)], { w: 1.3 * t, h: 0.9 * t, shadow: 0.35 * t });
