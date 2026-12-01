@@ -12,6 +12,7 @@
 //   apri(id)                 async: dialogo con il banco (lo fa già il tasto E)
 // Eventi mandati: mercato { banco, prodotto, n, tot } · venduto { tot, mercato: true }
 // Stato: s.flags.mercato = { giorno, venduti: { banco: n }, trattativa: { banco: moltiplicatore } }
+import { esterno } from './hd/esterni.js';
 import * as PIX from './pixel.js';
 import * as SM from './sprite_mercato.js';
 import { OGGETTI } from './data/armi.js';
@@ -110,7 +111,7 @@ export class Mercato {
   _piazzola() {
     const W = this.game.world, g = W.groundCtx; if (!g) return;
     const A = M.area, PX = PIX.PX;
-    const pat = g.createPattern(SM.pave(), 'repeat');
+    const pat = g.createPattern(esterno('lastricato') || SM.pave(), 'repeat');   // lastricato del foglio Canva (src/hd/esterni.js)
     g.save(); g.fillStyle = pat;
     g.fillRect(A.x0 * PX, A.z0 * PX, (A.x1 - A.x0) * PX, (A.z1 - A.z0) * PX);
     g.fillStyle = '#6a645a';

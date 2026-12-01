@@ -52,6 +52,7 @@ export class World {
     BUILDINGS.forEach(b => this._makeBuilding(b));
     this._makeFences();
     this._makeBridges();
+    this._ombreEdifici();
     this._makeTrees();
     this._makeProps();
     this._setupShadows();
@@ -85,6 +86,12 @@ export class World {
     for (let z = 0; z < MAP_H; z++) for (let x = 0; x < MAP_W; x++) this.paint(x, z, null);
     this._paintRoadMarks(g);
     this.groundTex = PIX.toTexture(c);
+    // terreno filtrato (non a pixel netti): si fonde coi disegni dipinti degli edifici, che sono lisci;
+    // i personaggi e gli oggetti restano in pixel art
+    this.groundTex.magFilter = THREE.LinearFilter;
+    this.groundTex.minFilter = THREE.LinearMipmapLinearFilter;
+    this.groundTex.generateMipmaps = true;
+    this.groundTex.anisotropy = 8;
     const geo = new THREE.PlaneGeometry(MAP_W, MAP_H);
     geo.rotateX(-Math.PI / 2);
     const mesh = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: this.groundTex }));
@@ -170,6 +177,24 @@ export class World {
     for (const [k, a] of [[1, 0.10], [0.75, 0.10], [0.5, 0.10]]) {
       g.fillStyle = `rgba(20,30,10,${a})`;
       g.beginPath(); g.ellipse(Math.round(cx), Math.round(cz), rx * P * k, rz * P * k, 0, 0, Math.PI * 2); g.fill();
+    }
+  }
+
+  // Per amalgamare i disegni degli edifici col terreno: ombra di contatto sul davanti del basamento,
+  // e ombra portata verso nord-est (il sole è a sud-ovest).
+  _ombreEdifici() {
+    const g = this.groundCtx, P = PIX.PX;
+    for (const r of this.ingombri || []) {
+      const x0 = (r.x0 + 0.5) * P, x1 = (r.x1 - 0.5) * P, zf = (r.z1 - 0.8) * P;
+      // contatto: fascia scura che sfuma in avanti
+      const gr = g.createLinearGradient(0, zf - 6, 0, zf + 14);
+      gr.addColorStop(0, 'rgba(25,30,15,0.38)'); gr.addColorStop(0.45, 'rgba(25,30,15,0.18)'); gr.addColorStop(1, 'rgba(25,30,15,0)');
+      g.fillStyle = gr; g.fillRect(x0 - 6, zf - 6, x1 - x0 + 12, 20);
+      // portata: un trapezio morbido a destra del disegno, verso il fondo
+      const gr2 = g.createLinearGradient(x1, 0, x1 + 2.2 * P, 0);
+      gr2.addColorStop(0, 'rgba(25,30,15,0.28)'); gr2.addColorStop(1, 'rgba(25,30,15,0)');
+      g.fillStyle = gr2;
+      g.beginPath(); g.moveTo(x1 - 4, zf + 4); g.lineTo(x1 + 2.2 * P, zf - 0.8 * P); g.lineTo(x1 + 2.2 * P, (r.z0 + 1) * P); g.lineTo(x1 - 4, (r.z0 + 1.5) * P); g.closePath(); g.fill();
     }
   }
 
@@ -283,6 +308,9 @@ export class World {
     const s = this.sprite(t, { w: W, h: H });
     s.position.set(x + (0.5 - fx) * W, 0, z);
     this.scene.add(s);
+    // ingombro visto dalla camera: tutta la larghezza del disegno, e dietro quanto la sua altezza «sdraiata»
+    // (la camera guarda giù di ~35°): qui alberi, cespugli e arredi non si piantano, se no spuntano dal disegno
+    (this.ingombri ||= []).push({ x0: s.position.x - W / 2 - 0.3, x1: s.position.x + W / 2 + 0.3, z0: z - H * 1.4, z1: z + 0.8 });
     return s;
   }
 
@@ -369,22 +397,24 @@ export class World {
   _makeTrees() {
     const R = PIX.rng(42);
     this.alberi = [];   // tutti gli alberi piantati (src/alberi.js ci nasconde il bottino): { x, z, spr, w, h, bordo }
-    const texs = [1, 2, 3, 4, 6, 8].map(s => PIX.toTexture(PIX.tree(s)));
-    const pops = [1, 2].map(s => PIX.toTexture(PIX.poplar(s)));
+    // alberi e cespugli filtrati come il terreno (morbidi, non a pixel netti): stanno coi disegni dipinti degli edifici
+    const liscia = t => { t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; return t; };
+    const texs = [1, 2, 3, 4, 6, 8].map(s => liscia(PIX.toTexture(PIX.tree(s))));
+    const pops = [1, 2].map(s => liscia(PIX.toTexture(PIX.poplar(s))));
     const clear = (x, z, m = 1) => {
       for (let dz = -m; dz <= m; dz++) for (let dx = -m; dx <= m; dx++) {
         const ch = this.grid[z + dz]?.[x + dx];
         if (ch !== undefined && ch !== 'g') return false;
       }
       for (const s of this.solids) if (x + 1 > s.x0 - m && x < s.x1 + m && z + 1 > s.z0 - m && z < s.z1 + m) return false;
-      return true;
+      return !this.ingombro(x + 0.5, z + 0.5, 0.6);
     };
     const used = new Set();
     const plant = (x, z, tex, w, h, jitter = 0.4) => {
       x = Math.round(x); z = Math.round(z);
       if (x < 0 || z < 0 || x >= MAP_W || z >= MAP_H || used.has(x + ',' + z)) return;
       const edge = x < 2 || z < 2 || x >= MAP_W - 2 || z >= MAP_H - 2;
-      if (this.grid[z][x] !== 'g' || (!edge && !clear(x, z))) return;
+      if (this.grid[z][x] !== 'g' || (!edge && !clear(x, z)) || this.ingombro(x + 0.5, z + 0.5, 0.6)) return;
       used.add(x + ',' + z);
       const s = this.sprite(tex, { w, h });
       s.position.set(x + 0.5 + (R() - 0.5) * jitter, 0, z + 0.5 + (R() - 0.5) * jitter);
@@ -410,7 +440,7 @@ export class World {
     for (const [gx, gz, r] of groves) for (let i = 0; i < r * 3; i++) oak(gx + (R() - 0.5) * r * 2, gz + (R() - 0.5) * r * 2);
     for (let i = 0; i < 70; i++) oak(2 + R() * (MAP_W - 4), 8 + R() * (MAP_H - 10));
     // cespugli
-    const bts = [PIX.toTexture(PIX.bush()), PIX.toTexture(PIX.bush()), PIX.toTexture(PIX.bush(true))];
+    const bts = [PIX.toTexture(PIX.bush()), PIX.toTexture(PIX.bush()), PIX.toTexture(PIX.bush(true))].map(liscia);
     for (let i = 0; i < 160; i++) {
       const x = 2 + (R() * (MAP_W - 4) | 0), z = 7 + (R() * (MAP_H - 9) | 0);
       if (this.grid[z][x] !== 'g' || !clear(x, z, 0) || used.has(x + ',' + z)) continue;
@@ -420,6 +450,11 @@ export class World {
       this._paintBlobShadow(x + 0.5, z + 0.5, 0.45, 0.2);
     }
     this.groundTex.needsUpdate = true;
+  }
+
+  // la casella (x, z) cade dentro il disegno di un edificio (con un margine r)?
+  ingombro(x, z, r = 0) {
+    return (this.ingombri || []).some(g => x + r > g.x0 && x - r < g.x1 && z + r > g.z0 && z - r < g.z1);
   }
 
   _makeProps() {
@@ -466,6 +501,7 @@ export class World {
     const libera = (x, z, r) => {
       const ch = this.grid[Math.floor(z)]?.[Math.floor(x)];
       if (ch !== 'g' && ch !== 'q') return false;
+      if (this.ingombro(x, z, r)) return false;
       return !this.solids.some(s => x + r + 0.3 > s.x0 && x - r - 0.3 < s.x1 && z + 0.5 > s.z0 && z - 0.5 < s.z1);
     };
     for (const [nome, x0, z0, solido] of ARREDI) {

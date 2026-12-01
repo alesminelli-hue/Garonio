@@ -28,7 +28,9 @@ export const CANAL = { z0: 3, z1: 6, bridges: [{ x0: 118, x1: 120 }] };
 export const ROADS = [
   { id: 'provinciale', name: 'Strada provinciale', type: 'asfalto', width: 4, points: [[-6, 54], [MAP_W + 6, 54]] },
   { id: 'capezzagna', name: 'Capezzagna dei campi', type: 'sterrato', width: 2, points: [[24, 29], [153, 29]] },
-  { id: 'via-mulino', name: 'Via del Mulino', type: 'sterrato', width: 2, points: [[24, 29], [24, 54]] },  // nel varco tra kebab e municipio
+  // Via del Mulino: tra il Bubetto e Da Zeno (in piazza i disegni degli edifici nuovi sono attaccati, non ci passa una strada)
+  { id: 'via-mulino', name: 'Via del Mulino', type: 'sterrato', width: 2, points: [[51, 29], [51, 54]] },
+  { id: 'via-postman', name: 'Viottolo del Postman', type: 'sterrato', width: 2, points: [[44, 40.5], [51, 40.5]] },
   { id: 'via-campi', name: 'Via dei Campi', type: 'sterrato', width: 2, points: [[74, 29], [74, 54]] },
   { id: 'via-est', name: 'Strada dell\'argine', type: 'sterrato', width: 2, points: [[153, 29], [153, 54]] },
   { id: 'vialetto', name: 'Vialetto di casa', type: 'sterrato', width: 2, points: [[74, 54], [74, 68.5]] },
@@ -241,6 +243,23 @@ export function buildTileGrid() {
         }
       }
     }
+  }
+  // vialetti in pietra: dalla porta di ogni edificio giù fino alla strada, all'aia o al marciapiede più vicino
+  // (stessa pietra chiara dei basamenti dei disegni, così l'edificio continua nel terreno)
+  for (const b of BUILDINGS) {
+    if (b.noDoor || ['campanile', 'torre-sx', 'torre-dx'].includes(b.id)) continue;
+    const dx = b.x0 + b.w / 2 + (typeof b.porta === 'number' ? b.porta : 0);
+    const xs = [Math.floor(dx - 0.5), Math.floor(dx + 0.5)].filter(x => x >= 0 && x < MAP_W);
+    const z0 = Math.ceil(b.z0 + b.d);
+    let fine = -1;
+    for (let z = z0; z < Math.min(MAP_H, z0 + 10); z++) {
+      const ch = xs.map(x => grid[z][x]);
+      if (BUILDINGS.some(o => o !== b && xs.some(x => x + 1 > o.x0 && x < o.x0 + o.w) && z + 1 > o.z0 && z < o.z0 + o.d)) break;   // c'è un altro edificio in mezzo
+      if (ch.every(c => c === 'g')) continue;
+      if (ch.some(c => 'apqb'.includes(c))) fine = z;
+      break;
+    }
+    if (fine - z0 >= 2) for (let z = z0; z < fine; z++) for (const x of xs) grid[z][x] = 'q';   // (un pezzetto solo sembrava un tombino)
   }
   return grid;
 }
