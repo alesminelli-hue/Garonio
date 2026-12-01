@@ -6,6 +6,7 @@ import * as HDO from './hd/oggetti.js';
 import * as HDF from './hd/fogli.js';
 import { MODELLI, MISURE, DENTRO, IMPRONTE, modello, modelliPronti } from './hd/modelli.js';
 import { cartelloRighe } from './hd/kit_edifici.js';
+import { VICINI, BERSAGLI } from './data/vicini.js';
 import { MAP_W, MAP_H, AREAS, BUILDINGS, ZONES, ROADS, PROPS, PLACES, CANAL, PONTI_FIUME, buildTileGrid, inZone } from './map.js';
 
 // I dati della mappa (luoghi, strade, zone) stanno in map.js.
@@ -50,6 +51,7 @@ export class World {
     this._makeGround();
     this._makeLights();
     BUILDINGS.forEach(b => this._makeBuilding(b));
+    if (this._cascine) this._sistemaCascine();
     this._makeFences();
     this._makeBridges();
     this._makeTrees();
@@ -264,16 +266,8 @@ export class World {
     this.solids.push({ x0: b.x0, z0: b.z0, x1: b.x0 + b.w, z1: b.z0 + b.d, px: SPALLE });
     b.mats = [spr.material];
     if (!b.decor || b.porta) b.door = { x: doorX, z: b.z0 + b.d + 0.5 };
-    // cascine: gli altri edifici attorno e il cartello di legno col nome
-    for (const pz of md.pezzi || []) this._pezzoCascina(b, pz);
-    const nome = md.cartello ?? (md.pezzi ? b.label : '');
-    const cart = nome && cartelloRighe([nome], { tipo: 'c:legno', col: '#fff4d8' });
-    if (cart) {
-      const s = this.sprite(cart);
-      s.position.set(b.x0 + 0.6, 0, b.z0 + b.d + 1.6);
-      this.scene.add(s);
-      this.solids.push({ x0: s.position.x - 0.3, z0: s.position.z - 0.15, x1: s.position.x + 0.3, z1: s.position.z + 0.15 });
-    }
+    // cascine: gli altri edifici e il cartello si sistemano dopo, quando tutti gli edifici sono al loro posto
+    if (md.pezzi || md.cartello) (this._cascine ||= []).push({ b, md, img: this._ultimoModello });
   }
 
   _spriteModello(c, W, x, z, fx) {
@@ -283,34 +277,79 @@ export class World {
     const s = this.sprite(t, { w: W, h: H });
     s.position.set(x + (0.5 - fx) * W, 0, z);
     this.scene.add(s);
+    // ingombro del disegno (non solo dell'impronta): serve per non accavallare i pezzi delle cascine
+    this._ultimoModello = { x0: s.position.x - W / 2, x1: s.position.x + W / 2, zf: z, h: H };
+    (this._ingombri ||= []).push(this._ultimoModello);
     return s;
   }
 
-  // pezzo di una cascina (garage, fienile, tettoia...) accanto all'edificio principale, solo se c'è posto sull'erba
-  _pezzoCascina(b, pz) {
-    const [w, d] = IMPRONTE[pz.m] || [4, 3.5];
-    const z1 = b.z0 + b.d;
-    // di fianco (allineato davanti o un po' più indietro), altrimenti dietro all'edificio
-    const sx = [b.x0 - 0.8 - w, b.x0 - 1.8 - w], dx = [b.x0 + b.w + 0.8, b.x0 + b.w + 1.8];
+  // Cascine: attorno alla casa i pezzi (stalla, fienile, garage, tettoia) con un po' di cortile fra un disegno
+  // e l'altro, mai sopra strade, oggetti delle cascine (cucce, pozzi, erpici...) o altri edifici; poi il cartello.
+  _sistemaCascine() {
+    const punti = [];
+    const raccogli = o => { if (!o || typeof o !== 'object') return; if (typeof o.x === 'number' && typeof o.z === 'number') punti.push(o); for (const v of Object.values(o)) if (v && typeof v === 'object') raccogli(v); };
+    raccogli(VICINI); raccogli(BERSAGLI);
+    for (const p of PROPS) punti.push(p);   // silos, balle, panchine... (si mettono dopo)
+    for (const v of Object.values(VICINI)) if (v.cane) punti.push({ x: v.cane.x - 1.1, z: v.cane.z - 0.4 });   // cuccia
+    this._punti = punti;
+    for (const { b, md, img } of this._cascine || []) {
+      (this._noAlberi ||= []).push({ x0: img.x0, z0: img.zf, x1: img.x1, z1: img.zf + 3.5 });   // il cortile davanti
+      for (const pz of md.pezzi || []) this._pezzoCascina(b, img, pz);
+      const nome = md.cartello ?? b.label;
+      const cart = nome && cartelloRighe([nome], { tipo: 'c:legno', col: '#fff4d8' });
+      if (!cart) continue;
+      const zf = b.z0 + b.d, dx = b.door?.x ?? b.x0 + b.w / 2;
+      const posti = [[dx - 3, zf + 1.8], [dx + 3, zf + 1.8], [dx - 4.5, zf + 2.4], [dx + 4.5, zf + 2.4], [dx - 3, zf + 3], [dx + 3, zf + 3], [dx + 5.5, zf + 1.8]];
+      // il posto libero più lontano dagli altri edifici (il cartello deve stare nel cortile giusto)
+      const lontano = ([x, z]) => Math.min(9, ...this._ingombri.filter(o => o !== img && Math.abs(o.zf - z) < 5).map(o => Math.max(o.x0 - x, x - o.x1, 0)));
+      const liberi = posti.filter(([x, z]) => this._postoLibero(x, z, 1));
+      const [x, z] = liberi.sort((a, c) => lontano(c) - lontano(a))[0] || posti[0];
+      const s = this.sprite(cart);
+      s.position.set(x, 0, z);
+      this.scene.add(s);
+      this.solids.push({ x0: x - 0.3, z0: z - 0.15, x1: x + 0.3, z1: z + 0.15 });
+      (this._noAlberi ||= []).push({ x0: x - 2, z0: z - 1, x1: x + 2, z1: z + 4 });   // che si veda: niente alberi davanti
+    }
+  }
+
+  _postoLibero(x, z, r) {
+    const ch = this.grid[Math.floor(z)]?.[Math.floor(x)];
+    if (ch !== 'g' && ch !== 'p') return false;
+    if (this._punti.some(p => Math.abs(p.x - x) < r + 0.6 && Math.abs(p.z - z) < r)) return false;
+    for (const s of this.solids) if (x > s.x0 - r && x < s.x1 + r && z > s.z0 - r * 0.6 && z < s.z1 + r * 0.6) return false;
+    return true;
+  }
+
+  _pezzoCascina(b, img, pz) {
+    const W = MISURE[pz.m]?.[0] ?? 5, [, d] = IMPRONTE[pz.m] || [4, 3.5];
+    const zf0 = b.z0 + b.d;
     const prove = [];
-    for (const x0 of pz.lato === 'sx' ? sx : dx) for (const zz of [z1, z1 - 1.5, z1 - 3]) prove.push([x0, zz]);
-    for (const x0 of [b.x0 + 0.5, b.x0 + b.w - w - 0.5]) prove.push([x0, b.z0 - 1]);
+    for (const gap of [1.4, 2.2, 3]) for (const dz of [0, -1, -2, 1]) {
+      const zf = zf0 + dz;
+      const dx = img.x1 + gap, sx = img.x0 - gap - W;
+      for (const x0 of pz.lato === 'sx' ? [sx, dx] : [dx, sx]) prove.push([x0, zf]);
+    }
     for (const [x0, zf] of prove) {
-      const box = { x0, z0: zf - d, x1: x0 + w, z1: zf };
-      if (!this._liberoPerPezzo(box)) continue;
-      this._spriteModello(modello(pz.m), MISURE[pz.m]?.[0] ?? w * 1.25, x0 + w / 2, zf, 0.5);
+      const ing = { x0, x1: x0 + W, zf };
+      const box = { x0: x0 + W * 0.1, z0: zf - d, x1: x0 + W * 0.9, z1: zf };
+      if (!this._liberoPerPezzo(box, ing)) continue;
+      this._spriteModello(modello(pz.m), W, x0 + W / 2, zf, 0.5);
       this.solids.push({ ...box, px: SPALLE });
       return;
     }
     console.log('pezzo senza posto', b.id, pz.m);
   }
-  _liberoPerPezzo(r) {
-    for (let z = Math.floor(r.z0) - 1; z <= Math.ceil(r.z1); z++) for (let x = Math.floor(r.x0); x < Math.ceil(r.x1); x++) {
-      const ch = this.grid[z]?.[x];
-      if (ch !== 'g') return false;
+  _liberoPerPezzo(r, ing) {
+    // l'erba sotto e davanti (per arrivarci), niente strade
+    for (let z = Math.floor(r.z0) - 1; z <= Math.ceil(r.z1) + 1; z++) for (let x = Math.floor(r.x0) - 1; x <= Math.ceil(r.x1); x++) {
+      if (this.grid[z]?.[x] !== 'g') return false;
     }
-    for (const s of this.solids) if (r.x0 < s.x1 + 0.4 && r.x1 > s.x0 - 0.4 && r.z0 < s.z1 + 0.4 && r.z1 > s.z0 - 0.4) return false;
-    for (const o of BUILDINGS) if (r.x0 < o.x0 + o.w + 0.4 && r.x1 > o.x0 - 0.4 && r.z0 < o.z0 + o.d + 0.4 && r.z1 > o.z0 - 0.4) return false;
+    for (const s of this.solids) if (r.x0 < s.x1 + 0.6 && r.x1 > s.x0 - 0.6 && r.z0 < s.z1 + 0.6 && r.z1 > s.z0 - 0.6) return false;
+    for (const o of BUILDINGS) if (r.x0 < o.x0 + o.w + 0.6 && r.x1 > o.x0 - 0.6 && r.z0 < o.z0 + o.d + 0.6 && r.z1 > o.z0 - 0.6) return false;
+    // i disegni vicini (stessa fila) non si toccano
+    for (const o of this._ingombri) if (ing.x0 < o.x1 + 0.8 && ing.x1 > o.x0 - 0.8 && Math.abs(ing.zf - o.zf) < 5) return false;
+    // oggetti delle cascine: cucce, pozzi, erpici, porte, cani
+    for (const p of this._punti) if (p.x > ing.x0 - 0.8 && p.x < ing.x1 + 0.8 && p.z > r.z0 - 1 && p.z < r.z1 + 1.5) return false;
     return true;
   }
 
@@ -377,6 +416,7 @@ export class World {
         if (ch !== undefined && ch !== 'g') return false;
       }
       for (const s of this.solids) if (x + 1 > s.x0 - m && x < s.x1 + m && z + 1 > s.z0 - m && z < s.z1 + m) return false;
+      for (const s of this._noAlberi || []) if (x + 1 > s.x0 && x < s.x1 && z + 1 > s.z0 && z < s.z1) return false;
       return true;
     };
     const used = new Set();
@@ -460,12 +500,14 @@ export class World {
       ['o:pozzo', 58.5, 66.5, 0.9], ['o:carriola', 79, 67.5, 0], ['o:alberello', 70.5, 70.5, 0.3], ['o:staccionata', 57, 62, 0],
       ['o:cassettaPosta', 41.2, 40.2, 0.1], ['o:panchina', 19.5, 60, 0.3], ['o:panchina', 29, 60.5, 0.3],
       ['o:ballaQuadra', 59.5, 22.5, 0.6], ['o:fieno', 49.5, 25.5, 0.6], ['o:ballaQuadra', 60, 25, 0.6],
-      ['o:silo', 109, 47, 0.7], ['o:cisterna', 127.5, 70.5, 0.4], ['o:pozzo', 104.5, 40.5, 0.9], ['o:carriola', 96.5, 40.5, 0],
+      ['o:silo', 115.5, 38.5, 0.7], ['o:cisterna', 127.5, 70.5, 0.4], ['o:pozzo', 104.5, 40.5, 0.9], ['o:carriola', 96.5, 40.5, 0],
       ['o:alberello', 88, 44, 0.3], ['o:cespuglioRose', 26, 50.5, 0], ['o:cassettaPosta', 104.5, 39.6, 0.1],
     ];
     const libera = (x, z, r) => {
       const ch = this.grid[Math.floor(z)]?.[Math.floor(x)];
       if (ch !== 'g' && ch !== 'q') return false;
+      // non dentro il disegno di un edificio (i modelli sono più larghi e alti dell'impronta)
+      if ((this._ingombri || []).some(o => x + r > o.x0 && x - r < o.x1 && z > o.zf - 3.5 && z < o.zf + 1.0)) return false;
       return !this.solids.some(s => x + r + 0.3 > s.x0 && x - r - 0.3 < s.x1 && z + 0.5 > s.z0 && z - 0.5 < s.z1);
     };
     for (const [nome, x0, z0, solido] of ARREDI) {
