@@ -136,7 +136,7 @@ export const BUILDINGS = [
   // Cascina dei Salici (src/azienda.js): abbandonata finché Garonio non la compra in comune
   { id: 'salici-casa', porta: -2, label: 'CASCINA DEI SALICI', x0: 76.5, z0: 30.4, w: 7, d: 4.4, h: 2.8, wall: '#e0d0a8', roof: '#9a4a32', windows: 2, decor: true },
   { id: 'salici-porcilaia', porta: true, label: 'PORCILAIA', x0: 84.5, z0: 30.4, w: 8, d: 4.2, h: 2.4, wall: 'metallo', roof: '#7a4a32', windows: 0, decor: true },
-  { id: 'salici-stalla', porta: true, label: 'STALLA', x0: 90.2, z0: 38.6, w: 4.6, d: 3.6, h: 2.4, wall: 'legno', roof: '#6a5a3a', windows: 1, decor: true },
+  { id: 'salici-stalla', porta: true, label: 'STALLA', x0: 90, z0: 38.6, w: 4.6, d: 3.6, h: 2.4, wall: 'legno', roof: '#6a5a3a', windows: 1, decor: true },
   { id: 'salici-pollaio', porta: true, label: 'POLLAIO', x0: 84.6, z0: 39.1, w: 3.2, d: 2.6, h: 2.0, wall: 'legno', roof: '#8a6a3a', windows: 0, decor: true },
   // Consorzio agrario di Mister Rodella (src/consorzio.js): mangimi, sementi gratis, trattori
   { id: 'consorzio', porta: -3, label: 'CONSORZIO RODELLA', x0: 97.5, z0: 42.6, w: 10, d: 5.2, h: 3.4, wall: 'metallo', roof: '#2a6a3a', windows: 1, decor: true },
