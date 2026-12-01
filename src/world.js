@@ -186,7 +186,7 @@ export class World {
     const fac = mf?.f;
     const o = fac ? 0.02 : 0.3, rh = b.d * 0.45;
     const rt = PIX.toTexture(hd.roof, true);
-    rt.repeat.set(1, 1);
+    rt.repeat.set(hd.roofRepeat || 1, hd.roofRepeat || 1);
     let roof;
     if (b.tetto === 'merli') {
       const pm = side.clone(); pm.needsUpdate = true;
