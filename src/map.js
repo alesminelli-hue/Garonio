@@ -149,8 +149,9 @@ export const BUILDINGS = [
 
 // ---------- Oggetti di scena ----------
 export const PROPS = [
-  { kind: 'silo', x: 120.5, z: 63, r: 1.3, h: 5 },
-  { kind: 'silo', x: 120.5, z: 59.5, r: 1.1, h: 4.2 },
+  // i due silos affiancati (disegnati uno davanti all'altro si sovrapponevano)
+  { kind: 'silo', x: 119.8, z: 62.5, r: 1.3, h: 5 },
+  { kind: 'silo', x: 122.6, z: 62.5, r: 1.1, h: 4.2 },
   ...[[49, 26], [50.6, 26.4], [59.5, 25.5], [30, 23], [33, 20.5], [41, 24], [128, 23], [134, 21], [143, 24.5]]
     .map(([x, z]) => ({ kind: 'balla', x, z })),
   { kind: 'cartello', x: 21.2, z: 51.4, text: 'CAMPI ↑' },

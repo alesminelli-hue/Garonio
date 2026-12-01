@@ -35,6 +35,9 @@ if (!THREE.ShaderLib.sprite.vertexShader.includes('spriteInPiedi')) {
 	gl_Position.z = clipProf.z / clipProf.w * gl_Position.w;`);
 }
 
+// texture filtrata morbida (terreno, alberi, oggetti di scena): sta coi disegni dipinti degli edifici
+function morbida(t) { t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; return t; }
+
 export class World {
   constructor(scene) {
     this.scene = scene;
@@ -516,12 +519,21 @@ export class World {
         s.position.set(p.x, 0, p.z); this.scene.add(s);
         this.solids.push({ x0: p.x - 0.55, z0: p.z - 0.3, x1: p.x + 0.55, z1: p.z + 0.2 });
       } else if (p.kind === 'silo') {
-        const t = silo.clone(); t.needsUpdate = true; t.repeat.set(Math.round(p.r * 4), Math.round(p.h / 1.5));
-        const body = new THREE.Mesh(new THREE.CylinderGeometry(p.r, p.r, p.h, 12), new THREE.MeshLambertMaterial({ map: t }));
-        body.position.set(p.x, p.h / 2, p.z);
-        const cap = new THREE.Mesh(new THREE.ConeGeometry(p.r * 1.05, p.r * 0.8, 12), new THREE.MeshLambertMaterial({ color: '#8a949c' }));
-        cap.position.set(p.x, p.h + p.r * 0.4, p.z);
-        this.scene.add(body, cap);
+        // il silo disegnato (foglio della scena) al posto del cilindro 3D grigio; senza foglio resta il cilindro
+        const c = HDF.foglio('o:silo');
+        if (c) {
+          const h = p.h * 1.3, w = h * c.width / c.height;
+          const s = this.sprite(morbida(PIX.toTexture(c)), { w, h });
+          s.position.set(p.x, 0, p.z + p.r * 0.6); this.scene.add(s);
+          this._paintBlobShadow(p.x, p.z + p.r * 0.6, w * 0.45, 0.35);
+        } else {
+          const t = silo.clone(); t.needsUpdate = true; t.repeat.set(Math.round(p.r * 4), Math.round(p.h / 1.5));
+          const body = new THREE.Mesh(new THREE.CylinderGeometry(p.r, p.r, p.h, 12), new THREE.MeshLambertMaterial({ map: t }));
+          body.position.set(p.x, p.h / 2, p.z);
+          const cap = new THREE.Mesh(new THREE.ConeGeometry(p.r * 1.05, p.r * 0.8, 12), new THREE.MeshLambertMaterial({ color: '#8a949c' }));
+          cap.position.set(p.x, p.h + p.r * 0.4, p.z);
+          this.scene.add(body, cap);
+        }
         this.solids.push({ x0: p.x - p.r, z0: p.z - p.r * 0.8, x1: p.x + p.r, z1: p.z + p.r * 0.8 });
       }
       // i cartelli stradali verdi (kind: 'cartello') non si disegnano più: gli edifici hanno già insegne e cartelli
@@ -535,27 +547,39 @@ export class World {
       ['o:pozzo', 58.5, 66.5, 0.9], ['o:carriola', 79, 67.5, 0], ['o:alberello', 70.5, 70.5, 0.3], ['o:staccionata', 57, 62, 0],
       ['o:cassettaPosta', 41.2, 40.2, 0.1], ['o:panchina', 19.5, 60, 0.3], ['o:panchina', 29, 60.5, 0.3],
       ['o:ballaQuadra', 59.5, 22.5, 0.6], ['o:fieno', 49.5, 25.5, 0.6], ['o:ballaQuadra', 60, 25, 0.6],
-      ['o:silo', 115.5, 38.5, 0.7], ['o:cisterna', 127.5, 70.5, 0.4], ['o:pozzo', 104.5, 40.5, 0.9], ['o:carriola', 96.5, 40.5, 0],
+      ['o:silo', 115.5, 38.5, 0.7], ['o:cisterna', 154.5, 65.5, 0.4], ['o:pozzo', 104.5, 40.5, 0.9], ['o:carriola', 96.5, 40.5, 0],
       ['o:alberello', 88, 44, 0.3], ['o:cespuglioRose', 26, 50.5, 0], ['o:cassettaPosta', 104.5, 39.6, 0.1],
     ];
-    const libera = (x, z, r) => {
-      const ch = this.grid[Math.floor(z)]?.[Math.floor(x)];
-      if (ch !== 'g' && ch !== 'q') return false;
-      if (this.ingombro(x, z, r)) return false;
-      return !this.solids.some(s => x + r + 0.3 > s.x0 && x - r - 0.3 < s.x1 && z + 0.5 > s.z0 && z - 0.5 < s.z1);
+    // Altezza vera in caselle (Garonio è alto ~2 caselle, le porte dei modelli ~2,3): un metro ≈ 1,1 caselle
+    const ALTEZZA = {
+      'o:pozzo': 2.2, 'o:carriola': 1.0, 'o:cassettaPosta': 1.35, 'o:panchina': 1.0, 'o:ballaQuadra': 1.0, 'o:fieno': 1.3,
+      'o:silo': 6.5, 'o:cisterna': 2.2, 'o:alberello': 2.6, 'o:staccionata': 1.1, 'o:cespuglioRose': 1.1,
+    };
+    // posto libero: erba, lontano almeno una casella da strade e aie, fuori dai disegni degli edifici
+    // (cassette della posta e panchine invece stanno proprio sul bordo della strada)
+    const BORDO = new Set(['o:cassettaPosta', 'o:panchina']);
+    const libera = (x, z, r, nome) => {
+      if (this.grid[Math.floor(z)]?.[Math.floor(x)] !== 'g') return false;
+      const m = BORDO.has(nome) ? 0 : 1.3;
+      if (m) for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
+        const c = this.grid[Math.floor(z + dz * m)]?.[Math.floor(x + dx * (r + m))];
+        if (c === 'a' || c === 'p' || c === 'q' || c === 'w' || c === 'b') return false;
+      }
+      if (this.ingombro(x, z, r + 0.6)) return false;
+      return !this.solids.some(s => x + r + 0.6 > s.x0 && x - r - 0.6 < s.x1 && z + 0.8 > s.z0 && z - 0.8 < s.z1);
     };
     for (const [nome, x0, z0, solido] of ARREDI) {
       const c = HDF.foglio(nome);
       if (!c) continue;
-      const w = c.width / PIX.PX, h = c.height / PIX.PX;
+      const h = ALTEZZA[nome] ?? c.height / PIX.PX, w = h * c.width / c.height;
       let pos = null;
-      for (let r = 0; r <= 4 && !pos; r += 0.5) for (let a = 0; a < 8 && !pos; a++) {
-        const x = x0 + Math.cos(a * Math.PI / 4) * r, z = z0 + Math.sin(a * Math.PI / 4) * r;
-        if (libera(x, z, w / 2)) pos = [x, z];
+      for (let r = 0; r <= 6 && !pos; r += 0.5) for (let a = 0; a < 12 && !pos; a++) {
+        const x = x0 + Math.cos(a * Math.PI / 6) * r, z = z0 + Math.sin(a * Math.PI / 6) * r;
+        if (libera(x, z, w / 2, nome)) pos = [x, z];
         if (r === 0) break;
       }
       if (!pos) continue;
-      const s = this.sprite(c, { w, h });
+      const s = this.sprite(morbida(PIX.toTexture(c)), { w, h });
       s.position.set(pos[0], 0, pos[1]); this.scene.add(s);
       this._paintBlobShadow(pos[0], pos[1], w * 0.4, 0.2);
       if (solido) this.solids.push({ x0: pos[0] - w * solido / 2, z0: pos[1] - 0.25, x1: pos[0] + w * solido / 2, z1: pos[1] + 0.15 });
