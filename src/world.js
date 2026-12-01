@@ -36,8 +36,35 @@ if (!THREE.ShaderLib.sprite.vertexShader.includes('spriteInPiedi')) {
 }
 
 // texture filtrata morbida (terreno, alberi, oggetti di scena): sta coi disegni dipinti degli edifici
-// alberi e oggetti a pixel netti come le facciate: filtrati morbidi, il bordo si mischiava col trasparente (nero) e veniva sporco
-function morbida(t) { return t; }
+// Il bordo resta pulito: i pixel trasparenti prendono il colore del vicino pieno (se no il filtro ci mischia
+// il nero del trasparente e il contorno viene sporco). Per questo si carica dai pixel e non dal canvas.
+function morbida(t) {
+  const c = t.image;
+  if (c?.getContext) {
+    const w = c.width, h = c.height, d = c.getContext('2d').getImageData(0, 0, w, h).data;
+    const pieno = new Uint8Array(w * h);
+    for (let i = 0; i < w * h; i++) pieno[i] = d[i * 4 + 3] >= 128 ? 1 : 0;
+    for (let giro = 0; giro < 4; giro++) {
+      const nuovi = [];
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const i = y * w + x; if (pieno[i]) continue;
+        let r = 0, g = 0, b = 0, n = 0;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
+          const j = yy * w + xx; if (!pieno[j]) continue;
+          r += d[j * 4]; g += d[j * 4 + 1]; b += d[j * 4 + 2]; n++;
+        }
+        if (n) nuovi.push([i, r / n, g / n, b / n]);
+      }
+      for (const [i, r, g, b] of nuovi) { d[i * 4] = r; d[i * 4 + 1] = g; d[i * 4 + 2] = b; d[i * 4 + 3] = 0; pieno[i] = 1; }
+    }
+    const dt = new THREE.DataTexture(new Uint8Array(d.buffer), w, h, THREE.RGBAFormat);
+    dt.flipY = true; dt.colorSpace = THREE.SRGBColorSpace; dt.needsUpdate = true;
+    t = dt;
+  }
+  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true;
+  return t;
+}
 
 export class World {
   constructor(scene) {
@@ -481,7 +508,7 @@ export class World {
   _makeTrees() {
     const R = PIX.rng(42);
     this.alberi = [];   // tutti gli alberi piantati (src/alberi.js ci nasconde il bottino): { x, z, spr, w, h, bordo }
-    // alberi e cespugli a pixel netti, come le facciate degli edifici
+    // alberi e cespugli filtrati come il terreno (morbidi), col bordo pulito
     const liscia = morbida;
     const texs = [1, 2, 3, 4, 6, 8].map(s => liscia(PIX.toTexture(PIX.tree(s))));
     const pops = [1, 2].map(s => liscia(PIX.toTexture(PIX.poplar(s))));
