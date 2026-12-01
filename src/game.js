@@ -257,7 +257,8 @@ export class Game {
   save() {
     const p = this.player.group.position;
     this.s.px = p.x; this.s.pz = p.z;
-    Salvataggi.scrivi(Salvataggi.attivo(), this.s); // slot della partita in corso (src/salvataggi.js)
+    // slot della partita in corso (src/salvataggi.js); se il salvataggio va in errore il gioco non si ferma
+    this._sicuro('salvataggio', () => Salvataggi.scrivi(Salvataggi.attivo(), this.s));
   }
 
   // nuova partita nello slot scelto (cancella quello che c'era)
@@ -316,8 +317,8 @@ export class Game {
   // ---------- Ciclo principale ----------
   update(dt) {
     const P = this.player.group.position;
-    this._animateWorld(dt);
-    this.interni.update(dt);
+    this._sicuro('mondo', () => this._animateWorld(dt));
+    this._sicuro('interni', () => this.interni.update(dt));
     if (this.ui.busy() || this.locked) { this.ui.prompt(null); this.cursor.visible = false; return; }
 
     // movimento: alla guida di un mezzo, oppure a piedi
@@ -333,8 +334,10 @@ export class Game {
       sp *= 1 + this.prog.bonus('velocita');
       if (this.s.tired > 80) sp *= 0.7;
       const nx = P.x + ix * sp * dt, nz = P.z + iz * sp * dt;
-      if (!this.world.blocked(nx, P.z)) P.x = nx;
-      if (!this.world.blocked(P.x, nz)) P.z = nz;
+      // già dentro un ostacolo (es. spinto lì da un teletrasporto): si può uscire in qualsiasi direzione
+      const incastrato = this.world.blocked(P.x, P.z);
+      if (incastrato || !this.world.blocked(nx, P.z)) P.x = nx;
+      if (incastrato || !this.world.blocked(P.x, nz)) P.z = nz;
       if (Math.abs(ix) > 0.2) this.facing = ix > 0 ? 1 : -1;
       this.walkT += dt * (this.input.run ? 12 : 8);
       this.idle = 0; this._wake();
@@ -350,11 +353,26 @@ export class Game {
 
     // tempo
     const dm = dt * CONFIG.minutesPerSecond;
-    this._tick(dm);
-    for (const m of this.moduli) m.update?.(dt);
-    this._updateTarget();
+    this._sicuro('tempo', () => this._tick(dm));
+    for (const m of this.moduli) if (m.update) this._sicuro('modulo', () => m.update(dt));
+    this._sicuro('bersaglio', () => this._updateTarget());
     this._music();
     this.ui.hud(this.s, this.s.mission);
+  }
+
+  // Un errore in un modulo (cascine, telefono, diario...) non deve fermare il gioco: prima un'eccezione
+  // nel ciclo bloccava Garonio per sempre (niente più movimento). Si scrive in console e, una volta sola
+  // per tipo di errore, in un avviso: così chi prova il gioco può mandare uno screenshot col messaggio.
+  _sicuro(chi, fn) {
+    try { fn(); } catch (e) { this.segnalaErrore(chi, e); }
+  }
+  segnalaErrore(chi, e) {
+    console.error(`[${chi}]`, e);
+    const msg = `${chi}: ${e?.message || e}`;
+    this._erroriVisti ??= new Set();
+    if (this._erroriVisti.has(msg)) return;
+    this._erroriVisti.add(msg);
+    try { this.ui.toast(`⚠️ Errore (${msg.slice(0, 120)}). Il gioco continua: manda uno screenshot di questo messaggio.`, 'bad'); } catch { /* niente */ }
   }
 
   _wake() { if (this.dozing) { this.dozing = false; this.zzz.visible = false; } }
@@ -939,10 +957,10 @@ export class Game {
     const s = this.s;
     // salto quando si lavora
     this._animatePlayer(dt);
-    this.vehicles.animate(dt);
-    this.png.update(dt);
-    for (const m of this.moduli) m.animate?.(dt);
-    this.negozio.update(dt);
+    this._sicuro('mezzi', () => this.vehicles.animate(dt));
+    this._sicuro('png', () => this.png.update(dt));
+    for (const m of this.moduli) if (m.animate) this._sicuro('modulo', () => m.animate(dt));
+    this._sicuro('negozio', () => this.negozio.update(dt));
     const P = this.player.group.position;
     this.zzz.position.set(P.x + 0.5, 1.6 + Math.sin(performance.now() / 400) * 0.08, P.z);
     // galline
