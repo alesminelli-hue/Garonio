@@ -544,7 +544,7 @@ export class World {
   // Oggetti di scena dai fogli disegnati (src/hd/fogli.js): ognuno cerca la casella libera più vicina al suo posto.
   _arrediFogli() {
     const ARREDI = [
-      ['o:pozzo', 58.5, 66.5, 0.9], ['o:carriola', 79, 67.5, 0], ['o:alberello', 70.5, 70.5, 0.3], ['o:staccionata', 57, 62, 0],
+      ['o:pozzo', 58.5, 66.5, 0.9], ['o:carriola', 71, 67.5, 0], ['o:alberello', 70.5, 70.5, 0.3], ['o:staccionata', 57, 62, 0],
       ['o:cassettaPosta', 41.2, 40.2, 0.1], ['o:panchina', 19.5, 60, 0.3], ['o:panchina', 29, 60.5, 0.3],
       ['o:ballaQuadra', 59.5, 22.5, 0.6], ['o:fieno', 49.5, 25.5, 0.6], ['o:ballaQuadra', 60, 25, 0.6],
       ['o:silo', 115.5, 38.5, 0.7], ['o:cisterna', 154.5, 65.5, 0.4], ['o:pozzo', 104.5, 40.5, 0.9], ['o:carriola', 96.5, 40.5, 0],

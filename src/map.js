@@ -92,7 +92,7 @@ export const ZONES = [
   { tile: 'r', x0: 77.5, x1: 86.8, z0: 21.4, z1: 26.4, name: 'Campo del fosso (Cascina dei Salici)' },
   { tile: 'r', x0: 85.5, x1: 94, z0: 45, z1: 49.8, name: 'Campo del pioppo (Cascina dei Salici)' },
   { tile: 'p', x0: 96, x1: 109, z0: 48, z1: 51, name: 'Piazzale del Consorzio Rodella' },
-  { tile: 'a', x0: 101, x1: 117, z0: 56, z1: 63, name: "Piazzale di Fuel l'Havana" },
+  { tile: 'a', x0: 104, x1: 118, z0: 56, z1: 63, name: "Piazzale di Fuel l'Havana" },
   { tile: 'p', x0: 99, x1: 117, z0: 76, z1: 84, name: 'Recinto della stalla', fence: true, gate: [104, 107] },
 ];
 
