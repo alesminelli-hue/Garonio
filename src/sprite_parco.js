@@ -4,6 +4,7 @@
 // la roba che cade dagli alberi e l'album. In fondo: gli oggetti del parco sulla mappa (cartelli, carriola, ceppi).
 import { pen, ramp, outline, hash } from './hd/kit.js';
 import { ICONE_LOOT } from './sprite_loot.js';
+import * as HDF from './hd/fogli.js';
 
 const S = 32;
 const LEGNO = ramp('#a8743e'), FERRO = ramp('#a8b0bc'), ORO = ramp('#e0b030');
@@ -159,6 +160,7 @@ const ICONE = {
     return outline(d.c);
   },
   pozione() {
+    const x = HDF.adatta('x:pozione', 32, 32, true); if (x) return x;   // dai fogli Canva
     const d = pen(S, S), R = ramp('#9040c0');
     d.ball(16, 21, 10, 9, ramp('#c8d8e0'));
     d.ball(16, 23, 8, 6, R);
@@ -286,8 +288,12 @@ const ICONE = {
 Object.assign(ICONE_LOOT, ICONE);
 
 // ---------- Oggetti del parco sulla mappa ----------
+// Se c'è l'atlante dei fogli Canva (src/hd/fogli.js, «x:...») si usa quel disegno, dentro una tela con le
+// proporzioni della misura sulla mappa (src/parco.js), appoggiato in basso al centro.
+const daFoglio = (nome, w, h) => HDF.adatta('x:' + nome, w, h);
 // cartello «VIETATO» su un palo (16x22)
 export function cartelloParco() {
+  const x = daFoglio('cartello', 20, 28); if (x) return x;
   const d = pen(16, 22);
   d.box(7, 9, 2, 13, ramp('#7a7a82'));
   d.box(1, 1, 14, 9, ramp('#f0f0ea'));
@@ -297,6 +303,7 @@ export function cartelloParco() {
 }
 // carriola nuova di zecca delle guardie (24x16)
 export function carriola() {
+  const x = daFoglio('carriola', 30, 20); if (x) return x;
   const d = pen(24, 16), R = ramp('#3a7a3a');
   d.poly([[2, 3], [19, 3], [16, 10], [4, 10]], R[2]); d.P(R[4], 2, 3, 17, 1);
   d.ell(5, 12, 3, 3, '#1e1622'); d.ell(5, 12, 1.5, 1.5, FERRO[3]);
@@ -306,6 +313,7 @@ export function carriola() {
 }
 // ceppo di un albero tagliato (20x12)
 export function ceppo() {
+  const x = daFoglio('ceppo', 30, 18); if (x) return x;
   const d = pen(20, 12);
   d.cyl(3, 4, 14, 7, LEGNO);
   d.ell(10, 4, 7, 2.5, ramp('#e0c090')[2]); d.ell(10, 4, 3, 1, ramp('#c09060')[1]);
@@ -314,6 +322,7 @@ export function ceppo() {
 }
 // nido d'anatra tra le canne (16x12)
 export function nidoAnatra(conUova = true) {
+  const x = daFoglio(conUova ? 'nidoUova' : 'nidoVuoto', 24, 18); if (x) return x;
   const d = pen(16, 12);
   for (const x of [1, 3, 13, 15]) d.line(x, 0, x, 9, '#7a9a4a');
   d.ell(8, 9, 7, 3, ramp('#9a7442')[1]); d.ell(8, 8, 5, 2, ramp('#6a4a2a')[1]);
@@ -322,6 +331,7 @@ export function nidoAnatra(conUova = true) {
 }
 // cuoricino sopra la coppietta (10x9)
 export function cuore() {
+  const x = daFoglio('cuore', 13, 12); if (x) return x;
   const d = pen(10, 9), R = ramp('#ff5070');
   d.ball(3, 3, 2.5, 2.5, R); d.ball(7, 3, 2.5, 2.5, R);
   d.poly([[0.5, 4], [9.5, 4], [5, 9]], R[2]); d.P('#ffffff', 2, 2, 1, 1);
@@ -329,6 +339,7 @@ export function cuore() {
 }
 // segno di pesca: un galleggiante tra i cerchi nell'acqua (14x8)
 export function galleggiante() {
+  const x = daFoglio('galleggiante', 28, 16); if (x) return x;
   const d = pen(14, 8);
   d.ell(7, 5, 6, 2, '#a8d8f0'); d.ell(7, 5, 4.5, 1.2, '#5a9ac8');
   d.P('#e02020', 6, 1, 2, 3); d.P('#f4f4f4', 6, 3, 2, 1);

@@ -145,7 +145,9 @@ export const TRAFFICO = {
   tipi: {
     auto: { per: 6, vel: 7.2, colori: ['#c83a2e', '#3a5fc8', '#3a8a4a', '#9a9aa4', '#e8c040', '#f0f0f0', '#2a2a30'] },
     ape: { per: 2, vel: 3.6, colori: ['#4a8ac8', '#d84a2a', '#6aa84a'] },
-    camion: { per: 1, vel: 5.2, colori: ['#e8e8e8', '#d8a040'] },
+    camion: { per: 1, vel: 5.2, colori: ['#e8e8e8', '#d8a040'] },   // l'autocisterna del latte
+    furgone: { per: 2, vel: 6.4, colori: ['#f0f0f0'] },
+    corriera: { per: 0.6, vel: 5, colori: ['#2f5e9a'] },
   },
   clacson: [
     "«Ohé! Spostati, che la strada non è il tuo letto!»",

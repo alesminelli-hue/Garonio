@@ -369,7 +369,7 @@ export class Vita {
         a.fermoT += dt;
         if (a.fermoT > 1.2 && !a.suonato) {
           a.suonato = true;
-          g.audio.sfx(a.tipo === 'camion' ? 'horn_trattore' : 'horn_punto');
+          g.audio.sfx(a.tipo === 'camion' || a.tipo === 'corriera' ? 'horn_trattore' : 'horn_punto');
           if (this._clacsonT <= 0) {
             this._clacsonT = 20;
             g.s.stress = clamp(g.s.stress + 2, 0, 100);

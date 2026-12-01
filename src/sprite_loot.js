@@ -5,6 +5,7 @@
 // sprite del foglio personaggi (babbo_natale, zombie in src/data/sprite_personaggi.js).
 import * as PIX from './pixel.js';
 import { pen, ramp, outline, hash } from './hd/kit.js';
+import * as HDF from './hd/fogli.js';
 
 const LEGNO = ramp('#a8743e'), LEGNO_SC = ramp('#7a4e2a'), FERRO = ramp('#a8b0bc'), ORO = ramp('#e0b030');
 const S = 32;
@@ -413,6 +414,15 @@ const OGGETTI = {
 };
 
 export const ICONE_LOOT = { ...ARMI, ...VESTITI, ...OGGETTI };
+// icone dai fogli Canva (atlante «x:», src/hd/fogli.js): armi, bottino e pacchi; senza atlante resta il disegno qui sopra
+const DA_FOGLIO = {
+  zappa: 'zappa', forcone: 'forcone', tridente: 'tridente', scure: 'ascia', spadone: 'spada',
+  pepita: 'pepita', pozione: 'pozione', pacco: 'regalo', paccoSegreto: 'regalo',
+};
+for (const [id, nome] of Object.entries(DA_FOGLIO)) {
+  const vecchio = ICONE_LOOT[id];
+  ICONE_LOOT[id] = () => HDF.adatta('x:' + nome, S, S, true) || (vecchio ? vecchio() : pen(S, S).c);
+}
 
 // immagine (dataURL) dell'icona, per il menu; null se non c'è uno sprite per quell'id
 const _url = {};
