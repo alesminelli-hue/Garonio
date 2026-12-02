@@ -2,12 +2,14 @@
 // nello stile di src/pixel.js e src/sprite_vita.js). Scala: 16 pixel = 1 casella.
 import * as PIX from './pixel.js';
 import * as HDD from './hd/disegni.js';   // bancarelle, carretto e gare in alta definizione
+import { inScala } from './hd/pannelli.js';   // bancarelle e carretto del pannello di ChatGPT
 
 // Bancarella con tendone a strisce e merce sul banco. merce: 'pomodori' | 'uova' | 'mais' | 'salami' | 'pentole'
-export const bancarella = HDD.bancarella;
+const BANCARELLE = { pomodori: 'q:bancarellaVerde', uova: 'q:bancarellaGialla', mais: 'q:bancarellaArancio', salami: 'q:bancarellaRossa', pentole: 'q:bancarellaMarrone' };
+export const bancarella = (tenda, merce, insegna) => inScala(BANCARELLE[merce], 3.4) || HDD.bancarella(tenda, merce, insegna);
 
 // Il carretto di Nando (con le ruote) per le pentole
-export const carretto = HDD.carretto;
+export const carretto = () => inScala('q:carretto2', 3.0) || HDD.carretto();
 
 // Pavé della piazzola del mercato (texture ripetibile 32x32)
 export function pave() {

@@ -3,6 +3,7 @@
 // pezzo(coll, id, luce): 20x20 per terra (luce = luccichio acceso); il diario usa lo stesso disegno nell'album.
 import { pen, ramp, outline, INK } from './kit.js';
 import * as HDF from './fogli.js';
+import { icona as iconaPannello } from './pannelli.js';
 
 const ORO = ramp('#e0b030'), CARTA = ramp('#f2e8d0'), PELLE = ramp('#e8b48a');
 
@@ -126,7 +127,7 @@ function figurina(d, S) {
   d.P(M[2], x + 1, y + 12, w - 2, 4); d.P(M[4], x + 2, y + 13, w - 5, 1); d.P(M[0], x + 2, y + 14, w - 6, 1);
 }
 
-// tappi e figurine dai fogli Canva (atlante «x:», src/hd/fogli.js); i santini restano disegnati qui
+// tappi e figurine dai fogli Canva (atlante «x:», src/hd/fogli.js); i santini dal pannello di ChatGPT (src/hd/pannelli.js)
 const ATLANTE = {
   tappo1: 'tappoRosso', tappo2: 'tappoBlu', tappo3: 'tappoArgento2', tappo4: 'tappoCastello',
   tappo5: 'tappoFulmine', tappo6: 'tappoOro', tappo7: 'tappoAstra', tappo8: 'tappoTrofeo',
@@ -136,7 +137,7 @@ const ATLANTE = {
 
 export function pezzo(coll, id, luce = false) {
   const d = pen(20, 20), S = STILE[id] || {};
-  const x = ATLANTE[id] && HDF.adatta('x:' + ATLANTE[id], 20, 20);
+  const x = (ATLANTE[id] && HDF.adatta('x:' + ATLANTE[id], 20, 20)) || (coll === 'santini' && iconaPannello('q:' + id, 20));
   if (x) { d.c.getContext('2d').drawImage(x, 0, 0); luccichio(d, luce); return d.c; }
   if (coll === 'tappi') tappo(d, { col: '#e0b030', segno: '#fff0a0', tipo: 'punto', ...S });
   else if (coll === 'santini') santino(d, { manto: '#2f6ab8', sfondo: '#a8d0f0', simbolo: 'spiga', ...S });
