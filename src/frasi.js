@@ -25,7 +25,8 @@
 //    una: true                    esce una volta sola in tutta la partita
 //    se: ctx => bool              condizione libera, per i casi speciali
 //
-//  Segnaposto extra in ogni frase scelta qui: {stagione} {meteo} {giorno} {soldi} {mucca} {soprannome}.
+//  Segnaposto extra in ogni frase scelta qui: {stagione} {meteo} {giorno} {mucca} {soprannome}.
+//  {soldi} no: nelle frasi è sempre la cifra pagata o vinta e la mette fill() (prima qui diventava il totale in tasca).
 //
 //  Memoria: liste dei personaggi = nel salvataggio (s.frasi), le altre = finché il gioco è aperto.
 // =====================================================================
@@ -192,7 +193,7 @@ function segna(x, chiave, valide, usate) {
 function riempi(t) {
   if (!t.includes('{')) return t;
   const c = contesto();
-  return t.replace(/\{(stagione|meteo|giorno|soldi|mucca|soprannome)\}/g, (m, k, pos, tutto) => {
+  return t.replace(/\{(stagione|meteo|giorno|mucca|soprannome)\}/g, (m, k, pos, tutto) => {
     if (k === 'mucca') {
       const x = MUCCHE[Math.floor(Math.random() * MUCCHE.length)];
       return /(^|[.!?»]\s*)$/.test(tutto.slice(0, pos)) ? x[0].toUpperCase() + x.slice(1) : x;   // a inizio frase: «La Rosina»
@@ -200,7 +201,6 @@ function riempi(t) {
     if (k === 'soprannome') return SOPRANNOMI[Math.floor(Math.random() * SOPRANNOMI.length)];
     if (!c) return m;
     if (k === 'meteo') return METEO_NOMI[c.meteo] || 'questo tempo';
-    if (k === 'soldi') return `${Math.floor(c.soldi)}€`;
     return c[k] ?? m;
   });
 }
