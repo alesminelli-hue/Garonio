@@ -69,39 +69,45 @@ export class UI {
     if (on) this._badgeMissioni(false);
     this._mT = 0;
   }
-  _badgeMissioni(on) { const b = document.querySelector('#btn-missioni .qb-badge'); if (b && b.hidden === on) b.hidden = !on; }
+  _badgeMissioni(on) {
+    for (const b of document.querySelectorAll('#btn-missioni .qb-badge, #btn-ventaglio .qb-badge')) if (b.hidden === on) b.hidden = !on;
+  }
 
   _missioni(s, mission) {
-    // un «!» sul pulsante quando arriva una missione nuova o cambia di stato
-    const chiave = mission ? `${mission.text}|${mission.done ? 1 : mission.failed ? 2 : 0}` : '';
-    if (this._mChiave !== undefined && chiave !== this._mChiave && chiave && !this.missioniAperte) this._badgeMissioni(true);
+    const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    // ordini del Gigante: sempre a vista, nella metà destra del riquadro della stagione
+    const o = $('ordini');
+    if (o) {
+      let html;
+      if (mission) {
+        const dl = `${String(Math.floor(mission.deadline / 60)).padStart(2, '0')}:00`;
+        const st = mission.done ? '✅ fatta' : mission.failed ? '❌ fallita' : `${Math.min(mission.progress, mission.n)}/${mission.n} · entro le ${dl}`;
+        html = `<span class="or-t">📋 ${esc(mission.text)}</span><em>${st}</em>`;
+      } else html = '<span class="or-t">😴 Oggi niente ordini</span>';
+      this._set('ordini', 'html', html);
+      o.classList.toggle('done', !!mission?.done);
+      o.classList.toggle('failed', !!mission?.failed);
+    }
+    const ora = performance.now();
+    if (ora - (this._mT || 0) < 400) return;   // i lavoretti si guardano un paio di volte al secondo
+    this._mT = ora;
+    const lavori = (this.lavori?.() || []);
+    // un «!» sul pulsante quando arriva un lavoretto nuovo o uno è pronto da ritirare
+    const chiave = lavori.map(q => q.id + q.stato).join('|');
+    if (this._mChiave !== undefined && chiave !== this._mChiave && lavori.length && !this.missioniAperte) this._badgeMissioni(true);
     this._mChiave = chiave;
     const m = $('mission');
     if (m.hidden === this.missioniAperte) { m.hidden = !this.missioniAperte; $('btn-missioni')?.classList.toggle('on', this.missioniAperte); }
     if (!this.missioniAperte) return;
-    const ora = performance.now();
-    if (ora - (this._mT || 0) < 400) return;   // il contenuto si rinfresca un paio di volte al secondo
-    this._mT = ora;
-    const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-    let html = '<b>Ordini del Gigante</b>';
-    if (mission) {
-      const dl = `${String(Math.floor(mission.deadline / 60)).padStart(2, '0')}:00`;
-      const st = mission.done ? '✅ completata' : mission.failed ? '❌ fallita' : `${Math.min(mission.progress, mission.n)}/${mission.n} · entro le ${dl}`;
-      html += `<div class="ms-riga${mission.done ? ' ok' : mission.failed ? ' ko' : ''}"><span>📋 ${esc(mission.text)}</span><em>${st}</em></div>`;
-    } else html += '<div class="ms-riga"><em>😴 Oggi niente ordini.</em></div>';
-    const lavori = (this.lavori?.() || []);
-    if (lavori.length) {
-      html += `<b>Lavoretti (${lavori.length})</b>`;
-      for (const q of lavori.slice(0, 4)) {
-        const st = q.stato === 'pronta' ? '💰 da ritirare' : q.n > 1 ? `${Math.min(q.progresso, q.n)}/${q.n}` : '';
-        html += `<div class="ms-riga${q.stato === 'pronta' ? ' ok' : ''}"><span>${q.def.truffaldina ? '🤫' : '❗'} ${esc(q.def.titolo)}</span>${st ? `<em>${st}</em>` : ''}</div>`;
-      }
-      if (lavori.length > 4) html += `<div class="ms-riga"><em>…e altri ${lavori.length - 4}</em></div>`;
+    let html = `<b>Lavoretti (${lavori.length})</b>`;
+    if (!lavori.length) html += '<div class="ms-riga"><em>Cerca chi ha il ❗ sopra la testa.</em></div>';
+    for (const q of lavori.slice(0, 5)) {
+      const st = q.stato === 'pronta' ? '💰 da ritirare' : q.n > 1 ? `${Math.min(q.progresso, q.n)}/${q.n}` : '';
+      html += `<div class="ms-riga${q.stato === 'pronta' ? ' ok' : ''}"><span>${q.def.truffaldina ? '🤫' : '❗'} ${esc(q.def.titolo)}</span>${st ? `<em>${st}</em>` : ''}</div>`;
     }
+    if (lavori.length > 5) html += `<div class="ms-riga"><em>…e altri ${lavori.length - 5}</em></div>`;
     html += '<button type="button" class="ms-tutti">📓 Tutti i lavori</button>';
     this._set('mission', 'html', html);
-    m.classList.toggle('done', !!mission?.done);
-    m.classList.toggle('failed', !!mission?.failed);
   }
 
   prompt(text) {

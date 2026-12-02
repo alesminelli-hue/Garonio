@@ -236,7 +236,7 @@ export class Stagioni {
   // ---------- Interfaccia ----------
   _hud() {
     // la stagione con l'obiettivo sta in cima al riquadro degli avvisi, sotto la barra in alto
-    const box = document.getElementById('avvisi') || document.getElementById('stats'); if (!box) return;
+    const box = document.getElementById('riepilogo') || document.getElementById('avvisi') || document.getElementById('stats'); if (!box) return;
     const el = document.createElement('div');
     el.id = 'annata-hud';
     el.title = 'L\'annata: tocca per i dettagli';
