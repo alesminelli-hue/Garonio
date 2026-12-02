@@ -8,6 +8,7 @@
 // Stato: s.flags.cabina = { prossima: giorno da cui è di nuovo carica, trovati: [id], schianti }
 import * as THREE from 'three';
 import * as PIX from './pixel.js';
+import { inScala } from './hd/pannelli.js';
 import { CABINA as C } from './data/officina.js';
 import { ARMI, VESTITI, OGGETTI } from './data/armi.js';
 
@@ -62,8 +63,10 @@ export class Cabina {
   carica() { return this.s.day >= this.f.prossima; }
 
   _build() {
-    const W = this.game.world, art = cabinaArt();
-    this.spr = W.sprite(art, { w: art.width / PIX.PX * 1.15, h: art.height / PIX.PX * 1.15 });
+    const W = this.game.world, vecchia = cabinaArt();
+    // la cabina dell'Enel del pannello di ChatGPT (src/hd/pannelli.js), larga come quella di prima
+    const art = inScala('q:cabina', vecchia.width / PIX.PX * 1.15) || vecchia, ppu = art.ppu || PIX.PX / 1.15;
+    this.spr = W.sprite(art, { w: art.width / ppu, h: art.height / ppu });
     this.spr.position.set(C.x, 0, C.z);
     W.scene.add(this.spr);
     const sh = new THREE.Mesh(new THREE.PlaneGeometry(C.w + 0.4, C.d + 0.3).rotateX(-Math.PI / 2),
@@ -74,7 +77,9 @@ export class Cabina {
     const [lc, lg] = PIX.makeCanvas(4, 4); lg.fillStyle = '#ff3020'; lg.fillRect(0, 0, 4, 4); lg.fillStyle = '#ffb0a0'; lg.fillRect(1, 1, 1, 1);
     this.luce = new THREE.Sprite(new THREE.SpriteMaterial({ map: PIX.toTexture(lc), depthWrite: false }));
     this.luce.scale.set(0.22, 0.22, 1);
-    this.luce.position.set(C.x - 0.55, art.height / PIX.PX * 1.15 + 0.05, C.z + 0.05);
+    // sulla cabina nuova la lucina è il lampeggiante rosso in cima, al centro
+    if (art !== vecchia) this.luce.position.set(C.x, art.height / ppu * 0.93, C.z + 0.08);
+    else this.luce.position.set(C.x - 0.55, art.height / ppu + 0.05, C.z + 0.05);
     W.scene.add(this.luce);
     this._sparkTex = PIX.toTexture(scintilla());
   }
