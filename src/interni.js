@@ -683,7 +683,7 @@ export class Interni {
   _nomeFoglio(m, c) {
     const ed = c.id, t = m.tipo;
     if (m.foglio) return m.foglio;
-    const notte = ed === 'paradiso';
+    const notte = ed === 'paradiso' || ed === 'paradiso_prive';   // il privé del Welcome (src/paradiso.js)
     // oggetti da parete e soprammobili del foglio Canva nuovo (src/hd/interni_atlante.js): via i disegni a pixel colorati
     const z = m.zona;
     const parete = {

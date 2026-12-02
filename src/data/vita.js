@@ -325,18 +325,17 @@ export const PARADISO_INTERNO = {
     { tipo: 'tavolino', x: 13.2, z: 4.8, w: 0.9, d: 0.8, h: 0.75, colore: '#2a1a2a', zona: 'geometra', etichetta: 'Tavolino in penombra' },
     { tipo: 'tavolino', x: 15.8, z: 3.2, w: 0.9, d: 0.8, h: 0.75, colore: '#2a1a2a', zona: 'moreno', etichetta: 'Tavolino del Moreno' },
     { tipo: 'jukebox', x: 16.8, z: 0.25, w: 1.0, d: 0.7, h: 1.7, zona: 'jukebox', etichetta: 'Juke-box' },
-    { tipo: 'porta', parete: true, x: 15.0, y: 0, w: 1.1, h: 2.1, zona: 'prive', etichetta: 'Porta del privé' },
-    { tipo: 'sedia', x: 13.6, z: 0.4, w: 0.6, d: 0.6, h: 1.2, colore: '#c8a040', zona: 'svetlana', etichetta: 'Madame Svetlana' },
+    { tipo: 'porta', parete: true, x: 15.0, y: 0, w: 1.1, h: 2.1, zona: 'prive', etichetta: 'Porta del privé (100€)' },
     { tipo: 'pianta', x: 6.4, z: 6.6, w: 0.5, d: 0.5, h: 1.2 },
   ],
 };
 
-// personaggi dentro (coordinate locali della stanza) e cosa dicono
+// personaggi dentro (coordinate locali della stanza) e cosa dicono.
+// Madame Svetlana e le altre ragazze del catalogo stanno nel privé (PRIVE_GENTE, più sotto).
 export const PARADISO_GENTE = {
   sandokan: { nome: 'Sandokan, il buttafuori', x: 2.5, z: 1.2, aspetto: { sprite: 'bodyguard', w: 20, h: 28, skin: '#d9a27a', hair: '#1a1a1a', hairStyle: 'bald', shirt: '#1a1a24', pants: '#1a1a24', boots: '#0a0a0a', beard: '#1a1a1a', tie: '#c0242c', belly: true, eyes: 'angry' } },
   lola: { nome: 'Lola, la barista', x: 9, z: 1.2, aspetto: { sprite: 'cameriera_vassoio', w: 15, h: 23, skin: '#f0c0a0', hair: '#1a1a2a', hairStyle: 'long', shirt: '#c83a8a', pants: '#1a1a2a', boots: '#2a1a2a', eyes: 'normal' } },
   commendatore: { nome: 'Il Commendatore', x: 13.5, z: 1.7, aspetto: { sprite: 'commendatore', w: 17, h: 24, skin: '#e8b48a', hair: '#e0e0e0', hairStyle: 'grey', shirt: '#f4f4f4', pants: '#3a3a4a', boots: '#1a1a1a', tie: '#3a3aa8', mustache: '#e0e0e0', belly: true, eyes: 'sleepy' } },
-  svetlana: { nome: 'Madame Svetlana', x: 14.0, z: 1.6, aspetto: { sprite: 'mora_rosso', ricolora: { gradi: -70, capelli: '#e8dcb0' }, w: 16, h: 24, skin: '#f4d8c8', hair: '#e8dcb0', hairStyle: 'long', shirt: '#7a2a8a', pants: '#7a2a8a', boots: '#1a1a1a', eyes: 'normal' } },
   geometra: { nome: 'Il Geometra Ballarin', x: 13.6, z: 4.3 },
   moreno: { nome: 'Il Moreno in tuta', x: 16.3, z: 4.3 },
 };
@@ -392,5 +391,190 @@ export const PARADISO_TESTI = {
   jukebox: {
     testo: "Il juke-box del Welcome luccica di viola. Dentro ci sono tutti i pezzi della Bassa. Ogni canzone che metti, stress −3: il Commendatore si sveglia e balla da seduto.",
   },
-  prive: "La porta del privé. C'è scritto «SOLO CON PRENOTAZIONE». La prenotazione si fa da Sandokan, al catalogo.",
+};
+
+// ---------- Night Welcome: il privé (logica: src/paradiso.js) ----------
+// Dietro la porta in fondo alla sala. Si paga l'ingresso a Sandokan una volta a sera, poi si entra e si esce quanto si vuole.
+// Dentro ci sono le quattro ragazze del catalogo: si chiacchiera, si fanno complimenti (alcuni vanno male)
+// e si può invitarne una a cena: si paga, passano due ore e lo stress resta fermo fino a domani sera.
+// Battute ammiccanti e ironiche, mai esplicite. Tutte adulte, tutte col controllo della situazione.
+export const PRIVE_INTERNO = {
+  nome: 'Privé del Welcome', w: 10, d: 7, h: 3.0, pavimento: 'moquette', muro: 'velluto', musica: 'notte',
+  entrata: { x: 5, z: 5.6 },
+  uscita: { x: -99, z: -99 },   // non si esce in strada: il tappetino in fondo riporta in sala (zona «esci»)
+  stanze: [{ id: 'prive', nome: 'Privé del Welcome', x0: 0, x1: 10, luce: 0.62 }],
+  finestre: [],
+  mobili: [
+    { tipo: 'insegna', parete: true, x: 3.6, y: 2.3, w: 2.8, h: 0.5, testo: 'PRIVÉ' },
+    { tipo: 'divano', x: 0.5, z: 0.4, w: 2.6, d: 0.95, h: 0.9, colore: '#a8203a', zona: 'jessica', etichetta: 'Jessica' },
+    { tipo: 'divano', x: 3.7, z: 0.4, w: 2.6, d: 0.95, h: 0.9, colore: '#7a2a8a', zona: 'samantha', etichetta: 'Samantha' },
+    { tipo: 'palco', x: 6.9, z: 0.4, w: 2.6, d: 1.8, h: 1.6, colore: '#3a2a4a', zona: 'natasha', etichetta: 'Natasha al palo' },   // il palco col palo da lap dance (i:palco)
+    { tipo: 'discoBall', pavimento: true, x: 7.9, z: 2.6, w: 0.55, d: 0.1, h: 0.6, y: 2.1 },
+    { tipo: 'sedia', x: 1.0, z: 4.0, w: 0.7, d: 0.7, h: 1.2, colore: '#c8a040', zona: 'svetlana', etichetta: 'Madame Svetlana' },
+    { tipo: 'tavolino', x: 4.4, z: 3.2, w: 1.0, d: 0.8, h: 0.75, colore: '#2a1a2a' },
+    { tipo: 'tappeto', pavimento: true, x: 3.4, z: 2.6, w: 3.0, d: 2.0, colore: '#5a1a3a' },
+    { tipo: 'pianta', x: 9.2, z: 5.8, w: 0.5, d: 0.5, h: 1.3 },
+    { tipo: 'zerbino', pavimento: true, x: 4.3, z: 6.2, w: 1.4, d: 0.6, colore: '#5a1a3a', zona: 'esci', etichetta: 'Torna in sala' },
+  ],
+};
+
+// le quattro ragazze del catalogo di Sandokan (stessi id di PARADISO.catalogo)
+export const PRIVE_GENTE = {
+  jessica: {
+    nome: 'Jessica', x: 1.8, z: 1.6,
+    aspetto: { sprite: 'bionda_rosa', ricolora: { gradi: 40, capelli: '#e0c040' }, w: 15, h: 23, skin: '#f0c8a8', hair: '#e0c040', hairStyle: 'long', shirt: '#e8a020', pants: '#1a1a2a', boots: '#1a1a1a', eyes: 'normal' },
+    saluti: [
+      "(scoppia una bolla di gomma) «Oh, il trattorista. Siediti, ma non sul mio lato del divano. Quello è riservato a gente che balla bene.»",
+      "«Ciao bello. Sei venuto per me o per l'aria condizionata? Tutti dicono l'aria condizionata. Poi restano per me.»",
+      "«Garonio! Mio cugino DJ Cuggino ti ha visto in paese. Dice che hai un trattore \"con un bel tiro\". Detto da lui è un complimento.»",
+      "«Mi hanno detto che stasera c'è uno che puzza di fieno e ha i soldi. Speravo fossi tu. Lo sei?»",
+    ],
+    chiacchiere: [
+      "«Io la gomma la mastico per tenermi in esercizio. La mascella, dico. Cosa avevi capito, sporcaccione?»",
+      "«Una volta un tizio mi ha portato una cassetta di pesche come regalo. La cosa più romantica che mi è successa. Erano anche buone.»",
+      "«Il segreto per sedurre una donna di Saint James Borough? Non dire mai che il tuo paese è più bello. Anche se lo è. Soprattutto se lo è.»",
+      "«Sai cosa mi piace degli uomini con le mani rovinate dal lavoro? Che quando ti massaggiano le spalle sembra di stare dal carrozziere. In senso buono.»",
+      "«Mio cugino dice che ho la voce da radio. Io dico che ho la voce da \"ti richiamo io\". Non richiamo mai.»",
+      "«Fai così: avvicinati. Più vicino. Ancora... stop. Così sento se usi il dopobarba o il gasolio. Ok, è gasolio. Mi va bene lo stesso.»",
+      "«L'ultima volta che uno mi ha fatto ridere così l'ho sposato. Per tre settimane. Ma erano belle settimane.»",
+    ],
+    complimenti: {
+      domanda: "(si sistema i capelli) «Allora, campione, che cosa ti piace di me? Pensaci bene.»",
+      risposte: [
+        { t: "«La gomma. Il modo in cui la mastichi. È ipnotico.»", r: "(fa una bolla enorme e te la scoppia vicino al naso) «Lo sapevo. Tutti cadono per la gomma. È il mio superpotere.»", stress: -6 },
+        { t: "«Hai gli occhi di una che ha visto Riccione d'agosto.»", r: "«...È la cosa più poetica e più triste che mi abbiano mai detto. Ti offrirei da bere, ma paghi tu.»", stress: -4 },
+        { t: "«Assomigli tantissimo alla mia mietitrebbia.»", r: "«Cioè grande, rossa e rumorosa? ...Guarda, ti salva solo che sei carino. Solo quello.»", stress: 3 },
+      ],
+    },
+    cena: { prezzo: 60, dove: 'alla pizzeria del paese',
+      testi: [
+        "Jessica ordina una pizza diavola e la mangia senza togliere la gomma. Nessuno capisce come. È un talento.",
+        "Al dolce ti ruba il tiramisù con la forchetta e ti fa l'occhiolino: «Il tiramisù si divide. Il resto si vedrà.» Poi ti prende per mano: «Dai, che il cugino mi ha prestato la Panda.»",
+      ] },
+  },
+  samantha: {
+    nome: 'Samantha', x: 5.0, z: 1.6,
+    aspetto: { sprite: 'mora_rosso', ricolora: { gradi: 110, capelli: '#5a1a10' }, w: 15, h: 23, skin: '#f2c8a8', hair: '#5a1a10', hairStyle: 'long', shirt: '#c8203a', pants: '#1a1a2a', boots: '#1a1a1a', eyes: 'normal' },
+    saluti: [
+      "(si aggiusta la fascia di Miss sui fianchi) «Benvenuto nel mio regno. Inchinati. Non troppo: il pavimento è appiccicoso.»",
+      "«Garonio! Il figlio del Gigante! Vieni, siediti vicino alla Miss. Ti concedo un'udienza.»",
+      "«Lo sai che nel 2009 per vincere ho battuto una ragazza di Newbarley e una mucca? La mucca era fortissima.»",
+      "«Che faccia stanca. Vieni qui dalla Samantha, che ti tira su il morale. Solo il morale, eh. Per ora.»",
+    ],
+    chiacchiere: [
+      "«La corona ce l'ho in macchina, sul cruscotto. Quando passo sotto l'autovelox mi inchino. Mi multano lo stesso.»",
+      "«Mi piacciono gli uomini che sanno usare le mani. Per aggiustare la caldaia, intendo. La mia fa un rumore strano. Anche io, quando rido.»",
+      "«Il cotechino è come l'amore: deve cuocere piano, per ore. Se hai fretta, scoppia. Ricordatelo, trattorista.»",
+      "«A Miss Sagra ho fatto la sfilata in costume. Era novembre. Si gelava. Ho vinto per pietà, ma ho vinto.»",
+      "«Tu hai lo sguardo di uno che sa dove si nascondono i tartufi. Io ho lo sguardo di una che te li fa pagare il doppio.»",
+      "«Se mi fai un altro complimento come quello di prima arrossisco. Poi però ti costa un supplemento rossore.»",
+      "«Una regina ha bisogno di un cavaliere. Anche su un trattore va bene. Basta che abbia l'aria condizionata.»",
+    ],
+    complimenti: {
+      domanda: "(accavalla le gambe, lentamente, come una che l'ha provato allo specchio) «Dimmi qualcosa di carino. Una regina ne ha diritto.»",
+      risposte: [
+        { t: "«Saresti Miss anche oggi. Miss di tutta la Bassa.»", r: "«Di tutta la Bassa? Anche di Littlesound? ...Ok, mi hai conquistata. Un pochino. La parte sinistra.»", stress: -6 },
+        { t: "«Con quella fascia sembri una campionessa di wrestling.»", r: "(ride) «Ti stendo con una mossa sola, sai? Si chiama \"Il Cotechino Volante\". Poi però ti rialzo. Forse.»", stress: -4 },
+        { t: "«Mia madre ti avrebbe adorata. Cucini?»", r: "«Tua madre? Al privé? ...Garonio. Tesoro. No.»", stress: 3 },
+      ],
+    },
+    cena: { prezzo: 90, dove: 'al ristorante sull\'argine',
+      testi: [
+        "Samantha arriva al ristorante con la corona in testa. Il cameriere le porta il menù in ginocchio. Ordinate cotechino e lenticchie: «Porta fortuna, e io porto il resto.»",
+        "Al brindisi ti prende la mano: «Sai che sei il primo che non mi chiede del 2009?» Poi ti racconta del 2009 per un'ora. Poi si alza, si sistema la corona: «La Miss ha deciso. Andiamo.»",
+      ] },
+  },
+  natasha: {
+    nome: 'Natasha', x: 8.2, z: 2.7,
+    aspetto: { sprite: 'sportiva', ricolora: { gradi: 120, capelli: '#e8e4f0' }, w: 15, h: 23, skin: '#f4d8c8', hair: '#e8e4f0', hairStyle: 'coda', shirt: '#3a3ac8', pants: '#1a1a2a', boots: '#e8e8f0', eyes: 'normal' },
+    saluti: [
+      "(fa una piroetta e si ferma a un centimetro da te) «Ballerina internazionale. Tu chi sei? Ah, quello del trattore. Ti ho sentito arrivare da Wishville.»",
+      "«Garonio! Oggi non è venerdì, niente spaccata. Però posso fare una piroetta. Due, se fai il bravo.»",
+      "«Vieni sulla pedana. No, aspetta: hai gli stivali col fango. Resta lì. Guardami e basta. È la cosa che ti riesce meglio.»",
+      "«Ciao, contadino. Sono flessibile, ma non sui prezzi. Detto questo, siediti pure.»",
+    ],
+    chiacchiere: [
+      "«Il Sergente in palestra mi fa fare cento addominali. Io in cambio gli insegno il tango. Lui conta le battute come i piegamenti. Uno, due, UNO, DUE!»",
+      "«A Wishville ho comprato una cioccolata così buona che ho pianto. Tu hai mai pianto per una cioccolata? Tranquillo, il segreto resta qui. Tutto resta qui.»",
+      "«Sono così flessibile che posso guardarti negli occhi anche da dietro. Vuoi vedere? ...No, meglio di no, ti spaventi.»",
+      "«Mi hanno detto che i contadini hanno la schiena forte. Una volta dovresti farmi da sbarra per gli allungamenti. È un lavoro serio, ti pago anche.»",
+      "«Il ballo è come guidare un trattore: devi sapere dove metti i piedi e non guardare mai indietro. E non fermarti in mezzo alla strada.»",
+      "«Tu mi guardi come se fossi una mietitrebbia nuova. È carino. Strano, ma carino.»",
+      "«Ho un segreto: la spaccata la faccio solo il venerdì perché il giovedì sera faccio la pizza. Ballerina internazionale, stomaco italiano.»",
+    ],
+    complimenti: {
+      domanda: "(ti gira attorno sulle punte) «Allora, cosa ti piace di più di una ballerina internazionale?»",
+      risposte: [
+        { t: "«Il modo in cui ti muovi. Sembri il vento sul grano.»", r: "«Il vento sul grano... Che bello. Nessuno mi aveva mai paragonata a un cereale. Ti do una piroetta gratis.»", stress: -6 },
+        { t: "«Che sei internazionale. Wishville è lontanissima.»", r: "«Sono quaranta minuti di macchina. Ma grazie. Mi hai fatto sentire esotica.»", stress: -4 },
+        { t: "«Le gambe. Hai le gambe di un airone.»", r: "«Di un airone? Magre e che stanno nel fosso? ...Ti perdono solo perché arrossisci quando lo dici.»", stress: 3 },
+      ],
+    },
+    cena: { prezzo: 120, dove: 'al ristorante giapponese di Newbarley',
+      testi: [
+        "Natasha mangia il sushi con le bacchette come una che l'ha fatto in tutto il mondo. Tu infilzi un uramaki con la forchetta. Lei ride così forte che il cuoco si inchina.",
+        "Uscendo ti fa fare un casquè in mezzo al parcheggio. Per un attimo sei il ballerino internazionale. Lei ti rimette dritto con una mossa sola: «Vieni, ti faccio vedere la spaccata. Oggi è venerdì da qualche parte.»",
+      ] },
+  },
+  svetlana: {
+    nome: 'Madame Svetlana', x: 1.7, z: 5.0,
+    aspetto: { sprite: 'mora_rosso', ricolora: { gradi: -70, capelli: '#e8dcb0' }, w: 16, h: 24, skin: '#f4d8c8', hair: '#e8dcb0', hairStyle: 'long', shirt: '#7a2a8a', pants: '#7a2a8a', boots: '#1a1a1a', eyes: 'normal' },
+    saluti: [
+      "(dalla poltrona dorata, senza alzarsi) «Ah, il figlio del Gigante. Avvicinati. Più vicino. La Regina non urla, sussurra.»",
+      "«Garonio. Sei cresciuto. Le spalle sono di tuo padre. Lo sguardo un po' meno sveglio. Ma si lavora con quello che c'è.»",
+      "«Hai pagato cento euro per vedermi da vicino? Saggio. Ci sono uomini che hanno pagato molto di più per vedermi da lontano.»",
+      "«Siediti ai miei piedi, ragazzo. È un onore. Non tutti ci arrivano, ai miei piedi.»",
+    ],
+    chiacchiere: [
+      "«Io ho una regola: mai innamorarsi di un cliente. Due regole: mai innamorarsi di un cliente con la tuta. Tu hai la tuta. Sei salvo. Per ora.»",
+      "«In Russia dicevamo: l'uomo è la testa, la donna è il collo. Il collo fa girare la testa dove vuole. Tu adesso guardi a destra. Vedi?»",
+      "«Il mio primo marito mi regalava diamanti. Il secondo poesie. Il terzo un salame di Littlesound. Il salame è l'unico che ho finito.»",
+      "«Le tue mani sono ruvide. Mi piacciono. Raccontano storie di fatica, di terra, di trattori. Però stasera non le appoggi da nessuna parte, capito?»",
+      "«Sai cosa c'è di bello nella nebbia della Bassa, ragazzo? Che nessuno vede chi entra al Welcome. Nemmeno Dio. Lui, comunque, l'ho visto entrare una volta.»",
+      "«Sandokan dice che sei un bravo ragazzo. Sandokan sbaglia spesso. Per questo mi piaci.»",
+      "«Questa banconota è stropicciata come la tua camicia. Per stasera perdono tutte e due. Domani porta il ferro da stiro.»",
+    ],
+    complimenti: {
+      domanda: "(ti solleva il mento con un dito, unghia viola) «Una Regina vuole sentire una frase che non ha mai sentito. Sorprendimi.»",
+      risposte: [
+        { t: "«Sei l'unica cosa nella Bassa più affascinante della nebbia.»", r: "«...Mh. Questa non me l'avevano mai detta. Bravo. Ti concedo di baciarmi la mano. Una volta. Velocemente.»", stress: -8 },
+        { t: "«Mio padre parlava sempre di te.»", r: "«Tuo padre parlava, ballava e pagava. In quest'ordine. Tu non parlare di lui, parla di te. Ma è un bel pensiero.»", stress: -4 },
+        { t: "«Sei proprio una bella signora, per la tua età.»", r: "(silenzio gelido. Il juke-box salta un disco. Sandokan, fuori, si fa il segno della croce) «...Vattene sulla pedana, ragazzo. Prima che chiami Ivan.»", stress: 5 },
+      ],
+    },
+    cena: { prezzo: 200, dove: 'nella sala del castello che il Conte affitta per le occasioni',
+      testi: [
+        "Madame Svetlana arriva in pelliccia (finta, «ma è il pensiero che conta»). Il Conte in persona vi serve il vino e fa finta di non conoscerla. Lei fa finta di non conoscere lui. Tutti e due mentono malissimo.",
+        "A fine cena ti accarezza la guancia: «Sei un bravo ragazzo, Garonio. Non dirlo a nessuno, rovineresti la tua reputazione e la mia.» Ti lascia sul tovagliolo un bacio di rossetto viola. Lo conservi. Ovviamente lo conservi. Poi lei si alza: «Vieni, ragazzo. La Regina ha deciso.»",
+      ] },
+  },
+};
+
+export const PRIVE_TESTI = {
+  prezzo: 100,
+  porta: "Sulla porta del privé, in oro: «PRIVÉ». Sandokan compare dal nulla, come fanno i buttafuori. «Ingresso cento euro, campione. Dentro ci sono le ragazze del catalogo: si chiacchiera, si guarda, non si tocca. Se vuoi le porti a cena, ma quella la paghi a parte.»",
+  paga: 'Paga l\'ingresso (100€)',
+  lascia: 'Lascia perdere',
+  pagato: "Sandokan conta le banconote due volte, le annusa e ti apre la porta. «Divertiti. Con educazione.»",
+  giaPagato: "Sandokan ti riconosce e ti apre senza dire niente. Il timbro sulla mano vale tutta la sera.",
+  pocoSoldi: "Sandokan ti guarda il portafoglio, poi guarda te. «Con questi entri nel privé del bar della stazione. Forse.»",
+  entrata: [
+    "Luce rossa, divanetti di velluto, profumo di vaniglia e di promesse. Il privé.",
+    "La porta si chiude con un «flop» di velluto. Qui dentro anche la musica è più bassa, come se ascoltasse.",
+    "Quattro paia d'occhi si girano verso di te. Il cuore di Garonio fa un rumore da trattore che non parte.",
+  ],
+  esci: 'Torni in sala. Sandokan ti fa un cenno: «Tutto bene? Respira, campione.»',
+  scelte: { chiacchiera: 'Chiacchiera', complimento: 'Fai un complimento', cena: 'Invitala a cena', ciao: 'Ciao, a dopo' },
+  cenaGia: "Stasera sei già stato a cena. Due cene in una sera è una cosa che fa solo il Commendatore, e infatti ha la gotta.",
+  cenaPoveri: "«Cena e dopocena con me fanno {prezzo}€, tesoro. Torna quando il portafoglio è all'altezza dello stomaco.»",
+  cenaSi: "Sì, andiamo ({prezzo}€)",
+  cenaNo: 'Magari un\'altra volta',
+  cenaDomanda: "Inviti {nome} a cena {dove}. La cena costa {cena}€ (lei ordina il dolce, poi un altro dolce) e il dopocena {prestazione}€, come da catalogo. Totale {prezzo}€. Ci state via qualche ora.",
+  // il dopocena: sfuma al nero, come il catalogo
+  dopocena: "Bum. Bum. Bum. Bum. Quattro colpi. Good job!",
+  conto: "Il conto: cena {cena}€ + dopocena {prestazione}€. Paghi tutto tu, ovviamente. Lei conta le banconote e ti dà un bacio sulla guancia: «Ricevuta?» «No, grazie.»",
+  // il bonus: fino a domani sera lo stress non sale
+  bonus: "😌 BONUS «NO STRESS»: lo stress va a zero e non sale fino a domani sera. Garonio sorride come un ebete. Tutti in paese si chiedono perché.",
+  bonusFinito: "Il ricordo della cena sfuma. Lo stress torna a fare il suo lavoro.",
+  xpCena: 20,
 };

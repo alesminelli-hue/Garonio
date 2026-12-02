@@ -2,6 +2,9 @@
 // Dentro si esplora come gli altri edifici (motore: src/interni.js): reception con Sandokan e il catalogo,
 // bancone di Lola, il Commendatore sul divanetto, pista da ballo, juke-box, il privé e qualche faccia nota.
 // Dal catalogo: più costa, più abbassa lo stress e più esperienza dà. Niente scene: una riga e via.
+// Il privé (porta in fondo alla sala): ingresso 100€ a sera, dentro le quattro ragazze del catalogo con
+// dialoghi tutti loro; si possono invitare a cena (cena + dopocena del catalogo): lo stress va a zero e
+// non sale fino a domani sera. È un interno a parte, «paradiso_prive»: dati PRIVE_* in src/data/vita.js.
 // A volte capita il «tranvione»: perdi tutti i soldi e la reputazione.
 // Testi e prezzi: PARADISO, PARADISO_INTERNO, PARADISO_GENTE, PARADISO_TESTI in src/data/vita.js.
 //
@@ -10,12 +13,13 @@
 //   catalogo()      async: il catalogo di Sandokan
 //   reputazione()   reputazione in paese 0-100 (scende col tranvione)
 // Eventi mandati: paradiso { id, prezzo, tranvione }
-// Stato: s.flags.paradiso = { sera, reputazione, tranvione, visite, geometra }
+// Stato: s.flags.paradiso = { sera, reputazione, tranvione, visite, geometra, prive, cena, noStress }
+//   prive: giorno in cui hai pagato l'ingresso · cena: giorno dell'ultima cena · noStress: ultimo giorno col bonus
 import * as THREE from 'three';
 import * as PIX from './pixel.js';
 import * as SV from './sprite_vita.js';
 import { BUILDINGS } from './map.js';
-import { PARADISO as D, PARADISO_INTERNO, PARADISO_GENTE, PARADISO_TESTI as T, PAESANI } from './data/vita.js';
+import { PARADISO as D, PARADISO_INTERNO, PARADISO_GENTE, PARADISO_TESTI as T, PAESANI, PRIVE_INTERNO, PRIVE_GENTE, PRIVE_TESTI as PT } from './data/vita.js';
 import { ASPETTO } from './data/dialoghi.js';
 import { pick, fill } from './racconto.js';
 
@@ -80,7 +84,6 @@ export class Paradiso {
     ]));
     I.aggancia('paradiso:divano', () => dice('commendatore', pick(T.commendatore)));
     I.aggancia('paradiso:moreno', () => dice('moreno', pick(T.moreno)));
-    I.aggancia('paradiso:svetlana', () => dice('svetlana', pick(T.svetlana)));
     I.aggancia('paradiso:geometra', () => {
       if (this.f.geometra === s.day) return dice('geometra', T.geometra.dopo);
       this.f.geometra = s.day; s.money += T.geometra.soldi; g.audio.sfx('coin');
@@ -93,7 +96,104 @@ export class Paradiso {
       return g.ui.dialog([{ name: 'Pista da ballo', text: P.testo }]);
     });
     I.aggancia('paradiso:jukebox', () => I.jukebox({ testo: T.jukebox.testo, dopo: () => { s.stress = clamp(s.stress - 3, 0, 100); } }));
-    I.aggancia('paradiso:prive', () => g.ui.dialog([{ name: 'Privé', text: T.prive }]));
+    I.aggancia('paradiso:prive', () => this._portaPrive());
+    this._prive();
+  }
+
+  // ---------- Il privé ----------
+  _prive() {
+    const I = this.game.interni, W = this.game.world;
+    I.registra('paradiso_prive', PRIVE_INTERNO);
+    for (const [id, p] of Object.entries(PRIVE_GENTE)) {
+      const key = 'par_' + id;
+      PIX.CHARACTERS[key] ??= p.aspetto;
+      const a = W.actor(PIX.characterFrames(key), { w: p.aspetto.w / 16 * 1.25, h: p.aspetto.h / 16 * 1.25, shadow: 0.35 });
+      const w = I.mondo('paradiso_prive', p.x, p.z);
+      a.group.position.set(w.x, 0, w.z);
+      this.gente.push({ id, key, a, ph: Math.random() * 6, balla: id === 'natasha' });
+      I.aggancia('paradiso_prive:' + id, () => this._ragazza(id));
+    }
+    I.aggancia('paradiso_prive:esci', async () => {
+      await this._passa('paradiso', { x: 15.5, z: 1.4 });
+      this.game.ui.toast(PT.esci);
+    });
+  }
+
+  async _portaPrive() {
+    const g = this.game, s = this.s, f = this.f;
+    const san = (text, choices) => ({ who: 'par_sandokan', name: 'Sandokan, il buttafuori', text, choices });
+    let entra = f.prive === s.day;
+    if (entra) await g.ui.dialog([san(PT.giaPagato)]);
+    else await g.ui.dialog([san(PT.porta, [
+      { label: PT.paga, disabled: s.money < PT.prezzo, fn: () => {
+        s.money -= PT.prezzo; f.prive = s.day; entra = true; g.audio.sfx('coin');
+        return [san(PT.pagato)];
+      } },
+      { label: s.money < PT.prezzo ? `${PT.lascia} (non hai 100€)` : PT.lascia, fn: s.money < PT.prezzo ? () => [san(PT.pocoSoldi)] : null },
+    ])]);
+    if (!entra) return;
+    await this._passa('paradiso_prive', PRIVE_INTERNO.entrata);
+    g.ui.toast(pick(PT.entrata));
+  }
+
+  // da una stanza all'altra del Welcome senza uscire in strada (la porta di fuori resta quella del Welcome)
+  async _passa(id, pos) {
+    const g = this.game, I = g.interni;
+    if (!I?.attivo || g.locked) return;
+    const fuori = I.fuori;
+    g.locked = true;
+    await g.ui.fade(true);
+    I._chiudi();
+    await I.entra(id, { ripristino: true, pos, fuori });
+    await g.ui.fade(false);
+    g.locked = false;
+  }
+
+  _ragazza(id) {
+    const g = this.game, s = this.s, R = PRIVE_GENTE[id];
+    const lei = (text, choices) => ({ who: 'par_' + id, name: R.nome, text, choices });
+    const menu = text => lei(text, [
+      { label: PT.scelte.chiacchiera, fn: () => { s.minutes += 10; s.stress = clamp(s.stress - 2, 0, 100); return [menu(pick(R.chiacchiere))]; } },
+      { label: PT.scelte.complimento, fn: () => [lei(R.complimenti.domanda, R.complimenti.risposte.map(r => ({
+        label: r.t, fn: () => {
+          s.stress = clamp(s.stress + r.stress, 0, 100); s.minutes += 10;
+          g.audio.sfx(r.stress < 0 ? 'coin' : 'bad');
+          return [menu(`${r.r}\n\nStress ${r.stress < 0 ? '−' : '+'}${Math.abs(r.stress)}`)];
+        } })))] },
+      { label: `${PT.scelte.cena} (${this._prezzoCena(id)}€)`, fn: () => this._cena(id, lei) },
+      { label: PT.scelte.ciao, fn: null },
+    ]);
+    return g.ui.dialog([menu(pick(R.saluti))]);
+  }
+
+  _prezzoCena(id) {
+    const c = D.catalogo.find(c => c.id === id);
+    return PRIVE_GENTE[id].cena.prezzo + (c?.prezzo || 0);
+  }
+
+  _cena(id, lei) {
+    const g = this.game, s = this.s, f = this.f, R = PRIVE_GENTE[id];
+    const c = D.catalogo.find(c => c.id === id) || { prezzo: 0, xp: 0 };
+    const v = { nome: R.nome, dove: R.cena.dove, cena: R.cena.prezzo, prestazione: c.prezzo, prezzo: R.cena.prezzo + c.prezzo };
+    if (f.cena === s.day) return [lei(PT.cenaGia)];
+    if (s.money < v.prezzo) return [lei(fill(PT.cenaPoveri, v))];
+    return [{ name: 'Privé', text: fill(PT.cenaDomanda, v), choices: [
+      { label: fill(PT.cenaSi, v), fn: () => {
+        s.money -= v.prezzo; s.minutes += 150; f.cena = s.day; f.sera = s.day; f.visite = (f.visite || 0) + 1;
+        f.noStress = s.day + 1; s.stress = 0; this._stressFermo = 0;
+        if (c.vita) s.health = clamp(s.health + c.vita, 0, s.maxHealth);
+        g._xp(PT.xpCena + (c.xp || 0));
+        g.audio.sfx('level');
+        g.emit('paradiso', { id, prezzo: v.prezzo, tranvione: false, cena: true });
+        return [
+          ...R.cena.testi.map(t => ({ name: `A cena con ${R.nome}`, text: t })),
+          { name: 'Night Welcome', text: PT.dopocena },
+          lei(fill(PT.conto, v)),
+          { name: 'Night Welcome', text: `${PT.bonus}\n\nPagati ${v.prezzo}€ · +${PT.xpCena + (c.xp || 0)} XP${c.vita ? ` · Vita +${c.vita}` : ''}` },
+        ];
+      } },
+      { label: PT.cenaNo, fn: () => [lei(pick(R.saluti))] },
+    ] }];
   }
 
   reputazione() { return this.f.reputazione; }
@@ -105,7 +205,7 @@ export class Paradiso {
   animate(dt) {
     this.t += dt;
     // la gente dentro si muove un po' (respira, balla)
-    for (const p of this.gente) p.a.setFrame((Math.sin(this.t * (p.id === 'moreno' ? 4 : 1.2) + p.ph) > 0.6 ? 1 : 0) + (p.id === 'commendatore' || p.id === 'geometra' ? 3 : 0));
+    for (const p of this.gente) p.a.setFrame((Math.sin(this.t * (p.id === 'moreno' || p.balla ? 4 : 1.2) + p.ph) > 0.6 ? 1 : 0) + (p.id === 'commendatore' || p.id === 'geometra' ? 3 : 0));
     if (!this.neon) return;
     const nf = this.game.vita?.notte() ?? (this._ora() >= 20 ? 1 : 0);
     const flick = this._aperto() ? (Math.sin(this.t * 9) > -0.85 ? 1 : 0.2) : 0.25;
@@ -113,14 +213,27 @@ export class Paradiso {
     this.porta.material.opacity = this._aperto() ? nf * 0.5 : 0;
   }
 
-  // a mezzanotte il Welcome chiude: Sandokan ti accompagna fuori
+  // a mezzanotte il Welcome chiude: Sandokan ti accompagna fuori (anche dal privé)
   update() {
     const I = this.game.interni;
-    if (I?.attivo && I.edificio === 'paradiso' && !this._aperto() && !this._fuori) {
+    this._noStress();
+    if (I?.attivo && (I.edificio === 'paradiso' || I.edificio === 'paradiso_prive') && !this._aperto() && !this._fuori) {
       this._fuori = true;
       this.game.ui.toast('Sandokan: «Si chiude, campione. Fuori.»');
       I.esci().finally(() => { this._fuori = false; });
     }
+  }
+
+  // il bonus della cena: fino a domani sera lo stress può scendere ma non salire
+  noStress() { return this.f.noStress != null && this.s.day <= this.f.noStress; }
+  _noStress() {
+    const s = this.s;
+    if (!this.noStress()) {
+      if (this._stressFermo != null) { this._stressFermo = null; this.game.ui.toast(PT.bonusFinito); }
+      return;
+    }
+    if (this._stressFermo == null || s.stress < this._stressFermo) this._stressFermo = s.stress;
+    if (s.stress > this._stressFermo) s.stress = this._stressFermo;
   }
 
   _bersaglio() {
