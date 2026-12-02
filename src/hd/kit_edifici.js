@@ -20,6 +20,9 @@ export async function caricaKit() {
   } catch { /* senza atlante restano i disegni via codice */ }
 }
 
+// un pezzo del kit così com'è (per esempio una porta da mettere sulla parete di un interno), o null
+export const pezzoKit = nome => S[nome] || null;
+
 // ---------- Ricette ----------
 // Una ricetta dice il muro, il tetto e cosa c'è in facciata. Porta, finestre e cartello si dispongono da soli:
 //   porta: [nome, scala]       sulla porta vera dell'edificio (centro + b.porta, come in src/world.js); null = niente porta

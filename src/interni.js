@@ -31,6 +31,7 @@ import { ramp, tone as hdTono, hash as hdHash } from './hd/kit.js';
 import * as HDO from './hd/oggetti.js';
 import * as HDF from './hd/fogli.js';
 import * as HDI from './hd/interni_atlante.js';
+import { pezzoKit } from './hd/kit_edifici.js';
 import { INTERNI, TESTI, MAIALI_FINTI, PORTE } from './data/interni.js';
 import { DECO } from './data/interni_deco.js';
 import { BUILDINGS, MAP_W, PLACES } from './map.js';
@@ -721,7 +722,8 @@ export class Interni {
       bandiera: 'a:tenda',
       sella: 'd:cesto',
       lavagna: 'w:lavagna',
-      porta: 'a:tenda',
+      // porte vere del kit delle facciate (assets/sprites/kit.png), non più la tenda rossa
+      porta: ed === 'paradiso' ? 'p:night' : 'p:legno',
       buco: 'd:cesto',
       bancone: { officina: 'i:bancoLavoro', tabacchi: 'i:bancoTabacchi', alimentari: 'i:affettatrice', magazzino: 'a:registratore',
         municipio: 'i:accettazione', consorzio: 'i:bancoCassa', kebab: 'i:bancoPizza', 'ranch-frank': 'i:banconeSolo', paradiso: 'a:banconeNeon' }[ed],
@@ -729,7 +731,7 @@ export class Interni {
         : m.merce === 'bottiglie' || !m.merce ? 'i:scaffale'
         : ['ricambi', 'vestiti', 'armi', 'oggetti'].includes(m.merce) ? 'a:scaffaleMerce' : null,
     }[t];
-    if (parete && HDI.spriteInterni(parete) || parete === 'mensolaDeco' || (parete && HDF.foglio(parete))) return parete;
+    if (parete && HDI.spriteInterni(parete) || parete === 'mensolaDeco' || (parete && (HDF.foglio(parete) || pezzoKit(parete)))) return parete;
     // arredi fatti con Canva (tools/fogli/taglia_fogli.py, fogli interni_*.png): vincono sui disegni vecchi
     const nuovo = {
       casa: { letto: 'i:letto2', armadio: 'i:armadio2', libreria: 'i:libreria2', divano: 'i:divano2', scrivania: 'i:scrivania2', comodino: 'i:cassettiera', poltrona: 'i:poltrona' },
@@ -773,7 +775,7 @@ export class Interni {
   _mobileFoglio(m, nome) {
     if (nome === 'nascondi') return new THREE.Group();
     if (nome === 'mensolaDeco') return this._mensolaDeco(m);
-    const src = HDF.foglio(nome) || HDI.spriteInterni(nome);
+    const src = HDF.foglio(nome) || HDI.spriteInterni(nome) || pezzoKit(nome);
     if (!src) return null;
     const { d = 0.1, h = 1 } = m;
     // le piante dei dati sono un vaso stretto: lo sprite è la pianta intera, un po' più larga
@@ -783,6 +785,7 @@ export class Interni {
     if (m.parete) {
       let pw = w, ph = w * asp;
       if (ph > h * 1.3) { ph = h * 1.3; pw = ph / asp; }
+      if (m.tipo === 'porta') { ph = h; pw = ph / asp; }   // la porta alta quanto il suo vano, larga in proporzione
       const p = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), new THREE.MeshLambertMaterial({ map, transparent: true, alphaTest: 0.5 }));
       p.userData.piatto = true;
       p.position.y = (m.y || 0) + h / 2; p.position.z = 0.03;
