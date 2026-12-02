@@ -313,7 +313,10 @@ export class Game {
     const pronta = p => p.stage >= 3 || (CONFIG.growMinutes[p.crop] ?? Infinity) - (p.g || 0) <= tempo;
     let n = 0;
     for (const [k, p] of Object.entries(s.plots)) {
-      if (!p.crop || p.crop === 'grano') continue;
+      if (!p.crop) continue;
+      // il grano conta solo per la trebbiatura (e solo se è già maturo: cresce con le stagioni)
+      if (m.stat === 'trebbiate') { if (p.crop === 'grano' && p.stage >= 3 && falc) n++; continue; }
+      if (p.crop === 'grano') continue;
       const [x, z] = k.split(',').map(Number), area = W.areaAt(x, z);
       const campo = area === 'field', mano = area === orto;
       if (!campo && !mano) continue;
@@ -384,6 +387,36 @@ export class Game {
     const m = MISSIONI[id];
     this.s.mission = { id, n, text: fill(m.testo, { n }), stat: m.stat, deadline: m.scadenza * H, pay: m.paga, progress: 0, done: false, failed: false };
     this.s.missioneIeri = id;   // domani il sorteggio la evita
+  }
+
+  // A missione già in corso le piante possono finire (nutrie, pioggia, raccolte prima, o un salvataggio vecchio):
+  // se ne restano meno di quelle che mancano, la missione si accorcia a quello che si può ancora fare
+  // (paga in proporzione); se non resta niente e non hai fatto niente, il Gigante ne dà un'altra.
+  _adattaMissione() {
+    const s = this.s, m = s.mission, d = MISSIONI[m?.id], C = CAMBIO_MISSIONE;
+    if (!d || d.limite !== 'piante' || m.done || m.failed || s.minutes >= m.deadline) return;
+    const fatto = Math.max(0, (s.today[m.stat] || 0) - (m.base || 0));
+    const rimasti = this.pianteMissione(d, m.deadline);
+    if (fatto + rimasti >= m.n) return;
+    if (fatto + rimasti > 0) {
+      const n = fatto + rimasti;
+      m.pay = Math.max(1, Math.round(m.pay * n / m.n)); m.n = n; m.text = fill(d.testo, { n });
+      this.ui.toast(fill(pick(C.accorciata), { n }), 'bad');
+      this.emit('missioneAdattata', { id: m.id, n });
+      return;
+    }
+    // niente fatto e niente da fare: un altro lavoro che si fa in tempo (le scadenze sono ore fisse)
+    const tempo = id => MISSIONI[id].scadenza * H > s.minutes + 2 * H;
+    const scelte = Object.keys(MISSIONI).filter(id => id !== m.id && tempo(id) && this.missioneFattibile(id));
+    if (!scelte.length) { m.done = true; m.pay = 0; this.ui.toast(C.annullata, 'bad'); this.emit('missioneAdattata', { id: m.id, n: 0 }); return; }
+    const id = this._sorteggia([m.id, ...Object.keys(MISSIONI).filter(k => !scelte.includes(k))]);
+    const t = clamp((s.day - 1) / 6, 0, 1), nd = MISSIONI[id], ieri = s.missioneIeri, rec = m.recupero;
+    this._newMission(id, this._quantita(id, Math.round(nd.quantita[0] + (nd.quantita[1] - nd.quantita[0]) * t)));
+    s.missioneIeri = ieri;
+    s.mission.base = s.today[s.mission.stat] || 0;
+    if (rec) { s.mission.pay = Math.round(s.mission.pay * MISSIONE_RECUPERO.paga); }
+    this.ui.toast(fill(pick(C.sostituita), { missione: s.mission.text }), 'bad');
+    this.emit('missioneAdattata', { id, n: s.mission.n });
   }
 
   // «Chiedi un altro lavoro»: una volta al giorno, la missione in corso cambia con un'altra fattibile
@@ -520,7 +553,8 @@ export class Game {
   }
 
   _checkMission() {
-    const m = this.s.mission; if (!m || m.done || m.failed) return;
+    let m = this.s.mission; if (!m || m.done || m.failed) return;
+    if (this.s.minutes - (this._adattataAlle ?? -Infinity) >= 10 || this.s.minutes < this._adattataAlle) { this._adattataAlle = this.s.minutes; this._adattaMissione(); m = this.s.mission; if (!m || m.done) return; }
     const d = MISSIONI[m.id];
     m.progress = Math.max(0, (this.s.today[m.stat] || 0) - (m.base || 0));
     if (m.progress >= m.n) {
