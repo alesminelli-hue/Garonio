@@ -50,7 +50,10 @@ if (window.ResizeObserver) new ResizeObserver(() => resize()).observe(canvas);
 
 const audio = new Audio();
 const ui = new UI(audio);
-await Promise.all([loadGaronio(), loadPersonaggi(), caricaFogli(), caricaEsterni(), caricaInterni(), caricaKit(), caricaPannelli(), caricaNemici(), caricaModelli()]);
+await Promise.all([loadGaronio(), loadPersonaggi(), caricaFogli(), caricaEsterni(), caricaKit(), caricaPannelli(), caricaModelli()]);
+// interni e nemici non servono per la prima schermata: si caricano in sottofondo, e chi li usa li aspetta
+// (Interni.entra, Combat.start); così l'avvio non deve scaricarli e decodificarli prima di partire
+setTimeout(() => { caricaInterni(); caricaNemici(); }, 0);
 const world = new World(scene);
 world.build();
 const game = new Game(world, ui, audio);
@@ -216,7 +219,7 @@ $('btn-load').hidden = !hasSave();
 $('btn-load').addEventListener('click', () => slotTitolo('carica'));
 // caricamento chiesto dal menu in partita (la pagina si ricarica e riparte da quello slot)
 { const r = Salvataggi.richiesta(); if (r) begin(r); }
-avviaApp(); // versione app: offline, installazione, salvataggi permanenti (src/app.js)
+avviaApp({ inGioco: () => started, avvisa: t => ui.toast(t) }); // versione app: offline, installazione, salvataggi permanenti (src/app.js)
 
 // ---------- Ciclo ----------
 const clock = new THREE.Clock();

@@ -436,6 +436,8 @@ export class Interni {
     if (!def) return false;
     const g = this.game;
     if (this.attivo || (g.locked && !opts.ripristino)) return true;
+    await HDI.caricaInterni();   // l'atlante degli interni si carica in sottofondo dopo l'avvio (src/main.js)
+    if (this.attivo) return true;
     if (opts.ripristino && id === 'bar' && g.bar?.bandito?.()) { this.st.dentro = null; g.player.group.position.set(PLACES.spawn.x, 0, PLACES.spawn.z); return true; }
     if (!opts.ripristino) {
       if (def.orari) {

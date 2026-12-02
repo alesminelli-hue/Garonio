@@ -1,11 +1,14 @@
 // Sprite degli interni fatti con Canva (tools/interni/taglia_interni.py, assets/sprites/interni.png):
 // caselle ripetibili di pavimenti (pav:) e pareti (par:), oggetti da parete (w:) e soprammobili (d:).
-// L'atlante si carica all'avvio (src/main.js); se manca, gli interni tornano ai disegni via codice.
+// L'atlante non blocca l'avvio: main.js lo chiede in sottofondo appena il gioco parte e Interni.entra() lo aspetta
+// (una volta sola). Se manca, gli interni tornano ai disegni via codice.
 import { INTERNI_SPRITE, INTERNI_FILE } from '../data/sprite_interni.js';
 
 const S = {};
+let caricamento = null;
 
-export async function caricaInterni() {
+export const caricaInterni = () => caricamento || (caricamento = carica());
+async function carica() {
   try {
     const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = INTERNI_FILE; });
     for (const [nome, [x, y, w, h]] of Object.entries(INTERNI_SPRITE)) {

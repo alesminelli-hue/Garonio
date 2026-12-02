@@ -19,7 +19,7 @@
 import * as PIX from './pixel.js';
 import * as HDA from './hd/animali.js';
 import * as HDB from './hd/bestiario.js';
-import { fotogrammiNemico } from './hd/nemici.js';
+import { fotogrammiNemico, caricaNemici } from './hd/nemici.js';
 import { MOSSE_ARMI, MOSSE_GARONIO, NEMICI_PICCOLI, OGGETTI } from './data/armi.js';
 import { NEMICI, DIFFICOLTA, livelloNemico, scalaNemico, statBoss } from './data/nemici.js';
 import { LIVELLI } from './data/progressione.js';
@@ -196,6 +196,7 @@ export class Combat {
     if (this.active) return 'flee';
     const { game } = this;
     this.active = true; game.locked = true;
+    await caricaNemici();   // l'atlante dei nemici si carica in sottofondo dopo l'avvio (src/main.js)
     this._build();
     this.place = place; this.canFlee = canFlee; this.round = 1; this.script = script; this.heroFirst = heroFirst;
     this.inMezzo = inMezzo ?? !!game.vehicles?.driving;     // arrivato col mezzo: si può usare il clacson
