@@ -75,23 +75,27 @@ export class UI {
 
   _missioni(s, mission) {
     const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-    // ordini del Gigante: sempre a vista, nella metà destra del riquadro della stagione
+    // lo slot missioni accanto alla stagione: gli ordini del Gigante, o la missione fissata dal registro (📌 nel menu J)
+    const ora = performance.now(), giro = ora - (this._mT || 0) >= 400;   // i lavoretti si guardano un paio di volte al secondo
+    if (giro) { this._mT = ora; this._lavori = (this.lavori?.() || []); }
+    const lavori = this._lavori || [];
+    const fissa = s.missioneFissa && lavori.find(q => q.id === s.missioneFissa);
     const o = $('ordini');
     if (o) {
-      let html;
-      if (mission) {
+      let html, ok = false, ko = false;
+      if (fissa) {
+        const st = fissa.stato === 'pronta' ? '💰 da ritirare' : fissa.n > 1 ? `${Math.min(fissa.progresso, fissa.n)}/${fissa.n}` : 'in corso';
+        html = `<span class="or-t">📌 ${esc(fissa.def.titolo)}</span><em>${st}</em>`; ok = fissa.stato === 'pronta';
+      } else if (mission) {
         const dl = `${String(Math.floor(mission.deadline / 60)).padStart(2, '0')}:00`;
         const st = mission.done ? '✅ fatta' : mission.failed ? '❌ fallita' : `${Math.min(mission.progress, mission.n)}/${mission.n} · entro le ${dl}`;
-        html = `<span class="or-t">📋 ${esc(mission.text)}</span><em>${st}</em>`;
-      } else html = '<span class="or-t">😴 Oggi niente ordini</span>';
+        html = `<span class="or-t">📋 ${esc(mission.text)}</span><em>${st}</em>`; ok = !!mission.done; ko = !!mission.failed;
+      } else html = '<span class="or-t">😴 Oggi niente ordini</span><em>📌 fissa un lavoretto dal menu</em>';
       this._set('ordini', 'html', html);
-      o.classList.toggle('done', !!mission?.done);
-      o.classList.toggle('failed', !!mission?.failed);
+      o.classList.toggle('done', ok);
+      o.classList.toggle('failed', ko);
     }
-    const ora = performance.now();
-    if (ora - (this._mT || 0) < 400) return;   // i lavoretti si guardano un paio di volte al secondo
-    this._mT = ora;
-    const lavori = (this.lavori?.() || []);
+    if (!giro) return;
     // un «!» sul pulsante quando arriva un lavoretto nuovo o uno è pronto da ritirare
     const chiave = lavori.map(q => q.id + q.stato).join('|');
     if (this._mChiave !== undefined && chiave !== this._mChiave && lavori.length && !this.missioniAperte) this._badgeMissioni(true);
