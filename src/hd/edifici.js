@@ -564,7 +564,7 @@ export function pizzeria() {
   tettoCoppi(d, 0, 0, W, 27, '#b8432e');
   intonaco(d, mx, my, mw, hM, '#f0d8a8', 27, 1);
   ombraGronda(d, mx, my, mw);
-  insegna(d, mx + (mw >> 1), my + 3, 'BELLA SUNPORT', '#2a7a3a');
+  insegna(d, mx + (mw >> 1), my + 3, 'BELLA NAPOLI', '#2a7a3a');
   tenda(d, mx + 4, my + 14, mw - 8, '#c8302a');
   // vetrina col forno acceso
   vetrina(d, mx + 8, my + 26, 34, 14, [[4, 4, 12, 9, '#6a3a22'], [7, 7, 6, 5, '#ff9a30'], [8, 8, 4, 3, '#ffe060'], [21, 6, 8, 2, '#f4f0e4'], [20, 8, 10, 1, '#d84a3a']]);

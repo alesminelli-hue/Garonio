@@ -252,7 +252,7 @@ export const BOSS = {
 
   // ---------- PIZZERIA ----------
   critico: {
-    nome: 'Forchetta d\'Oro, il critico', lv: 13, zona: 'Pizzeria Bella Sunport', icona: '🍴',
+    nome: 'Forchetta d\'Oro, il critico', lv: 13, zona: 'Pizzeria Bella Napoli', icona: '🍴',
     da: 'gennaro', titolo: 'La recensione maledetta', requisiti: { livello: 10 },
     offerta: "Uè Garonio. Sta venendo il critico «Forchetta d'Oro». Una stella a tutti, e le pizzerie chiudono. Stasera viene da me. Se gli fai cambiare idea... con le maniere forti... io ti faccio la pizza gratis a vita. Quasi a vita.",
     accetta: 'Gli faccio cambiare idea', grazie: "Cinque stelle! CINQUE! Il quadro del vulcano di Sunport ha pianto. Tieni, pizza per tutto l'inverno. E quella forchetta d'oro, appendila al muro. O usala.",
@@ -624,10 +624,10 @@ export const BOSS = {
   },
 };
 
-// ---------- Bella Sunport: la pizza non pagata (non è una missione: parte se scappi senza pagare) ----------
+// ---------- Bella Napoli: la pizza non pagata (non è una missione: parte se scappi senza pagare) ----------
 // Gennaro è livello 30: durissimo. Si può rifare ogni volta che scappi; il bottino grosso solo la prima volta.
 BOSS.gennaro = {
-  nome: 'Gennaro furioso', lv: 30, zona: 'Pizzeria Bella Sunport', icona: '🍕', senzaMissione: true,
+  nome: 'Gennaro furioso', lv: 30, zona: 'Pizzeria Bella Napoli', icona: '🍕', senzaMissione: true,
   titolo: 'La pizza non pagata',
   tana: { luogo: 'paese' },
   fuga: [
@@ -636,7 +636,7 @@ BOSS.gennaro = {
     { testo: "Garonio è fuori. Respira. Ce l'ha fatta. Poi sente dei passi pesanti, e l'odore di forno a legna che si avvicina." },
   ],
   descr: [
-    { testo: "Gennaro esce dalla Bella Sunport con la pala del forno in mano e il grembiule ancora infarinato. Ha gli occhi del vulcano di Sunport in eruzione." },
+    { testo: "Gennaro esce dalla Bella Napoli con la pala del forno in mano e il grembiule ancora infarinato. Ha gli occhi del vulcano di Sunport in eruzione." },
     { chi: 'gennaro', nome: 'Gennaro', testo: "Tu hai mangiato 'na margherita mia e te ne vai accussì? Mo' t'insegno io 'a creanza!" },
   ],
   intro: "Gennaro fa roteare la pala del forno. Non è più il Gennaro che canta.",
@@ -662,7 +662,7 @@ BOSS.gennaro = {
   ],
   vittoriaRipeti: [{ chi: 'gennaro', nome: 'Gennaro', testo: "N'ata vota?! Va bene, va bene, hai vinto tu. Ma 'o conto t'o segno 'ncopp' 'o muro!" }],
   sconfitta: "Gennaro trascina Garonio dentro per un orecchio e gli fa pagare il doppio. Tutta la piazza ha visto.",
-  scappato: "Garonio scappa più veloce di Gennaro. Ma Gennaro non dimentica: alla Bella Sunport adesso c'è un conto in sospeso.",
+  scappato: "Garonio scappa più veloce di Gennaro. Ma Gennaro non dimentica: alla Bella Napoli adesso c'è un conto in sospeso.",
   debito: { prezzo: 16, paga: '💶 Paga il conto in sospeso ({prezzo}€)', pagato: "Bravo guagliò. Mo' sì che ragioniamo. Che te porto?", sfida: '⚔️ «Il conto? Vieni a prendertelo!»', saluto: "Tu! Tu tieni 'nu conto aperto cu' me. {prezzo} euro, o fore se ne parla." },
 };
 
