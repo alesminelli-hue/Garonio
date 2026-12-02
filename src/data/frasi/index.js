@@ -3,5 +3,7 @@
 import { FRASI_PERSONAGGI } from '../frasi_personaggi.js';
 import { FRASI_CASA_BAR } from './casa_bar.js';
 import { FRASI_PAESE } from './paese.js';
+import { FRASI_CHIESA_SALUTE } from './chiesa_salute.js';
+import { FRASI_CIBO_NOTTE } from './cibo_notte.js';
 
-export const FRASI_TUTTE = { ...FRASI_PERSONAGGI, ...FRASI_CASA_BAR, ...FRASI_PAESE };
+export const FRASI_TUTTE = { ...FRASI_PERSONAGGI, ...FRASI_CASA_BAR, ...FRASI_PAESE, ...FRASI_CHIESA_SALUTE, ...FRASI_CIBO_NOTTE };
