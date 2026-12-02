@@ -211,7 +211,7 @@ export const MISSIONI = {
 Object.assign(MISSIONI, {
   trebbia: {
     testo: "Trebbia {n} zolle di grano col trattore verde",
-    stat: 'trebbiate', quantita: [20, 45], scadenza: 19, paga: 40, xp: 15, peso: 3, stagione: 'estate', serveAttrezzo: 'falciatrice',
+    stat: 'trebbiate', quantita: [20, 45], scadenza: 19, paga: 40, xp: 15, peso: 3, stagione: 'estate', serveAttrezzo: 'falciatrice', servePiante: 10, limite: 'piante',
     stressFallimento: 30,
     richieste: [
       "Il grano è giallo come i denti di Zeno. Si trebbia! {n} zolle entro le {ora}.",
@@ -346,6 +346,17 @@ export const CAMBIO_MISSIONE = {
   etichetta: '🔄 Chiedi un altro lavoro (fiducia −3)',
   giaCambiata: "Hai già cambiato lavoro una volta. Oggi ti tieni questo, e zitto.",
   nessuna: "Altri lavori? Per oggi c'è solo questo. Il resto lo fa la natura. O io.",
+  // durante la giornata le piante della missione possono finire (nutrie, pioggia, raccolte prima):
+  // la missione si accorcia a quello che resta, o se non resta niente il Gigante ne dà un'altra
+  accorciata: [
+    "📱 Gigante: «Ho visto il campo. Non ce n'è più abbastanza: bastano {n}. Paga ridotta, ovvio.»",
+    "📱 Gigante: «Le nutrie si sono mangiate il resto. Fanne {n} e siamo pari.»",
+  ],
+  sostituita: [
+    "📱 Gigante: «Lì non c'è più niente da fare. Cambio programma: {missione}.»",
+    "📱 Gigante: «Lascia perdere, è finito tutto. Allora: {missione}.»",
+  ],
+  annullata: "📱 Gigante: «Non c'è più niente da fare e non ho altro per te. Per oggi sei libero. Non abituarti.»",
   risposte: [
     "Non ti va? Neanche a me andava di farti, eppure eccoti. Va bene, cambiamo: {missione}.",
     "Il principino sceglie il lavoro. Segno tutto, Garonio. Allora: {missione}.",

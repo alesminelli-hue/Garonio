@@ -293,11 +293,14 @@ export class Negozio {
       const v = o.vendita ?? (o.prezzo ? Math.max(1, Math.round(o.prezzo * NEGOZIO.rivendita)) : 0);
       if (!v || this._serveAMissione(id)) continue;
       const pr = Math.round(v * (1 + p.bonus('vendite')));
-      out.push({ label: `${o.icona} ${o.nome} ×${n} · ${pr}€ l'uno`, fn: () => {
-        p.togliOggetto(id); s.money += pr; this.game.audio.sfx('coin');
-        this.game.emit('venduto', { tot: pr });
-        return [this._reparto('vendi', fill(pick(FRASI.venduto), { prezzo: pr }))];
-      } });
+      // uno solo: si vende subito; di più: si sceglie quanti (prima si vendevano uno alla volta)
+      const vendi = k => () => {
+        if (!p.togliOggetto(id, k)) return [this._reparto('vendi')];
+        const tot = pr * k; s.money += tot; this.game.audio.sfx('coin');
+        this.game.emit('venduto', { tot });
+        return [this._reparto('vendi', fill(pick(FRASI.venduto), { prezzo: tot }))];
+      };
+      out.push({ label: `${o.icona} ${o.nome} ×${n} · ${pr}€ l'uno`, fn: n === 1 ? vendi(1) : () => [this._quanti(o, n, pr, vendi)] });
     }
     for (const id of s.prog.armi) {
       const a = ARMI[id];
@@ -311,6 +314,13 @@ export class Negozio {
     }
     if (!out.length) out.push({ label: 'Non hai niente che gli interessi', disabled: true, fn: null });
     return out;
+  }
+  // quanti pezzi vendere: 1, 5, 10, metà, tutti (senza doppioni), con il totale in euro
+  _quanti(o, n, pr, vendi) {
+    const qt = [...new Set([1, 5, 10, Math.floor(n / 2), n])].filter(k => k >= 1 && k <= n).sort((a, b) => a - b);
+    const choices = qt.map(k => ({ label: k === n ? `Tutti (${k}) · ${pr * k}€` : `Vendine ${k} · ${pr * k}€`, fn: vendi(k) }));
+    choices.push({ label: 'Indietro', fn: () => [this._reparto('vendi')] });
+    return this._page(`${o.icona} ${o.nome}: ne hai ${n}, ${pr}€ l'uno. Quanti ne vendi?`, choices);
   }
   _serveAMissione(id) {
     return this.game.quests.attive().some(q => q.def.obiettivo.consegna?.[id]);
