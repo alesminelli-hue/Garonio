@@ -148,6 +148,9 @@ export const FRASI_CIBO_NOTTE = {
       { t: "In inverno la piastra è il posto più caldo della piazza. La Vigilessa passa e si scalda le mani. Mi fa la multa dopo. Per correttezza.", stagione: 'inverno' },
       { t: "Amico, sei arrabbiato. Si vede. Ti faccio il kebab della calma: niente piccante, tanta salsa bianca, e un consiglio: non rispondere a tuo padre.", stress: '>70' },
       { t: "Sei senza soldi, amico? Mangia. Paghi domani. Il kebab non si nega a nessuno dopo mezzanotte. Prima di mezzanotte sì.", soldi: '<10' },
+      "Amico, la Vigilessa mi ha fatto la multa perché il fumo della piastra «invade la piazza». Le ho dato un kebab. Ha annullato la multa. Ha mangiato il kebab. Poi ha rifatto la multa. Per coerenza.",
+      "Il Gennaro della pizzeria e io siamo rivali. Di giorno. Di notte, quando chiude, viene a mangiare qui. Dice che è «per studiare la concorrenza». Studia tre kebab a sera.",
+      "Amico, il segreto per non stare male dopo il kebab? Mangiarne un altro. Lo dice la scienza. Cioè, lo dico io. Ma io ho vent'anni di esperienza.",
     ],
     storie: [
       [
