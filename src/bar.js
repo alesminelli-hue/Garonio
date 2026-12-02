@@ -24,6 +24,8 @@ import { ARMI_BAR, ARMI, AFFILATURA } from './data/armi.js';
 import { pick, fill } from './racconto.js';
 
 const H = 60;
+// reputazione in paese dopo una rissa al bar: chi vince se ne parla bene, chi perde o scappa fa ridere il paese
+export const REPUTAZIONE_RISSA = { vinta: 3, persa: -3, fuga: -2 };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const metro = v => { const n = Math.round(clamp(v, 0, 100) / 10); return '█'.repeat(n) + '░'.repeat(10 - n); };
@@ -124,6 +126,12 @@ export class Bar {
     st.rispetto ??= B.rispettoIniziale;
     st.risse ??= [];
     st.bandoFino ??= 0;
+    // le altre risse al bar (clienti ostili, senza scelta dell'arma): reputazione con un avviso
+    this.game.on('combattimento', ({ esito, place }) => {
+      if (place !== 'bar' || this._inRissa) return;
+      const riga = this._repRissa(esito);
+      if (riga) this.game.ui.toast(`🏘️${riga.replace(' · ', ' ')}`, esito === 'win' ? 'good' : 'bad');
+    });
     st.caffeRe ??= 0;
     st.storie ??= {};
     for (const id of Object.keys(B.avventori)) st.storie[id] ??= { passo: 0, giorno: 0, bevute: 0 };
@@ -216,6 +224,14 @@ export class Bar {
     if (sto.passo >= a.incontri.length) return 'storia finita';
     if (sto.giorno === this.s.day) return 'domani il prossimo incontro';
     return `incontro ${sto.passo + 1}/${a.incontri.length}`;
+  }
+
+  // reputazione in paese per come è finita la rissa: restituisce la riga da aggiungere al testo
+  _repRissa(res) {
+    const d = REPUTAZIONE_RISSA[res === 'win' ? 'vinta' : res === 'lose' ? 'persa' : 'fuga'];
+    const p = this.game.paradiso; if (!p?.cambiaReputazione) return '';
+    const prima = p.reputazione() ?? 50, dopo = p.cambiaReputazione(d);
+    return dopo === prima ? '' : ` · Reputazione in paese ${dopo > prima ? '+' : ''}${dopo - prima}`;
   }
 
   // ---------- Scelte da mettere nei menu ----------
@@ -423,7 +439,7 @@ export class Bar {
     await g.ui.dialog([{ name: 'Rissa!', text: B.rissa.scegliArma, choices }]);
     if (aParole && Math.random() < 0.5 + P.bonus('rispostaATono')) {
       this.cambiaRispetto(B.rispetto.vittoriaParole);
-      await g.ui.dialog([{ text: `Garonio parla piano, guarda negli occhi, appoggia una mano sulla spalla. ${a?.nome || 'L\'avventore'} si risiede. Rissa vinta senza un pugno. Rispetto +${B.rispetto.vittoriaParole}` }]);
+      await g.ui.dialog([{ text: `Garonio parla piano, guarda negli occhi, appoggia una mano sulla spalla. ${a?.nome || 'L\'avventore'} si risiede. Rissa vinta senza un pugno. Rispetto +${B.rispetto.vittoriaParole}${this._repRissa('win')}` }]);
       return 'win';
     }
     const w = ARMI_BAR[arma];
@@ -437,8 +453,9 @@ export class Bar {
       const nomi = (nemici || [nemico]).map(n => ENEMIES[n]?.name || n);
       const intro = piazza ? `Tutti fuori, in piazza! ${nomi[0]} si toglie la giacca. Garonio impugna: ${w.nome.toLowerCase()}.`
         : `${nomi[0]} si piazza davanti a Garonio. Garonio impugna: ${w.nome.toLowerCase()}.`;
+      this._inRissa = true;
       res = await g.combat.start({ enemies: nemici || [nemico], place: piazza ? 'piazza' : 'bar', intro });
-    } finally { delete P.atk; }
+    } finally { delete P.atk; this._inRissa = false; }
     const pages = [];
     if (res === 'win') {
       const r = Math.round(B.rispetto.rissaVinta * (1 + (w.rispetto || 0)));
@@ -449,6 +466,7 @@ export class Bar {
     } else {
       const r = B.rispetto.fuga; this.cambiaRispetto(-r); pages.push({ text: fill(B.rissa.fuga, { r }) });
     }
+    pages[pages.length - 1].text += this._repRissa(res);
     const loredana = this._contaRissa();
     if (loredana) pages.push({ who: 'barista', name: 'Loredana', text: loredana.testo });
     g.audio.setScene('bar');
