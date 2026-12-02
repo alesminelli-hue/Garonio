@@ -22,6 +22,7 @@ import { BUILDINGS } from './map.js';
 import { PARADISO as D, PARADISO_INTERNO, PARADISO_GENTE, PARADISO_TESTI as T, PAESANI, PRIVE_INTERNO, PRIVE_GENTE, PRIVE_TESTI as PT } from './data/vita.js';
 import { ASPETTO } from './data/dialoghi.js';
 import { pick, fill } from './racconto.js';
+import { PRIVE_FILE, PRIVE_SPRITE } from './data/sprite_prive.js';
 
 const H = 60;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -110,13 +111,45 @@ export class Paradiso {
       const a = W.actor(PIX.characterFrames(key), { w: p.aspetto.w / 16 * 1.25, h: p.aspetto.h / 16 * 1.25, shadow: 0.35 });
       const w = I.mondo('paradiso_prive', p.x, p.z);
       a.group.position.set(w.x, 0, w.z);
-      this.gente.push({ id, key, a, ph: Math.random() * 6, balla: id === 'natasha' });
+      this.gente.push({ id, key, a, ph: Math.random() * 6, balla: id === 'natasha', w });
       I.aggancia('paradiso_prive:' + id, () => this._ragazza(id));
     }
+    this._spriteRagazze();
     I.aggancia('paradiso_prive:esci', async () => {
       await this._passa('paradiso', { x: 15.5, z: 1.4 });
       this.game.ui.toast(PT.esci);
     });
+  }
+
+  // i disegni delle ragazze (assets/sprites/prive.png, tools/taglia_prive.py): più pose, che si alternano.
+  // Finché non sono caricati restano gli sprite ricolorati dei PRIVE_GENTE.
+  _spriteRagazze() {
+    const img = new Image();
+    img.onload = () => {
+      const W = this.game.world;
+      for (const p of this.gente) {
+        const pose = Object.keys(PRIVE_SPRITE).filter(n => n.startsWith(p.id + '_')).sort().map(n => PRIVE_SPRITE[n]);
+        if (!pose.length) continue;
+        const cw = Math.max(...pose.map(q => q[2])), ch = Math.max(...pose.map(q => q[3]));
+        const tele = pose.map(([x, y, w, h]) => {
+          const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+          c.getContext('2d').drawImage(img, x, y, w, h, Math.round((cw - w) / 2), ch - h, w, h);
+          return c;
+        });
+        // ritratto nei dialoghi: dalla posa da ferma
+        const sola = document.createElement('canvas'); sola.width = pose[0][2]; sola.height = pose[0][3];
+        sola.getContext('2d').drawImage(img, pose[0][0], pose[0][1], pose[0][2], pose[0][3], 0, 0, pose[0][2], pose[0][3]);
+        PIX.registraSprite('prive_' + p.id, sola, 1, p.key);
+        const asp = PIX.CHARACTERS[p.key];
+        if (asp) { asp.sprite = 'prive_' + p.id; delete asp.ricolora; delete asp._h0; }
+        const h = 23 / 16 * 1.3;
+        const a = W.actor(tele, { w: h * cw / ch, h, shadow: 0.35 });
+        a.group.position.copy(p.a.group.position);
+        p.a.remove(); p.a = a; p.pose = tele.length;
+      }
+    };
+    img.onerror = () => {};
+    img.src = PRIVE_FILE;
   }
 
   async _portaPrive() {
@@ -205,7 +238,8 @@ export class Paradiso {
   animate(dt) {
     this.t += dt;
     // la gente dentro si muove un po' (respira, balla)
-    for (const p of this.gente) p.a.setFrame((Math.sin(this.t * (p.id === 'moreno' || p.balla ? 4 : 1.2) + p.ph) > 0.6 ? 1 : 0) + (p.id === 'commendatore' || p.id === 'geometra' ? 3 : 0));
+    for (const p of this.gente) if (p.pose) p.a.setFrame(p.balla ? Math.floor(this.t * 0.8 + p.ph) % p.pose : Math.sin(this.t * 0.9 + p.ph) > 0.5 ? 1 : 0);
+    else p.a.setFrame((Math.sin(this.t * (p.id === 'moreno' || p.balla ? 4 : 1.2) + p.ph) > 0.6 ? 1 : 0) + (p.id === 'commendatore' || p.id === 'geometra' ? 3 : 0));
     if (!this.neon) return;
     const nf = this.game.vita?.notte() ?? (this._ora() >= 20 ? 1 : 0);
     const flick = this._aperto() ? (Math.sin(this.t * 9) > -0.85 ? 1 : 0.2) : 0.25;
