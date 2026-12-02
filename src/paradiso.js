@@ -11,7 +11,7 @@
 // API (game.paradiso):
 //   apri()          async: entra (o, se chiuso, il cartello sulla porta)
 //   catalogo()      async: il catalogo di Sandokan
-//   reputazione()   reputazione in paese 0-100 (scende col tranvione)
+//   reputazione()   reputazione in paese 0-100 (scende col tranvione, sale battendo bestie e boss leggendari)
 // Eventi mandati: paradiso { id, prezzo, tranvione }
 // Stato: s.flags.paradiso = { sera, reputazione, tranvione, visite, geometra, prive, cena, noStress }
 //   prive: giorno in cui hai pagato l'ingresso · cena: giorno dell'ultima cena · noStress: ultimo giorno col bonus
@@ -25,6 +25,9 @@ import { pick, fill } from './racconto.js';
 import { PRIVE_FILE, PRIVE_SPRITE } from './data/sprite_prive.js';
 
 const H = 60;
+// reputazione in paese per le vittorie leggendarie: un re delle bestie (src/bestie.js, una volta per re)
+// e un boss nella sfida leggendaria dell'endgame (src/boss.js, a ogni vittoria)
+export const REPUTAZIONE_LEGGENDA = { bestia: 10, boss: 5 };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 export class Paradiso {
@@ -41,6 +44,12 @@ export class Paradiso {
     this.s.flags.paradiso ??= {};
     const f = this.f;
     f.reputazione ??= 50; f.visite ??= 0;
+    const leggenda = (d, motivo) => {
+      const prima = this.f.reputazione ?? 50, dopo = this.cambiaReputazione(d);
+      if (dopo > prima) this.game.ui.toast(`🏘️ Reputazione in paese +${dopo - prima}: ${motivo}`, 'good');
+    };
+    this.game.on('bestiaSconfitta', () => leggenda(REPUTAZIONE_LEGGENDA.bestia, 'in paese non si parla d\'altro'));
+    this.game.on('bossSconfitto', ({ leggenda: l }) => { if (l) leggenda(REPUTAZIONE_LEGGENDA.boss, 'hai battuto un boss leggendario'); });
     this.game.bersagli.push(() => this._bersaglio());
     // insegna al neon: alone rosa che lampeggia la sera
     const b = BUILDINGS.find(b => b.id === 'paradiso');
