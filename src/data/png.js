@@ -114,7 +114,7 @@ export const PNG = {
   },
   zeno: {
     nome: 'Zeno il meccanico', ruolo: 'Scorbutico, ripara i mezzi e spesso ti frega.',
-    posti: [{ ore: [7, 19], interno: 'meccanico', x: 2.2, z: 1.05 }],   // dietro al bancone della sua officina in paese («Da Zeno»)
+    posti: [{ ore: [7, 19], interno: 'meccanico', x: 3.4, z: 2.75 }],   // davanti al bancone della sua officina in paese («Da Zeno»)
     aspetto: { sprite: 'meccanico', w: 17, h: 24, skin: '#d9a27a', hair: '#4a4a4a', hairStyle: 'flat', shirt: '#5a6a7a', overalls: '#2a3a5a', pants: '#2a3a5a', boots: '#1a1a1a', mustache: '#3a3a3a', eyes: 'angry' },
     amicizia: [-50, 50, -5],
     saluti: [
@@ -140,7 +140,7 @@ export const PNG = {
   bubetto: {
     nome: 'Il Bubetto', ruolo: 'Magazzino di tutto: vestiti, armi, manuali. Dà missioni secondarie.',
     // la mattina presto vende dal furgone in piazza, poi apre il magazzino
-    posti: [{ ore: [7, 9], x: 7.6, z: 51.4 }, { ore: [9, 20], interno: 'magazzino', x: 7.0, z: 1.35 }],
+    posti: [{ ore: [7, 9], x: 7.6, z: 51.4 }, { ore: [9, 20], interno: 'magazzino', x: 9.25, z: 2.3 }],
     aspetto: { sprite: 'hippie', w: 17, h: 24, skin: '#f0c098', hair: '#c88a3a', hairStyle: 'messy', hat: '#2a5a3a', shirt: '#e0c050', pants: '#6a4a2a', boots: '#3a2a1a', belly: true, eyes: 'normal' },
     amicizia: [-50, 50, 0],
     saluti: [

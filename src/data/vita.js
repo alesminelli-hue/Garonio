@@ -333,8 +333,8 @@ export const PARADISO_INTERNO = {
 // personaggi dentro (coordinate locali della stanza) e cosa dicono.
 // Madame Svetlana e le altre ragazze del catalogo stanno nel privé (PRIVE_GENTE, più sotto).
 export const PARADISO_GENTE = {
-  sandokan: { nome: 'Sandokan, il buttafuori', x: 2.5, z: 1.2, aspetto: { sprite: 'bodyguard', w: 20, h: 28, skin: '#d9a27a', hair: '#1a1a1a', hairStyle: 'bald', shirt: '#1a1a24', pants: '#1a1a24', boots: '#0a0a0a', beard: '#1a1a1a', tie: '#c0242c', belly: true, eyes: 'angry' } },
-  lola: { nome: 'Lola, la barista', x: 9, z: 1.2, aspetto: { sprite: 'cameriera_vassoio', w: 15, h: 23, skin: '#f0c0a0', hair: '#1a1a2a', hairStyle: 'long', shirt: '#c83a8a', pants: '#1a1a2a', boots: '#2a1a2a', eyes: 'normal' } },
+  sandokan: { nome: 'Sandokan, il buttafuori', x: 4.55, z: 2.0, aspetto: { sprite: 'bodyguard', w: 20, h: 28, skin: '#d9a27a', hair: '#1a1a1a', hairStyle: 'bald', shirt: '#1a1a24', pants: '#1a1a24', boots: '#0a0a0a', beard: '#1a1a1a', tie: '#c0242c', belly: true, eyes: 'angry' } },
+  lola: { nome: 'Lola, la barista', x: 11.55, z: 2.0, aspetto: { sprite: 'cameriera_vassoio', w: 15, h: 23, skin: '#f0c0a0', hair: '#1a1a2a', hairStyle: 'long', shirt: '#c83a8a', pants: '#1a1a2a', boots: '#2a1a2a', eyes: 'normal' } },
   commendatore: { nome: 'Il Commendatore', x: 13.5, z: 1.7, aspetto: { sprite: 'commendatore', w: 17, h: 24, skin: '#e8b48a', hair: '#e0e0e0', hairStyle: 'grey', shirt: '#f4f4f4', pants: '#3a3a4a', boots: '#1a1a1a', tie: '#3a3aa8', mustache: '#e0e0e0', belly: true, eyes: 'sleepy' } },
   geometra: { nome: 'Il Geometra Ballarin', x: 13.6, z: 4.3 },
   moreno: { nome: 'Il Moreno in tuta', x: 16.3, z: 4.3 },
