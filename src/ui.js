@@ -40,10 +40,10 @@ export class UI {
   hud(s, mission) {
     const hh = String(Math.floor(s.minutes / 60) % 24).padStart(2, '0');
     const mm = String(Math.floor(s.minutes % 60 / 10) * 10).padStart(2, '0');
-    this._set('clock', 'text', `Giorno ${s.day} · ${hh}:${mm}`);
+    this._set('ora', 'text', `${hh}:${mm}`);
+    this._set('giorno', 'text', `Giorno ${s.day}`);
     this._set('money', 'text', `€ ${Math.floor(s.money)}`);
-    this._set('level', 'text', `Lv ${s.level}`);
-    this._set('xp', 'width', `${Math.min(100, s.xp / (s.level * 20) * 100).toFixed(1)}%`);
+    this._set('level', 'text', `Lv ${s.level}`);   // l'esperienza si guarda nella scheda di Garonio (menu J)
     for (const k of ['health', 'stress', 'tired']) {
       const max = k === 'health' ? (s.maxHealth || 100) : 100;
       const raw = Math.max(0, Math.min(max, s[k])), v = raw / max * 100;
@@ -52,16 +52,66 @@ export class UI {
       if (this._hud['d' + k] !== danger) { this._hud['d' + k] = danger; $('bar-' + k).parentElement.parentElement.classList.toggle('danger', danger); }
       this._set('val-' + k, 'text', String(Math.round(raw)));
     }
-    this._set('inv', 'text', `🥚 ${s.inv.uova}  🍅 ${s.inv.pomodoro}  🌽 ${s.inv.mais}`);
+    this._missioni(s, mission);
+  }
+
+  // ---------- Pannello missioni (pulsante 📋 della barra, tasto K) ----------
+  // Si apre e si chiude a piacere; quando cambia qualcosa e il pannello è chiuso, sul pulsante compare un «!».
+  get missioniAperte() {
+    if (this._mAperte === undefined) { try { this._mAperte = localStorage.getItem('garonio-missioni') === '1'; } catch { this._mAperte = false; } }
+    return this._mAperte;
+  }
+  apriMissioni(on = !this.missioniAperte) {
+    this._mAperte = on;
+    try { localStorage.setItem('garonio-missioni', on ? '1' : '0'); } catch { }
+    $('mission').hidden = !on;
+    $('btn-missioni')?.classList.toggle('on', on);
+    if (on) this._badgeMissioni(false);
+    this._mT = 0;
+  }
+  _badgeMissioni(on) {
+    for (const b of document.querySelectorAll('#btn-missioni .qb-badge, #btn-ventaglio .qb-badge')) if (b.hidden === on) b.hidden = !on;
+  }
+
+  _missioni(s, mission) {
+    const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    // lo slot missioni accanto alla stagione: gli ordini del Gigante, o la missione fissata dal registro (📌 nel menu J)
+    const ora = performance.now(), giro = ora - (this._mT || 0) >= 400;   // i lavoretti si guardano un paio di volte al secondo
+    if (giro) { this._mT = ora; this._lavori = (this.lavori?.() || []); }
+    const lavori = this._lavori || [];
+    const fissa = s.missioneFissa && lavori.find(q => q.id === s.missioneFissa);
+    const o = $('ordini');
+    if (o) {
+      let html, ok = false, ko = false;
+      if (fissa) {
+        const st = fissa.stato === 'pronta' ? '💰 da ritirare' : fissa.n > 1 ? `${Math.min(fissa.progresso, fissa.n)}/${fissa.n}` : 'in corso';
+        html = `<span class="or-t">📌 ${esc(fissa.def.titolo)}</span><em>${st}</em>`; ok = fissa.stato === 'pronta';
+      } else if (mission) {
+        const dl = `${String(Math.floor(mission.deadline / 60)).padStart(2, '0')}:00`;
+        const st = mission.done ? '✅ fatta' : mission.failed ? '❌ fallita' : `${Math.min(mission.progress, mission.n)}/${mission.n} · entro le ${dl}`;
+        html = `<span class="or-t">📋 ${esc(mission.text)}</span><em>${st}</em>`; ok = !!mission.done; ko = !!mission.failed;
+      } else html = '<span class="or-t">😴 Oggi niente ordini</span><em>📌 fissa un lavoretto dal menu</em>';
+      this._set('ordini', 'html', html);
+      o.classList.toggle('done', ok);
+      o.classList.toggle('failed', ko);
+    }
+    if (!giro) return;
+    // un «!» sul pulsante quando arriva un lavoretto nuovo o uno è pronto da ritirare
+    const chiave = lavori.map(q => q.id + q.stato).join('|');
+    if (this._mChiave !== undefined && chiave !== this._mChiave && lavori.length && !this.missioniAperte) this._badgeMissioni(true);
+    this._mChiave = chiave;
     const m = $('mission');
-    if (mission) {
-      const dl = `${String(Math.floor(mission.deadline / 60)).padStart(2, '0')}:00`;
-      const st = mission.done ? '✅ completata' : mission.failed ? '❌ fallita' : `${Math.min(mission.progress, mission.n)}/${mission.n} · entro le ${dl}`;
-      this._set('mission', 'html', `<b>Missione del Gigante</b><span>${mission.text}</span><em>${st}</em>`);
-      m.classList.toggle('done', !!mission.done);
-      m.classList.toggle('failed', !!mission.failed);
-      m.hidden = false;
-    } else m.hidden = true;
+    if (m.hidden === this.missioniAperte) { m.hidden = !this.missioniAperte; $('btn-missioni')?.classList.toggle('on', this.missioniAperte); }
+    if (!this.missioniAperte) return;
+    let html = `<b>Lavoretti (${lavori.length})</b>`;
+    if (!lavori.length) html += '<div class="ms-riga"><em>Cerca chi ha il ❗ sopra la testa.</em></div>';
+    for (const q of lavori.slice(0, 5)) {
+      const st = q.stato === 'pronta' ? '💰 da ritirare' : q.n > 1 ? `${Math.min(q.progresso, q.n)}/${q.n}` : '';
+      html += `<div class="ms-riga${q.stato === 'pronta' ? ' ok' : ''}"><span>${q.def.truffaldina ? '🤫' : '❗'} ${esc(q.def.titolo)}</span>${st ? `<em>${st}</em>` : ''}</div>`;
+    }
+    if (lavori.length > 5) html += `<div class="ms-riga"><em>…e altri ${lavori.length - 5}</em></div>`;
+    html += '<button type="button" class="ms-tutti">📓 Tutti i lavori</button>';
+    this._set('mission', 'html', html);
   }
 
   prompt(text) {

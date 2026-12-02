@@ -212,6 +212,16 @@ export class Menu {
     return h('div', 'mn-vol', null, [h('span', 'mn-vol-nome', `${icona} ${nome}`), this._azione('−', passo(-0.1), { cls: 'mn-vol-btn' }), r, this._azione('+', passo(0.1), { cls: 'mn-vol-btn' }), val]);
   }
 
+  // 📌 Fissa missione: quella scelta va nello slot missioni accanto alla stagione (id null = ordini del Gigante)
+  _fissa(id) {
+    const s = this.s, att = this.game.quests.attive().some(q => q.id === s.missioneFissa);
+    const on = id ? s.missioneFissa === id : !s.missioneFissa || !att;
+    const b = this._azione('📌', () => { s.missioneFissa = id; return id ? '📌 Missione fissata in alto' : '📌 In alto tornano gli ordini del Gigante'; },
+      { cls: 'mn-segui mn-fissa' + (on ? ' on' : '') });
+    b.title = on ? 'Fissata nello slot missioni in alto' : 'Fissa missione: la mostra nello slot in alto';
+    return b;
+  }
+
   // ---------- 📋 Missioni ----------
   _missioni() {
     const s = this.s, g = this.game, out = [];
@@ -226,6 +236,7 @@ export class Menu {
           h('div', 'mn-chips', null, [h('span', 'chip', `${Math.min(m.progress, m.n)}/${m.n}`), h('span', 'chip', m.done ? '✅' : m.failed ? '❌' : `⏰ ${dl}`)]),
         ]),
         m.done ? h('span', 'mn-timbro ok', 'FATTA') : m.failed ? h('span', 'mn-timbro ko', 'FALLITA') : g.diario?.bottone(this, 'gigante'),
+        this._fissa(null),
       ]));
     } else out.push(h('p', 'mn-vuoto', '😴 Oggi niente ordini.'));
 
@@ -248,6 +259,7 @@ export class Menu {
         h('div', 'mn-nota-c', null, [h('b', null, d.titolo), q.n > 1 && q.stato !== 'pronta' ? barra(q.progresso, q.n) : null, h('div', 'mn-chips', null, chips)]),
         q.stato === 'pronta' ? h('span', 'mn-timbro ok', 'FATTO') : null,
         g.diario?.bottone(this, 'quest', q.id),
+        this._fissa(q.id),
       ]));
     }
 

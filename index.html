@@ -21,23 +21,35 @@
   <canvas id="game"></canvas>
 
   <div id="hud">
-    <div id="stats" class="panel">
-      <div class="row top"><img id="hud-face" src="assets/sprites/garonio_ritratto.png" alt=""><span id="clock">Giorno 1 · 06:00</span><span id="money">€ 0</span></div>
-      <div class="bar health"><label>Vita</label><div class="track"><div id="bar-health" class="fill"></div></div><span id="val-health">100</span></div>
-      <div class="bar stress"><label>Stress</label><div class="track"><div id="bar-stress" class="fill"></div></div><span id="val-stress">0</span></div>
-      <div class="bar tired"><label>Stanch.</label><div class="track"><div id="bar-tired" class="fill"></div></div><span id="val-tired">0</span></div>
-      <div class="row lvl"><span id="level">Lv 1</span><div class="track xp"><div id="xp" class="fill"></div></div></div>
-      <div id="inv"></div>
+    <!-- barra fissa in alto: il gioco comincia sotto, niente si sovrappone -->
+    <div id="stats">
+      <img id="hud-face" src="assets/sprites/garonio_ritratto.png" alt="">
+      <div class="tb-barre">
+        <div class="bar health" title="Vita"><label>❤</label><div class="track"><div id="bar-health" class="fill"></div></div><span id="val-health">100</span></div>
+        <div class="bar stress" title="Stress"><label>⚡</label><div class="track"><div id="bar-stress" class="fill"></div></div><span id="val-stress">0</span></div>
+        <div class="bar tired" title="Sonno"><label>💤</label><div class="track"><div id="bar-tired" class="fill"></div></div><span id="val-tired">0</span></div>
+      </div>
+      <span id="money">€ 0</span>
+      <span id="level" title="Livello (l'esperienza è nella scheda di Garonio)">Lv 1</span>
+      <div class="tb-ora"><b id="ora">06:00</b><small id="giorno">Giorno 1</small></div>
     </div>
-    <div id="mission" class="panel" hidden></div>
-    <div id="toasts"></div>
-    <div id="prompt" hidden></div>
+    <!-- tasto unico appeso sotto la barra: apre a ventaglio tutte le icone -->
+    <button id="btn-ventaglio" title="Icone: menu, mappa, missioni, musica, sposta"><span class="ic">✦</span><i class="qb-badge" hidden>!</i></button>
     <div id="quickbar">
       <button id="btn-menu" title="Menu: missioni, zaino, abilità (J)"><span class="ic">📓</span><span class="lb">Menu</span><kbd>J</kbd></button>
-      <button id="btn-map" title="Mappa grande (N)"><span class="ic">🗺️</span><span class="lb">Mappa</span><kbd>N</kbd></button>
+      <button id="btn-map" title="Mappa (N)"><span class="ic">🗺️</span><span class="lb">Mappa</span><kbd>N</kbd></button>
+      <button id="btn-missioni" title="Missioni (K)"><span class="ic">📋</span><span class="lb">Missioni</span><kbd>K</kbd><i class="qb-badge" hidden>!</i></button>
       <button id="btn-music" title="Musica on/off (M)"><span class="ic">♪</span><span class="lb">Audio</span><kbd>M</kbd></button>
       <button id="btn-sposta" title="Sposta i pannelli"><span class="ic">✥</span><span class="lb">Sposta</span></button>
     </div>
+    <!-- fascia attaccata sotto la barra: a sinistra stagione e obiettivo, a destra lo slot missioni (ordini del Gigante o la missione fissata) -->
+    <div id="riepilogo"><div id="ordini" title="Slot missioni: tocca per i lavoretti"></div></div>
+    <!-- riquadro degli avvisi: in cima la stagione con l'obiettivo, sotto le notifiche -->
+    <div id="avvisi">
+      <div id="mission" hidden></div>
+      <div id="toasts"></div>
+    </div>
+    <div id="prompt" hidden></div>
   </div>
 
   <div id="dialog" hidden>

@@ -35,7 +35,8 @@ const camera = new THREE.PerspectiveCamera(30, 16 / 9, 0.1, 200);
 const CAM_OFF = new THREE.Vector3(0, 15, 21);
 
 function resize() {
-  const w = window.innerWidth, h = window.innerHeight;
+  // il canvas sta sotto la barra fissa in alto (style.css): si misura lui, non la finestra
+  const w = canvas.clientWidth || window.innerWidth, h = canvas.clientHeight || window.innerHeight;
   renderer.setSize(w, h, false);
   camera.aspect = w / h; camera.updateProjectionMatrix();
   // in verticale (telefono) la camera si allontana un po', ma Garonio resta ben visibile
@@ -44,6 +45,8 @@ function resize() {
   scene.fog.near = dist + 12; scene.fog.far = dist + 55;
 }
 window.addEventListener('resize', resize); resize();
+// la barra in alto cambia altezza con l'orientamento: si ridimensiona quando cambia il canvas
+if (window.ResizeObserver) new ResizeObserver(() => resize()).observe(canvas);
 
 const audio = new Audio();
 const ui = new UI(audio);
@@ -73,12 +76,11 @@ function checkPerf() {
 const minimap = new Minimap(world.grid);
 // pannelli spostabili col dito o col mouse (posizioni ricordate, barre e missione riducibili)
 const pannelli = game.pannelli = new Pannelli(ui);
-pannelli.aggiungi($('stats'), 'stats', { riducibile: true });
-pannelli.aggiungi($('mission'), 'mission', { riducibile: true });
-pannelli.aggiungi(minimap.el, 'minimap');
-pannelli.aggiungi($('quickbar'), 'quickbar');
+// la barra in alto e i pulsanti accanto restano fissi; la mappa si apre solo dal pulsante 🗺️
 pannelli.aggiungi($('dialog'), 'dialog');
-pannelli.aggiungi($('toasts'), 'toasts');
+pannelli.aggiungi($('avvisi'), 'avvisi');
+// pannello missioni: le missioni secondarie in corso, e il pulsante per il menu completo
+ui.lavori = () => { try { return game.quests?.attive() || []; } catch { return []; } };
 
 // ---------- Input ----------
 const keys = new Set();
@@ -94,6 +96,7 @@ window.addEventListener('keydown', e => {
   }
   if (e.code === 'KeyM') { toggleMusic(); return; }
   if (e.code === 'KeyN' && !game.combat?.active) { toggleMap(); return; }
+  if (e.code === 'KeyK' && !e.repeat) { ui.apriMissioni(); return; }
   if (ui.busy()) {
     if (k === 'u') ui.key('up'); else if (k === 'd') ui.key('down');
     else if (['KeyE', 'Space', 'Enter'].includes(e.code)) ui.key('ok');
@@ -150,6 +153,27 @@ $('btn-music').addEventListener('click', e => { e.stopPropagation(); audio.unloc
 $('btn-sposta').addEventListener('click', e => { e.stopPropagation(); audio.unlock(); if (started) pannelli.sposta(); });
 $('btn-map').addEventListener('click', e => { e.stopPropagation(); audio.unlock(); if (started) toggleMap(); });
 function toggleMap() { minimap.toggle(); $('btn-map').classList.toggle('on', minimap.el.classList.contains('big')); }
+// ---------- Ventaglio: il tasto ✦ sotto la barra apre tutte le icone a raggiera ----------
+const ventaglio = $('btn-ventaglio'), qb = $('quickbar');
+function apriVentaglio(on = !qb.classList.contains('aperto')) {
+  const bt = [...qb.querySelectorAll(':scope > button')], n = bt.length;
+  const r = Math.max(92, n * 25);   // raggio: più icone, ventaglio più largo
+  bt.forEach((b, i) => {
+    const a = (n > 1 ? i / (n - 1) : 0.5) * Math.PI / 2;   // da destra (0°) a giù (90°)
+    b.style.setProperty('--x', `${Math.round(Math.cos(a) * r)}px`);
+    b.style.setProperty('--y', `${Math.round(Math.sin(a) * r)}px`);
+    b.style.setProperty('--d', `${i * 25}ms`);
+  });
+  qb.classList.toggle('aperto', on); ventaglio.classList.toggle('on', on);
+  ventaglio.querySelector('.ic').textContent = on ? '✕' : '✦';
+}
+ventaglio.addEventListener('click', e => { e.stopPropagation(); audio.unlock(); apriVentaglio(); });
+// scelta un'icona, o toccato fuori, il ventaglio si richiude
+qb.addEventListener('click', e => { if (e.target.closest('button')) setTimeout(() => apriVentaglio(false), 120); });
+window.addEventListener('pointerdown', e => { if (qb.classList.contains('aperto') && !e.target.closest('#quickbar, #btn-ventaglio')) apriVentaglio(false); }, true);
+$('ordini').addEventListener('click', e => { e.stopPropagation(); audio.unlock(); if (started) ui.apriMissioni(); });
+$('btn-missioni').addEventListener('click', e => { e.stopPropagation(); audio.unlock(); if (started) ui.apriMissioni(); });
+$('mission').addEventListener('click', e => { if (e.target.closest('.ms-tutti')) { e.stopPropagation(); if (started && !ui.busy()) game.menu.apri('missioni'); } });
 $('btn-menu').addEventListener('click', e => { e.stopPropagation(); audio.unlock(); if (started) game.menu.apri(); });
 function toggleMusic() { const on = audio.toggle(); $('btn-music').querySelector('.ic').textContent = on ? '♪' : '🔇'; }
 if (matchMedia('(pointer: coarse)').matches) document.body.classList.add('touch');

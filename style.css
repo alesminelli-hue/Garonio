@@ -546,3 +546,144 @@ body.sposta #truffa[hidden]:not(:has(b))::before { content: '🤫 Truffa'; font-
 .mn-riga.bad .tx { color: #8a2a20; } .mn-riga.good .tx { color: #2a5a20; }
 /* con tante schede, su telefono le etichette si stringono (resta l'icona) */
 @media (max-width: 480px) { #menu .mn-tabs { gap: 4px; padding: 2px 8px 10px; } #menu .mn-tab { padding: 5px 0 4px; } #menu .mn-tab .tx { font-size: 8px; } #menu .mn-tab .ic { font-size: 19px; } }
+
+/* =====================================================================
+   Barra fissa in alto (HUD nuovo): faccia, vita/stress/sonno, soldi, livello, ora e giorno.
+   Il gioco comincia sotto la barra (il canvas si accorcia), così non copre niente.
+   Sotto: a sinistra Menu, Mappa, Missioni; a destra Musica e Sposta; al centro il riquadro
+   degli avvisi (stagione e obiettivo in cima, pannello missioni e notifiche sotto).
+   La minimappa fissa non c'è più: la mappa si apre e si chiude dal pulsante 🗺️ (o N).
+   ===================================================================== */
+:root { --barra: calc(env(safe-area-inset-top) + 54px); }
+@media (pointer: coarse) { :root { --barra: calc(env(safe-area-inset-top) + 50px); } }
+@media (orientation: landscape) and (max-height: 500px) { :root { --barra: calc(env(safe-area-inset-top) + 42px); } }
+/* sotto la barra, attaccata, la fascia con stagione/obiettivo e lo slot missioni: insieme fanno la «testa» */
+:root { --riep: 50px; --testa: calc(var(--barra) + var(--riep)); }
+@media (orientation: landscape) and (max-height: 500px) { :root { --riep: 40px; } }
+
+body #game { top: var(--testa); height: calc(100% - var(--testa)); }
+body #tilt-top { top: var(--testa); }
+
+#hud #stats { position: fixed !important; top: 0 !important; left: 0 !important; right: 0; width: auto !important; max-width: none !important; min-width: 0 !important;
+  height: var(--barra); translate: none !important; display: flex; align-items: center; gap: 10px;
+  padding: env(safe-area-inset-top) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
+  background: linear-gradient(#1c2350, #121733); border: 0; border-bottom: 2px solid rgba(255,255,255,.28); border-radius: 0;
+  box-shadow: 0 3px 10px rgba(0,0,0,.45); font-size: 13px; pointer-events: auto; z-index: 5; outline: none !important; }
+#hud #stats > .grip, #hud #stats > .rid-btn { display: none !important; }
+#hud #stats #hud-face { width: 38px; height: 38px; border: 2px solid rgba(255,255,255,.6); border-radius: 50%; flex: none; }
+#stats .tb-barre { flex: 1 1 auto; min-width: 70px; max-width: 360px; display: flex; flex-direction: column; justify-content: center; gap: 3px; }
+#hud #stats .bar { display: grid !important; grid-template-columns: 16px 1fr 26px; gap: 6px; margin: 0; font-size: 11px; line-height: 1; }
+#hud #stats .bar label { font-size: 11px !important; text-align: center; }
+#hud #stats .bar label::before { content: none !important; }
+#hud #stats .bar.health label { color: var(--health); }
+#hud #stats .bar span { display: block; font-size: 11px; opacity: .85; }
+#hud #stats .track { height: 7px; }
+#stats #money { flex: none; color: var(--gold); font-size: 16px; padding-left: 10px; border-left: 1px solid rgba(255,255,255,.22); }
+#stats #level { flex: none; font-size: 13px; color: var(--ink); background: var(--gold); border-radius: 8px; padding: 3px 7px; box-shadow: 0 2px 0 rgba(0,0,0,.35); }
+#stats .tb-ora { flex: none; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.05; padding-left: 10px; border-left: 1px solid rgba(255,255,255,.22); }
+#stats .tb-ora b { font-size: 19px; letter-spacing: .5px; }
+#stats .tb-ora small { font-size: 11px; opacity: .85; white-space: nowrap; }
+
+/* tasto ✦ appeso sotto la barra: apre a ventaglio tutte le icone */
+#hud #btn-ventaglio { position: absolute; top: calc(var(--testa) - 2px); left: max(8px, env(safe-area-inset-left)); width: 52px; height: 42px; padding: 0;
+  display: grid; place-items: center; pointer-events: auto; z-index: 6; cursor: pointer; font: inherit; color: var(--gold);
+  background: linear-gradient(#1c2350, #121733); border: 2px solid rgba(255,255,255,.28); border-top: 0; border-radius: 0 0 16px 16px;
+  box-shadow: 0 4px 10px rgba(0,0,0,.45); -webkit-tap-highlight-color: transparent; }
+#btn-ventaglio .ic { font-size: 24px; line-height: 1; transition: transform .25s; }
+#btn-ventaglio.on .ic { transform: rotate(90deg); }
+#btn-ventaglio:active { filter: brightness(1.2); }
+#hud #quickbar { position: absolute !important; top: calc(var(--testa) + 2px) !important; left: calc(max(8px, env(safe-area-inset-left)) + 4px) !important; right: auto !important; bottom: auto;
+  width: 44px; height: 44px; display: block !important; pointer-events: none; z-index: 5; translate: none !important; outline: none !important; }
+#hud #quickbar > .grip { display: none !important; }
+#hud #quickbar > button { position: absolute !important; left: 0; top: 0; right: auto; bottom: auto; width: 44px !important; height: 44px !important; padding: 0 !important;
+  display: grid; place-items: center; grid-template-rows: none !important; border-radius: 50% !important; overflow: visible;
+  background: rgba(22,26,56,.92); color: var(--paper); border: 2px solid var(--edge); font: inherit; cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0,0,0,.45); -webkit-tap-highlight-color: transparent;
+  transform: translate(0, 0) scale(.3); opacity: 0; pointer-events: none; transition: transform .22s cubic-bezier(.3,1.5,.5,1), opacity .15s; transition-delay: 0ms; }
+#hud #quickbar.aperto > button { transform: translate(var(--x), var(--y)) scale(1); opacity: 1; pointer-events: auto; transition-delay: var(--d); }
+#hud #quickbar.aperto > button:active { transform: translate(var(--x), var(--y)) scale(.9); }
+#quickbar .ic { font-size: 20px; line-height: 1; }
+#quickbar .lb { display: none !important; }
+body.touch #quickbar kbd { display: none; }
+#quickbar > button.on { border-color: var(--gold) !important; box-shadow: 0 0 0 2px rgba(240,208,80,.35), 0 3px 10px rgba(0,0,0,.45); }
+#hud .qb-badge { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; border-radius: 9px; background: #e04848; color: #fff;
+  font: bold 11px/18px system-ui, sans-serif; font-style: normal; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,.5); animation: blink 1.2s infinite; }
+#hud .qb-badge[hidden] { display: none; }
+/* su PC il telefono sta nel ventaglio: il suo pallino resta visibile */
+#quickbar #btn-tel { position: absolute; }
+
+/* riquadro degli avvisi: al centro, tra le due colonne di pulsanti */
+#hud #avvisi { position: absolute; top: calc(var(--testa) + 6px); left: calc(max(8px, env(safe-area-inset-left)) + 60px); width: min(560px, calc(100vw - 76px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+  display: flex; flex-direction: column; gap: 6px; pointer-events: none; z-index: 3; }
+#hud #avvisi > * { pointer-events: auto; }
+#hud #avvisi > #toasts { pointer-events: none; }
+#hud #riepilogo { position: fixed; top: var(--barra); left: 0; right: 0; height: var(--riep); display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; z-index: 5; pointer-events: auto;
+  padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); background: linear-gradient(#141a3c, #10142e); border-bottom: 2px solid rgba(255,255,255,.28); box-shadow: 0 3px 10px rgba(0,0,0,.45); }
+#hud #stats { box-shadow: none; border-bottom-color: rgba(255,255,255,.12); }
+#hud #riepilogo > #annata-hud { margin: 0; padding: 4px 10px; align-content: center; font-size: 12px; gap: 1px 8px; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; min-width: 0; }
+#hud #riepilogo #annata-hud .obj { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; font-size: 11px; }
+#hud #ordini { order: 2; min-width: 0; padding: 4px 10px; border-left: 1px solid rgba(255,255,255,.25); display: flex; flex-direction: column; justify-content: center; gap: 2px;
+  font-size: 12px; cursor: pointer; pointer-events: auto; }
+#hud #ordini .or-t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; }
+#hud #ordini em { font-style: normal; font-size: 11px; color: var(--gold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#hud #ordini.done em { color: #a8e8a8; } #hud #ordini.failed em { color: #ff8080; } #hud #ordini.failed { background: rgba(224,72,72,.16); } #hud #ordini.done { background: rgba(128,224,128,.12); }
+#hud #avvisi #annata-hud { margin: 0; padding: 6px 10px; border: 2px solid var(--edge); border-radius: 12px; background: var(--panel);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: 0 3px 10px rgba(0,0,0,.35); font-size: 12px; gap: 2px 8px; }
+#hud #avvisi #annata-hud .obj { max-width: none; font-size: 11px; }
+#hud #avvisi #toasts { position: static !important; top: auto; right: auto; bottom: auto; max-width: none; width: 100%; max-height: 32vh; align-items: stretch; translate: none !important; }
+#hud #avvisi .toast { font-size: 12px; border-radius: 10px; }
+#hud #avvisi .toast-tutti { align-self: flex-end; }
+#hud #avvisi > .grip { left: -10px; top: -10px; }
+
+/* pannello missioni (pulsante 📋): dentro il riquadro, sotto la stagione */
+#hud #mission { position: static !important; width: auto !important; max-width: none !important; top: auto; left: auto; right: auto; translate: none !important;
+  display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; font-size: 12px; background: var(--panel); border: 2px solid var(--edge); border-radius: 12px;
+  box-shadow: 0 3px 10px rgba(0,0,0,.35); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); max-height: 42vh; overflow-y: auto; overscroll-behavior: contain; }
+#hud #mission[hidden] { display: none !important; }
+#hud #mission b { display: block !important; color: var(--gold); font-size: 11px; text-transform: uppercase; letter-spacing: .5px; margin-top: 2px; }
+#hud #mission .ms-riga { display: flex; flex-direction: column; gap: 1px; padding: 4px 8px; border-radius: 8px; background: rgba(0,0,0,.22); border-left: 3px solid rgba(255,255,255,.35); }
+#hud #mission .ms-riga span::before { content: none !important; }
+#hud #mission .ms-riga em { font-style: normal; font-size: 11px; opacity: .85; }
+#hud #mission .ms-riga.ok { border-left-color: #80e080; } #hud #mission .ms-riga.ko { border-left-color: #ff6060; }
+#hud #mission .ms-riga.ko em { color: #ffa0a0; opacity: 1; }
+#hud #mission.failed, #hud #mission.done { border-color: var(--edge); }
+#hud #mission .ms-tutti { align-self: flex-end; margin-top: 2px; font: inherit; font-size: 11px; color: var(--gold); background: rgba(240,208,80,.15); border: 1px solid rgba(240,208,80,.6);
+  border-radius: 8px; padding: 4px 8px; cursor: pointer; }
+
+/* la mappa: niente minimappa fissa, solo quella grande quando la apri */
+#minimap:not(.big) { display: none !important; }
+#hud #minimap.big { top: calc(50% + var(--testa) / 2) !important; bottom: auto !important; right: 50% !important; transform: translate(50%, -50%) !important; translate: none !important;
+  width: min(640px, calc(100vw - 24px), calc((100vh - var(--testa) - 24px) * 1.6)); z-index: 6; }
+
+/* gli altri riquadri che stavano in alto scendono sotto la barra */
+body #tel-squillo { top: calc(var(--testa) + 8px); }
+body #gara-hud { top: calc(var(--testa) + 8px); }
+body.touch #truffa, body #truffa { top: calc(var(--testa) + 120px) !important; }
+body.touch #btn-pilot { top: calc(var(--testa) + 120px); }
+
+/* telefono in verticale: barra più stretta, niente numeri accanto alle barre */
+@media (max-width: 640px) {
+  #hud #stats { gap: 7px; padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right)); }
+  #hud #stats #hud-face { width: 32px; height: 32px; }
+  #hud #stats .bar { grid-template-columns: 13px 1fr; gap: 4px; }
+  #hud #stats .bar label { font-size: 9px !important; }
+  #hud #stats .bar span { display: none !important; }
+  #hud #stats .track { height: 6px; }
+  #stats #money { font-size: 13px; padding-left: 7px; }
+  #stats #level { font-size: 11px; padding: 2px 5px; }
+  #stats .tb-ora { padding-left: 7px; } #stats .tb-ora b { font-size: 16px; } #stats .tb-ora small { font-size: 9.5px; }
+  #hud #avvisi #annata-hud { font-size: 10.5px; padding: 5px 8px; }
+  #hud #avvisi #annata-hud .obj { font-size: 10px; }
+  #hud #ordini { font-size: 10.5px; padding: 3px 8px; } #hud #ordini em { font-size: 10px; }
+  #hud #riepilogo > #annata-hud { font-size: 10.5px; padding: 3px 8px; } #hud #riepilogo #annata-hud .obj { font-size: 10px; }
+  #hud #avvisi .toast { font-size: 11px; padding: 5px 8px; }
+}
+/* telefono in orizzontale: barra bassa */
+@media (orientation: landscape) and (max-height: 500px) {
+  #hud #stats #hud-face { width: 30px; height: 30px; }
+  #hud #stats .bar { font-size: 10px; } #hud #stats .track { height: 5px; } #stats .tb-barre { gap: 2px; }
+  #hud #btn-ventaglio { height: 36px; } #btn-ventaglio .ic { font-size: 20px; }
+  #hud #mission { max-height: calc(100vh - var(--testa) - 80px); }
+}
+@media (orientation: landscape) and (max-height: 500px) { body.touch #veh { left: calc(max(8px, env(safe-area-inset-left)) + 50px); top: calc(var(--testa) + 6px); transform: none; width: 140px; } }
+body.touch #hud #stats .bar { grid-template-columns: 13px 1fr; } body.touch #hud #stats .bar span { display: none !important; }
