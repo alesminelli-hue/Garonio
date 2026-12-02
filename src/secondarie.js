@@ -7,11 +7,15 @@
 //   accetta(id) / stato(id)  stato: undefined | 'attiva' | 'pronta' | 'fatta' | 'fallita'
 //   attive()                 [{ id, def, progresso, n, stato }] per il diario
 //   progresso(id, k)         avanza a mano una missione (per obiettivi speciali)
-//   completa(id) / fallisci(id)
+//   completa(id) / fallisci(id)   completa alza anche la reputazione in paese (non le truffaldine)
 import { SECONDARIE } from './data/secondarie.js';
 import { OGGETTI, VESTITI, ARMI } from './data/armi.js';
 import { PNG } from './data/png.js';
 import { pick } from './racconto.js';
+
+// reputazione in paese (s.flags.paradiso.reputazione, 0-100) per ogni missione completata per un personaggio;
+// le truffaldine del Gigante no: fregare i vicini non ti fa voler bene dal paese
+export const REPUTAZIONE_MISSIONE = 5;
 
 export class Secondarie {
   constructor(game) {
@@ -128,7 +132,9 @@ export class Secondarie {
     for (const a of p.armi || []) g.prog.daiArma(a);
     for (const v of p.vestiti || []) g.prog.daiVestito(v);
     for (const [png, d] of Object.entries(p.amicizia || {})) g.png.cambiaAmicizia(png, d);
-    const cose = [p.soldi && `+${p.soldi}€`, p.xp && `+${p.xp} esp.`,
+    const prima = g.s.flags.paradiso?.reputazione ?? 50;
+    const rep = def.truffaldina ? 0 : (g.paradiso?.cambiaReputazione?.(REPUTAZIONE_MISSIONE) ?? prima) - prima;
+    const cose = [p.soldi && `+${p.soldi}€`, p.xp && `+${p.xp} esp.`, rep > 0 && `reputazione +${rep}`,
       ...Object.entries(p.oggetti || {}).map(([o, n]) => `${OGGETTI[o]?.icona || ''}×${n}`),
       ...(p.armi || []).map(a => ARMI[a]?.nome), ...(p.vestiti || []).map(v => VESTITI[v]?.nome)].filter(Boolean);
     g.audio.sfx('coin');
