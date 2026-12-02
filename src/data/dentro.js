@@ -422,7 +422,7 @@ export const PNG_NUOVI = {
   },
   cavilli: {
     nome: 'Il ragionier Cavilli', ruolo: 'Impiegato dell\'Anagrafe. Ha timbrato più fogli di quanti alberi abbia la Bassa.',
-    posti: [{ ore: [8, 13], interno: 'municipio', x: 5.0, z: 1.0 }],
+    posti: [{ ore: [8, 13], interno: 'municipio', x: 6.0, z: 2.7 }],
     aspetto: { sprite: 'geometra', w: 16, h: 23, skin: '#e8c4a0', hair: '#5a4a3a', hairStyle: 'flat', shirt: '#c8d0d8', pants: '#3a3a42', boots: '#222', eyes: 'normal' },
     amicizia: [-30, 60, 0],
     saluti: [
@@ -438,7 +438,7 @@ export const PNG_NUOVI = {
   },
   rosy: {
     nome: 'La Rosy del tabacchi', ruolo: 'Moglie del Gino. Vende la fortuna a cinque euro e la usa tutta per sé.',
-    posti: [{ ore: [7, 20], interno: 'tabacchi', x: 2.2, z: 1.0 }],
+    posti: [{ ore: [7, 20], interno: 'tabacchi', x: 4.85, z: 1.8 }],
     aspetto: { sprite: 'donna_grembiule', w: 16, h: 24, skin: '#f0c8a8', hair: '#c85a2a', hairStyle: 'long', shirt: '#e8a040', pants: '#4a3a5a', boots: '#2a1a1a', eyes: 'normal' },
     amicizia: [0, 100, 20],
     saluti: [
@@ -554,7 +554,7 @@ export const PNG_NUOVI = {
   },
   billybob: {
     nome: 'Billy Bob', ruolo: 'Nipote di Mister Frank, arrivato da Dusty Creek. Suona il banjo, non ha mai visto una mucca prima.',
-    posti: [{ ore: [8, 24], interno: 'ranch-frank', x: 5.6, z: 1.0 }],
+    posti: [{ ore: [8, 24], interno: 'ranch-frank', x: 8.35, z: 1.7 }],
     aspetto: { sprite: 'chitarrista', w: 16, h: 23, skin: '#f0c8a8', hair: '#d8a040', hairStyle: 'flat', shirt: '#c83a2a', pants: '#3a4a7a', boots: '#6a3a1a', eyes: 'normal' },
     amicizia: [0, 100, 20],
     saluti: [
@@ -587,7 +587,7 @@ export const PNG_NUOVI = {
   },
   kevin: {
     nome: 'Kevin Rodella', ruolo: 'Il nipote di Mister Rodella. Fa il marketing. Nessuno sa cosa voglia dire.',
-    posti: [{ ore: [8, 19], interno: 'consorzio', x: 7.6, z: 1.0 }],
+    posti: [{ ore: [8, 19], interno: 'consorzio', x: 10.15, z: 1.8 }],
     aspetto: { sprite: 'felpa_cappellino', w: 16, h: 24, skin: '#f0c8a8', hair: '#2a2a2a', hairStyle: 'flat', shirt: '#2a6a3a', pants: '#2a2a3a', boots: '#e8e8e8', eyes: 'normal' },
     amicizia: [0, 100, 15],
     saluti: [
@@ -816,15 +816,15 @@ export const AZIONI_DENTRO = {
 
 // animali dentro
 export const COMPARSE = {
-  stalla: [{ sprite: 'mucca', x: 1.8, z: 1.8, w: 1.7 }, { sprite: 'mucca', x: 5.0, z: 1.8, w: 1.7 }, { sprite: 'asino', x: 8.2, z: 1.8, w: 1.3 }, { sprite: 'pecora', x: 6.0, z: 4.6, w: 1.0 }],
+  stalla: [{ sprite: 'mucca', x: 1.8, z: 3.8, w: 1.7 }, { sprite: 'mucca', x: 5.0, z: 3.8, w: 1.7 }, { sprite: 'asino', x: 8.2, z: 3.8, w: 1.3 }, { sprite: 'pecora', x: 11.2, z: 4.4, w: 1.0 }],
   capannone2: [{ sprite: 'gatto', x: 1.4, z: 1.7, w: 0.7 }],
   fienile: [{ sprite: 'gatto', x: 2.8, z: 1.9, w: 0.7 }, { sprite: 'gallina', x: 6.8, z: 4.6, w: 0.6 }],
   'ranch-frank': [{ sprite: 'cane', x: 2.0, z: 4.6, w: 0.9 }],
   'cascina-patata': [{ sprite: 'gatto', x: 6.4, z: 4.8, w: 0.7 }],
-  'salici-stalla': [{ sprite: 'mucca', x: 2.0, z: 1.8, w: 1.7, struttura: 'stalla', lv: 1 }, { sprite: 'mucca', x: 5.6, z: 1.8, w: 1.7, struttura: 'stalla', lv: 2 },
-    { sprite: 'mucca', x: 8.6, z: 4.4, w: 1.7, struttura: 'stalla', lv: 3 }, { sprite: 'mucca', x: 3.6, z: 4.6, w: 1.7, struttura: 'stalla', lv: 4 }],
-  'salici-porcilaia': [{ sprite: 'maiale', x: 1.8, z: 1.8, w: 1.05, struttura: 'porcilaia', lv: 1 }, { sprite: 'maiale', x: 5.1, z: 1.8, w: 1.05, struttura: 'porcilaia', lv: 2 },
-    { sprite: 'maiale', x: 8.4, z: 1.8, w: 1.05, struttura: 'porcilaia', lv: 3 }, { sprite: 'maiale', x: 4.0, z: 2.4, w: 1.05, struttura: 'porcilaia', lv: 4 }],
+  'salici-stalla': [{ sprite: 'mucca', x: 2.0, z: 4.0, w: 1.7, struttura: 'stalla', lv: 1 }, { sprite: 'mucca', x: 5.6, z: 4.0, w: 1.7, struttura: 'stalla', lv: 2 },
+    { sprite: 'mucca', x: 9.6, z: 4.4, w: 1.7, struttura: 'stalla', lv: 3 }, { sprite: 'mucca', x: 3.8, z: 5.6, w: 1.7, struttura: 'stalla', lv: 4 }],
+  'salici-porcilaia': [{ sprite: 'maiale', x: 1.8, z: 3.9, w: 1.05, struttura: 'porcilaia', lv: 1 }, { sprite: 'maiale', x: 5.1, z: 3.9, w: 1.05, struttura: 'porcilaia', lv: 2 },
+    { sprite: 'maiale', x: 8.4, z: 3.9, w: 1.05, struttura: 'porcilaia', lv: 3 }, { sprite: 'maiale', x: 3.4, z: 4.9, w: 1.05, struttura: 'porcilaia', lv: 4 }],
   'salici-pollaio': [{ sprite: 'gallina', x: 1.0, z: 2.2, w: 0.6, struttura: 'pollaio', lv: 1 }, { sprite: 'gallina', x: 2.4, z: 3.4, w: 0.6, struttura: 'pollaio', lv: 1 },
     { sprite: 'gallina', x: 5.6, z: 2.4, w: 0.6, struttura: 'pollaio', lv: 2 }, { sprite: 'gallina', x: 7.0, z: 3.6, w: 0.6, struttura: 'pollaio', lv: 3 },
     { sprite: 'gallo', x: 4.2, z: 4.4, w: 0.7, struttura: 'pollaio', lv: 4 }],
