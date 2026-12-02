@@ -76,6 +76,10 @@ body.touch #dialog { bottom: 150px; }
 
 #fade { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .6s; z-index: 8; }
 #fade.on { opacity: 1; }
+/* «Rifaccio la giornata»: schermo nero con una scritta finché la partita non è pronta */
+.ricomincia #title { display: none; }
+.ricomincia #fade { opacity: 1; transition: none; display: grid; place-items: center; }
+.ricomincia #fade::after { content: '🔄 Si ricomincia la giornata…'; color: #f4e7c5; font: 20px 'Courier New', monospace; }
 
 #title { position: fixed; inset: 0; display: grid; place-items: center; background: radial-gradient(rgba(0,0,0,.15), rgba(0,0,0,.6)); z-index: 10; }
 #title[hidden] { display: none; }

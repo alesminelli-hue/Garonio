@@ -94,6 +94,10 @@ python3 -m http.server 8000
 
 poi apri <http://localhost:8000>.
 
+### Prova automatica
+
+`node tools/prova/annata.cjs [giorni]` gioca da solo un'annata veloce (serve Node con Playwright e Chromium): parla con tutti, fa le missioni (ogni tanto le sbaglia apposta), va al bar, dorme ed entra in tutti gli interni. Alla fine elenca gli errori, le missioni impossibili o ripetute, gli avvisi che si ripetono troppo e le giornate bloccate, e scrive il resoconto completo in `tools/prova/resoconto.json`.
+
 ## Pubblicarlo online (GitHub Pages)
 
 1. Su GitHub apri il repository → **Settings** → **Pages**.

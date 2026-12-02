@@ -250,6 +250,11 @@ export class Game {
     this.dentro = new Dentro(this); this.dentro.init();
     this.trucchi = new Trucchi(this); this.trucchi.init();
 
+    // «Rifaccio la giornata»: la pagina è ripartita al buio (index.html), si riaccende con una dissolvenza
+    if (document.documentElement.classList.contains('ricomincia')) {
+      try { sessionStorage.removeItem('garonio-ricomincia'); } catch {}
+      this.ui.fade(true); requestAnimationFrame(() => { document.documentElement.classList.remove('ricomincia'); this.ui.fade(false); });
+    }
     if (!this.s.introDone) await this.intro();
     else if (this.s.rifaiGiornata) { // giornata ricominciata da capo (vedi _missioneFallita)
       delete this.s.rifaiGiornata;
@@ -901,6 +906,7 @@ export class Game {
     await this.ui.fade(true);
     alba.rifaiGiornata = true;
     Salvataggi.scrivi(Salvataggi.attivo(), alba);
+    try { sessionStorage.setItem('garonio-ricomincia', '1'); } catch {}
     Salvataggi.ricaricaCon(Salvataggi.attivo());
     return true;
   }
