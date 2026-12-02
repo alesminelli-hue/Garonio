@@ -5,6 +5,7 @@ import { AREAS, BUILDINGS } from './world.js';
 import { MISSIONI, MISSIONI_FISSE, SALUTI_GIGANTE, MISSIONE_RECUPERO } from './data/missioni.js';
 import { INTRO, STORIA, GIGANTE, MOUNTAIN, CASA, OFFICINA, BAR, NOMI } from './data/dialoghi.js';
 import { pick, fill, pagina, pagine, ora, variabiliMissione } from './racconto.js';
+import { impostaGioco, ricorda } from './frasi.js';
 import { PLACES, MAP_VERSION, coopSpot } from './map.js';
 import { Combat } from './combat.js';
 import { Vehicles } from './vehicles.js';
@@ -157,6 +158,7 @@ export class Game {
       Object.assign(this.s, { plots: {}, eggs: [], px: PLACES.spawn.x, pz: PLACES.spawn.z, mapVersion: MAP_VERSION });
     }
     this.prog.migra();
+    impostaGioco(this);   // frasi vive: memoria, condizioni e ricordi (src/frasi.js)
     const W = this.world;
     const gf = PIX.garonioFrames();
     this.player = W.actor(gf.frames, { w: gf.w, h: gf.h, shadow: 0.45 });
@@ -236,7 +238,7 @@ export class Game {
     this.azienda = new Azienda(this); this.azienda.init();
     // il Consorzio Agrario di Mister Rodella: semi gratis per l'orto, mangimi, trattori (src/consorzio.js)
     this.consorzio = new Consorzio(this); this.consorzio.init();
-    // Fuel l'Havana, il benzinaio sulla provinciale: taniche di gasolio e pieni (src/benzinaio.js)
+    // Fuel Coconut, il benzinaio sulla provinciale: taniche di gasolio e pieni (src/benzinaio.js)
     this.benzinaio = new Benzinaio(this); this.benzinaio.init();
     // Fishman UKC, il pescatore del laghetto: missioni di cattura e animali luccicanti (src/pescatore.js, src/shiny.js)
     this.pescatore = new Pescatore(this); this.pescatore.init();
@@ -329,7 +331,10 @@ export class Game {
   async _announceMission() {
     const m = this.s.mission, d = MISSIONI[m.id], v = variabiliMissione(m);
     const apertura = m.recupero ? fill(pick(MISSIONE_RECUPERO.annuncio), { paga: m.pay }) : pick(SALUTI_GIGANTE);
-    await this.ui.dialog([pagina({ chi: 'gigante', testo: `${apertura} ${fill(pick(d.richieste), v)} ${d.consiglio}` })]);
+    // il consiglio della missione solo le prime volte: poi Garonio lo sa (prima si ripeteva tutto l'anno)
+    const visti = (this.s.consigliVisti ??= {});
+    const consiglio = (visti[m.id] = (visti[m.id] || 0) + 1) <= 2 ? ` ${d.consiglio}` : '';
+    await this.ui.dialog([pagina({ chi: 'gigante', testo: `${apertura} ${fill(pick(d.richieste), v)}${consiglio}` })]);
   }
 
   // ---------- Ciclo principale ----------
@@ -753,11 +758,15 @@ export class Game {
     this.facing = side; this.player.setFrame(side > 0 ? 0 : PIX.GARONIO_N);
     this.player.spr.position.y = 0;
     this.audio.setScene('nemico'); this.audio.sfx('bad'); this.ui.shake();
-    const lines = MOUNTAIN.motivi[reason] || MOUNTAIN.motivi.missione;
+    // le frasi del motivo in ordine casuale (prima la prima era sempre la stessa: «UN compito. UNO!» a ogni missione fallita)
+    const lista = MOUNTAIN.motivi[reason] || MOUNTAIN.motivi.missione, chiave = `mountain:${reason}`;
+    const a = first || pick(lista, chiave);
+    const b = pick(lista.length > 1 ? lista.filter(t => t !== a) : lista, chiave);
+    ricorda('mountain');
     await this.ui.dialog(pagine([
       { testo: MOUNTAIN.arrivo },
-      { chi: 'mountain', testo: first || lines[0] },
-      { chi: 'mountain', testo: first ? lines[0] : lines[1] },
+      { chi: 'mountain', testo: a },
+      { chi: 'mountain', testo: b },
       { chi: 'mountain', testo: MOUNTAIN.rincari },
       { chi: 'garonio', testo: MOUNTAIN.risposteGaronio },
       { testo: MOUNTAIN.uscita },
@@ -788,6 +797,7 @@ export class Game {
 
   async _faint() {
     if (this.locked) return;
+    ricorda('svenuto');
     this.s.money = Math.floor(this.s.money * 0.7);
     this.player.setFrame((this.facing > 0 ? 0 : PIX.GARONIO_N) + PIX.GARONIO_ANIM.ko[0]);
     await this.sleep(true, true);

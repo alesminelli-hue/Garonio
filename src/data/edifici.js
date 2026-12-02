@@ -53,7 +53,7 @@ export const TESTI_EDIFICI = {
     acquasantiera: "Ti fai il segno della croce con l'acqua santa. È fredda. Ti svegli anche un po'.",
     offerte: "Cassetta delle offerte: «PER IL TETTO DEL CAMPANILE». Il campanile pende da trent'anni. Il tetto aspetta.",
     offerta: "Infili due euro nella cassetta. Clinc. Da qualche parte un angelo prende nota. E anche la Pina, che passava.",
-    paramenti: "L'armadio dei paramenti: tonache, stole e una maglia del Milan piegata con cura. Ognuno ha la sua fede.",
+    paramenti: "L'armadio dei paramenti: tonache, stole e una maglia della Goodville United piegata con cura. Ognuno ha la sua fede.",
     vinoSuora: "Allunghi la mano verso la bottiglia. «GARONIO.» Suor Carmela è dietro di te. Da quanto? Da sempre. Stress +3",
     vino: "Un sorso di vino della messa. È dolce, forte e ti fa sentire santo. Per un attimo. Stress -8, stanchezza +4",
     vinoGia: "La bottiglia è stata rimessa al suo posto. Con un segno a matita sul livello. Suor Carmela non perdona.",
@@ -191,7 +191,7 @@ export const TESTI_EDIFICI = {
     asportoDice: "Gennaro te la incarta col cartone che scotta. «Mangiala calda, o non tornare.»",
     povero: "Non hai abbastanza soldi. Gennaro ti offre un pezzo di crosta bruciata. Gratis. Con dignità.",
     forno: "Il forno a legna: brace rossa, mattoni neri di fuliggine. Gennaro dice che ha ottant'anni. Il forno, non Gennaro. Forse anche Gennaro.",
-    vesuvio: "Un Vesuvio dipinto da Gennaro. Il cono è storto, il fumo pure. «È così che lo vedo quando ho nostalgia.»",
+    vesuvio: "Un vulcano di Sunport dipinto da Gennaro. Il cono è storto, il fumo pure. «È così che lo vedo quando ho nostalgia.»",
     tavolo: "Un tavolo con la tovaglia a quadretti. Le briciole raccontano la storia della serata di qualcun altro.",
     pettegolezzi: "Pettegolezzi",
     voci: [

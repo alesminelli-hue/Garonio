@@ -315,7 +315,7 @@ export const RAGAZZE = {
         { t: "«Sì. Ma io sono bravissimo, quindi nessun problema.»", tono: 'spaccone', r: "«Lo diceva anche il primo. Vuoi conoscere il secondo? È al bar.»" },
       ] },
       { d: "«Che canzone metteresti per ballare con me adesso?»", a: [
-        { t: "«\"Romagna mia\". Lenta. Non so ballare, mi serve tempo.»", tono: 'romantico', r: "«Gennaro sta già cantando. Vieni qui, imbranato.»" },
+        { t: "«\"Nebbia mia\". Lenta. Non so ballare, mi serve tempo.»", tono: 'romantico', r: "«Gennaro sta già cantando. Vieni qui, imbranato.»" },
         { t: "«Una qualunque. Basta che il ritmo lo tieni tu.»", tono: 'sincero', r: "«Il ritmo lo tengo da quarant'anni. Ehm, trentacinque. Dai, vieni.»" },
         { t: "«Il remix del trattore! TUNZ TUNZ!»", tono: 'cafone', r: "«Hai svegliato il bambino del tavolo quattro. E anche me, da un'illusione.»" },
       ] },
@@ -632,7 +632,7 @@ export const RAGAZZE = {
   },
 
   tamara: {
-    nome: 'Tamara', eta: 38, icona: '🥊',
+    nome: 'Skeletor', eta: 38, icona: '🥊',
     chi: "Ex campionessa regionale di kickboxing, insegna alla palestra «Bicipite d'Oro». Schietta, rutta più forte del Tarcisio, odia i leccapiedi e le frasi da Bacio Perugina. Le piace chi dice le cose come stanno, anche male.",
     dove: "Il pomeriggio in palestra al sacco da boxe (15-19), la sera tardi al kebab di Kemal (21-24).",
     posti: [{ ore: [15, 19], interno: 'palestra', x: 10.95, z: 3.0 }, { ore: [21, 24], interno: 'kebab', x: 7.0, z: 4.3 }],
@@ -647,7 +647,7 @@ export const RAGAZZE = {
       "«Hai una faccia da pugno. Non dico di dartelo. Dico che ce l'hai.»",
       "(rutto) «Scusa. Anzi no. Ciao.»",
     ],
-    primaVolta: "Una donna con le spalle da armadio e il codino ti ferma con un braccio sul petto, poi addenta una piadina. «Tamara. Mi chiamano la Tigre. Perché mordo. La piadina, di solito.»",
+    primaVolta: "Una donna con le spalle da armadio e il codino ti ferma con un braccio sul petto, poi addenta una piadina. «Skeletor. Mi chiamano così perché al rack sono solo pelle e muscoli. E mordo. La piadina, di solito.»",
     approccio: [
       { d: "«Cosa ne pensi delle donne che fanno a pugni?»", a: [
         { t: "«Che se mi fai male, almeno ho una scusa per non lavorare domani.»", tono: 'sincero', r: "«Ah ah! Onesto. Allora ti faccio male poco: mezza giornata.»" },
@@ -711,11 +711,11 @@ export const RAGAZZE = {
     numero: "«Segnati il numero. Se mi mandi i cuoricini ti blocco. Se mi mandi la foto del kebab ti rispondo.»",
     accetta: "«Ci sto. Ma si va da Kemal, si mangia con le mani e chi lascia avanzi paga.»",
     rifiuta: "«No. Prima vieni in palestra e fai un round con me. Uno. Se ti rialzi, ne parliamo.»",
-    bacio: "Fuori dal kebab Tamara ti prende per il bavero e ti bacia come se fosse un round. Sa di cipolla. Anche tu. Pareggio tecnico. «Gong.»",
+    bacio: "Fuori dal kebab Skeletor ti prende per il bavero e ti bacia come se fosse un round. Sa di cipolla. Anche tu. Pareggio tecnico. «Gong.»",
     sale: "«Abito sopra la palestra. Ho il sacco da boxe in camera e una doccia che fa paura. Vieni? Non mordo. Forse.»",
     letto: "Al buio, una voce: «Round due?» Un'altra voce, più debole: «Mi arrendo. Ai punti.»",
     reputazione: "«Mi stai simpatico. Ma in palestra devo farmi rispettare, e la gente parla. Fatti una fama da uomo, non da barzelletta. Poi vediamo.»",
-    blocco: "Tamara ti vede, si scrocchia le nocche e cambia marciapiede. Il marciapiede trema.",
+    blocco: "Skeletor ti vede, si scrocchia le nocche e cambia marciapiede. Il marciapiede trema.",
     conquistata: [
       "«Ohi, il mio sparring partner! Oggi gambe o kebab? Facciamo kebab.»",
       "«Ho detto al Sergente che sei il mio fidanzato. Ha fatto cinquanta flessioni per lo shock.»",
@@ -743,7 +743,7 @@ export const RAGAZZE = {
     primaVolta: "In chiesa l'organo attacca un accordo cupissimo e si ferma di colpo. Dalla cantoria si sporge una ragazza con le unghie nere. «Ciao. Sono Balerion, suono qui. Tu sei quello che dorme al terzo banco. Russi in re minore, lo sapevi?»",
     approccio: [
       { d: "«Che musica ascolti?»", a: [
-        { t: "«Liscio. Ma lo ascolto in modo molto triste e profondo.»", tono: 'ironico', r: "«Il liscio esistenziale. \"Romagna mia\" con la nebbia dentro. Ok, mi hai incuriosita.»" },
+        { t: "«Liscio. Ma lo ascolto in modo molto triste e profondo.»", tono: 'ironico', r: "«Il liscio esistenziale. \"Nebbia mia\" con la nebbia dentro. Ok, mi hai incuriosita.»" },
         { t: "«Quella che suoni tu. Anche quando sbagli. Soprattutto quando sbagli.»", tono: 'romantico', r: "«Io non sbaglio, faccio dissonanze intenzionali. ...Ok, a volte sbaglio. Grazie.»" },
         { t: "«La migliore. Ho tremila canzoni sul telefono, tutte belle.»", tono: 'spaccone', r: "«Nessuno ha tremila canzoni belle. Nemmeno Dio, e ha l'organo più grande.»" },
       ] },
@@ -820,8 +820,8 @@ export const RAGAZZE = {
 
 // ---------- Luoghi degli appuntamenti (la sera, dalle 20 alle 23:30) ----------
 export const LUOGHI = {
-  pizzeria: { nome: 'Pizzeria «Bella Napoli» in Via Roma', breve: 'la pizzeria di Gennaro', costo: 25, x: 34.6, z: 73.1,
-    intro: "Pizzeria «Bella Napoli», tovaglie a quadretti, Gennaro che canta. Il Bepi guarda da fuori col naso sul vetro." },
+  pizzeria: { nome: 'Pizzeria «Bella Sunport» in Via Maestra', breve: 'la pizzeria di Gennaro', costo: 25, x: 34.6, z: 73.1,
+    intro: "Pizzeria «Bella Sunport», tovaglie a quadretti, Gennaro che canta. Il Bepi guarda da fuori col naso sul vetro." },
   laghetto: { nome: 'Gelato al laghetto', breve: 'il laghetto', costo: 8, x: 34, z: 76.6,
     intro: "Due coni al pistacchio, la luna sul laghetto, le anatre che dormono. Una rana canta stonata." },
   ponte: { nome: 'Le stelle dal ponte', breve: 'il ponte sul canale', costo: 0, x: 119, z: 8,
@@ -872,7 +872,13 @@ export const TESTI_RAGAZZE = {
   chiusuraMale: "«Mh. Ci devo pensare. Tanto. Magari anche per sempre.»",
   postoPreferito: "«Proprio qui? È il mio posto preferito. Come facevi a saperlo?» Punto per te.",
   giaParlato: "«Per oggi abbiamo già dato, Garonio. Non consumarmi tutta subito.»",
-  affanno: "Garonio la rincorre ansimando. Stanchezza +3.",
+  affanno: [
+    "Garonio la rincorre ansimando. Stanchezza +3.",
+    "Garonio corre accanto a lei. Più o meno accanto. Più meno che più. Stanchezza +3.",
+    "Garonio tiene il passo per venti metri, poi fa finta di allacciarsi una scarpa. Stanchezza +3.",
+    "Garonio suda come una fontanella. Lei non ha ancora sudato. Stanchezza +3.",
+    "Garonio la segue a distanza di sicurezza. Di sicurezza per il cuore. Stanchezza +3.",
+  ],
   maestro: "😎 (sguardo alla Morpheus) «Dimmi una cosa che non hai mai detto a nessuno.»",
   appuntamentoFissato: "Appuntamento fissato: stasera dalle 20 a {luogo}. Non tardare.",
   promemoria: "«Ci vediamo stasera a {luogo}, dalle 20! Non farmi aspettare.»",

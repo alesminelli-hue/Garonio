@@ -107,7 +107,7 @@ export class Attrezzi {
     const before = st.gasolio[id] ?? 100;
     st.gasolio[id] = clamp(before - dist * L.gasolioPerUnita, 0, 100);
     if (before > 0 && st.gasolio[id] <= 0) { this.game.ui.toast(B.seccoGasolio, 'bad'); this.game.audio.sfx('stall'); }
-    else if (before >= 15 && st.gasolio[id] < 15) this.game.ui.toast(B.riservaGasolio + (this.s.inv.tanica ? ` Hai ${this.s.inv.tanica} tanich${this.s.inv.tanica > 1 ? 'e' : 'a'} nello zaino: menu rapido del trattore (R / 🔧) o menu J › Zaino.` : " Niente taniche nello zaino: Fuel l'Havana è sulla provinciale, a est del Consorzio."), 'bad');
+    else if (before >= 15 && st.gasolio[id] < 15) this.game.ui.toast(B.riservaGasolio + (this.s.inv.tanica ? ` Hai ${this.s.inv.tanica} tanich${this.s.inv.tanica > 1 ? 'e' : 'a'} nello zaino: menu rapido del trattore (R / 🔧) o menu J › Zaino.` : " Niente taniche nello zaino: Fuel Coconut è sulla provinciale, a est del Consorzio."), 'bad');
     if (st.gasolio[id] <= 0) return;
     const a = this.su(id);
     if (!a) return;
@@ -360,7 +360,7 @@ export class Attrezzi {
     return TRATTORI.map(id => V.get(id)).filter(v => v && Math.hypot(v.st.x - R.x, v.st.z - R.z) < 10);
   }
 
-  // ---------- Taniche di gasolio (comprate da Fuel l'Havana, src/benzinaio.js) ----------
+  // ---------- Taniche di gasolio (comprate da Fuel Coconut, src/benzinaio.js) ----------
   // il trattore guidato, o quello più vicino entro 3 caselle
   trattoreVicino() {
     const g = this.game, V = g.vehicles;
@@ -386,7 +386,7 @@ export class Attrezzi {
   sceltaTanica(v) {
     if (!v || v.kind !== 'trattore') return [];
     const n = this.s.inv.tanica || 0;
-    if (!n) return [{ label: "🛢️ Niente taniche nello zaino (le vende Fuel l'Havana, sulla provinciale)", disabled: true, fn: null }];
+    if (!n) return [{ label: "🛢️ Niente taniche nello zaino (le vende Fuel Coconut, sulla provinciale)", disabled: true, fn: null }];
     return [{ label: `🛢️ Versa una tanica di gasolio (+50%, ne hai ${n})`, disabled: this.gasolio(v.id) >= 99, fn: () => { this.versaTanica(v); return null; } }];
   }
 

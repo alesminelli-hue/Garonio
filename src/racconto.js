@@ -1,13 +1,16 @@
 // Collega i testi di src/data/ (dialoghi e missioni) al formato dei dialoghi dell'interfaccia.
 import { NOMI, ASPETTO, BAR } from './data/dialoghi.js';
 import { CHARACTERS } from './pixel.js';
+import { scegli } from './frasi.js';
 
 // i personaggi del bar hanno il loro ritratto
 for (const [k, v] of Object.entries(ASPETTO)) if (!CHARACTERS[k]) CHARACTERS[k] = v;
 
 const NOMI_AVVENTORI = Object.fromEntries(BAR.avventori.map(a => [a.id, a.nome]));
 
-export const pick = arr => Array.isArray(arr) ? arr[Math.floor(Math.random() * arr.length)] : arr;
+// una voce a caso da una lista, senza ripetizioni e rispettando le frasi con condizioni (src/frasi.js).
+// chiave (facoltativa) = la memoria resta nel salvataggio.
+export const pick = (arr, chiave) => scegli(arr, chiave);
 
 // sostituisce {n}, {ora}, ... con i valori
 export function fill(text, vars = {}) {

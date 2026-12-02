@@ -662,7 +662,7 @@ export const EDIFICI = [
   ['Ranch Mister Frank', ranch], ['Fienile', fienile], ['Capannone dei maiali', capannoneMaiali],
   ['Gallinaio', gallinaio], ['Tettoia', tettoia],
   ['Chiesa', chiesa], ['Campanile', campanile], ['Castello', () => castello()], ['Torre', torre], ['Farmacia', farmacia],
-  ['Studio medico', ambulatorio], ['Palestra', palestra], ['Pizzeria', pizzeria], ['Kebab', kebab], ['Meccanico (Zeno)', meccanico], ['Consorzio Rodella', consorzio], ["Fuel l'Havana", fuelHavana],
+  ['Studio medico', ambulatorio], ['Palestra', palestra], ['Pizzeria', pizzeria], ['Kebab', kebab], ['Meccanico (Zeno)', meccanico], ['Consorzio Rodella', consorzio], ["Fuel Coconut", fuelHavana],
 ];
 
 // ---------- Per il gioco (src/world.js): texture delle scatole 3D ----------

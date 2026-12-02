@@ -284,7 +284,7 @@ export class Sorprese {
 
   async _sagra() {
     const g = this.game, s = this.s, f = this.f, G = S.sagra;
-    await g.ui.dialog([{ name: 'Sagra del Cotechino', text: 'La banda attacca «Romagna mia». Odore di salamella, lambrusco e cipolle.', choices: [
+    await g.ui.dialog([{ name: 'Sagra del Cotechino', text: 'La banda attacca «Nebbia mia». Odore di salamella, lambrusco e cipolle.', choices: [
       { label: f.sagraBallo ? 'Hai già ballato (la Sciura Ines è stanca)' : G.balla.etichetta, disabled: f.sagraBallo, fn: () => {
         f.sagraBallo = true; s.stress = clamp(s.stress + G.balla.stress, 0, 100); s.tired = clamp(s.tired + G.balla.stanchezza, 0, 100); s.minutes += 30;
         g._xp(G.balla.xp); g.audio.sfx('level'); g.emit('sorpresa', { tipo: 'sagra', esito: 'ballo' });

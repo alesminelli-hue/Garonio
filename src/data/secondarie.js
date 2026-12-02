@@ -134,7 +134,7 @@ export const SECONDARIE = {
   truffa_alberi_frank: {
     da: 'gigante', truffaldina: true, vicino: 'frank', tipo: 'alberi', torna: false,
     titolo: 'Abbatti gli alberi del ranch',
-    offerta: "Mister Frank ha piantato una fila di alberi «per il paesaggio americano». Il paesaggio americano ci toglie due file di mais. Motosega, 3 alberi, e non farti vedere da Sceriffo.",
+    offerta: "Mister Frank ha piantato una fila di alberi «per il paesaggio western». Il paesaggio western ci toglie due file di mais. Motosega, 3 alberi, e non farti vedere da Sceriffo.",
     dai: { motosega_gigante: 1 },
     obiettivo: { evento: 'alberoAbbattuto', filtro: { vicino: 'frank' }, n: 3 },
     premio: { soldi: 120, xp: 35 },

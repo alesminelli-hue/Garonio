@@ -326,7 +326,7 @@ export class Boss {
     g.save?.();
   }
 
-  // ---------- Bella Napoli: mangia e scappa senza pagare ----------
+  // ---------- Bella Sunport: mangia e scappa senza pagare ----------
   debitoPizza() { return !!this.st.debitoPizza; }
 
   async scappaDallaPizzeria() {

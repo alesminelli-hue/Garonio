@@ -1,4 +1,4 @@
-// Fuel l'Havana, il benzinaio sulla provinciale (src/benzinaio.js): pixel art HD disegnata via codice,
+// Fuel Coconut, il benzinaio sulla provinciale (src/benzinaio.js): pixel art HD disegnata via codice,
 // stesso stile degli altri fogli (contorno scuro, luce da in alto a sinistra, ombre verso il viola).
 //   distributore()     pensilina turchese con le due colonnine (gasolio verde, benzina rossa) e l'insegna (96x72)
 //   facciata()         il chiosco con la cassa (facciata per le texture 3D, 5 caselle di larghezza)

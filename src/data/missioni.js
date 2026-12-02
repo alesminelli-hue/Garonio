@@ -69,7 +69,7 @@ export const MISSIONI = {
 
   orto: {
     testo: "Semina {n} piante di pomodoro nell'orto",
-    stat: 'seminaOrto', quantita: [3, 6], scadenza: 15, paga: 18, xp: 8, peso: 1, daGiorno: 2,
+    stat: 'seminaOrto', quantita: [3, 6], scadenza: 15, paga: 18, xp: 8, peso: 1, daGiorno: 2, stagione: ['primavera', 'estate', 'autunno'],
     stressFallimento: 25,
     richieste: [
       "La mamma vuole i pomodori per il sugo della domenica. Semina {n} piante nell'orto entro le {ora}.",
@@ -147,7 +147,7 @@ export const MISSIONI = {
 
   annaffia: {
     testo: "Annaffia {n} piante",
-    stat: 'annaffiate', quantita: [4, 10], scadenza: 14, paga: 15, xp: 8, peso: 2, servePiante: 4, limite: 'piante',
+    stat: 'annaffiate', quantita: [4, 10], scadenza: 14, paga: 15, xp: 8, peso: 2, servePiante: 4, limite: 'piante', stagione: ['primavera', 'estate', 'autunno'],
     stressFallimento: 25,
     richieste: [
       "Non piove da una settimana e le piante hanno la lingua fuori. Annaffiane {n} entro le {ora}.",
@@ -166,7 +166,7 @@ export const MISSIONI = {
 
   raccolto: {
     testo: "Raccogli {n} tra pomodori e pannocchie",
-    stat: 'raccolti', quantita: [2, 5], scadenza: 18, paga: 30, xp: 12, peso: 1, daGiorno: 3, servePiante: 2, limite: 'piante',
+    stat: 'raccolti', quantita: [2, 5], scadenza: 18, paga: 30, xp: 12, peso: 1, daGiorno: 3, servePiante: 2, limite: 'piante', stagione: ['primavera', 'estate', 'autunno'],
     stressFallimento: 30,
     richieste: [
       "È roba matura, Garonio. Come dovresti essere tu. Raccogline {n} entro le {ora}.",

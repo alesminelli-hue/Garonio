@@ -1,4 +1,4 @@
-// Fuel l'Havana: il benzinaio sulla provinciale, a est del Consorzio (mappa: src/map.js, edificio «benzinaio»).
+// Fuel Coconut: il benzinaio sulla provinciale, a est del Consorzio (mappa: src/map.js, edificio «benzinaio»).
 // Pensilina turchese con le colonnine (sprite HD, src/hd/benzinaio.js), chiosco con la cassa e Pepe il benzinaio
 // (PNG «pepe», sprite del foglio personaggi ricolorato), aperto dalle 6 alle 22.
 //  - Da Pepe: taniche di gasolio da tenere nello zaino (ognuna mette 50% nel serbatoio di un trattore),
@@ -26,7 +26,7 @@ export const FUEL = {
   testi: {
     chiuso: "La pensilina è spenta. Sul vetro del chiosco: «Pepe sta dormendo. Torna alle 6. Hasta mañana.»",
     pieno: ["Pepe infila la pistola nel serbatoio fischiettando un mambo. «Listo, amigo. Il trattore ringrazia.»",
-      "«Gasolio della Bassa, raffinato all'Avana.» Non è vero, ma il trattore parte con un rombo felice.",
+      "«Gasolio della Bassa, raffinato a Coconut Bay.» Non è vero, ma il trattore parte con un rombo felice.",
       "Pepe fa il pieno e ti pulisce pure il vetro con la manica. «Servizio completo. La mancia è facoltativa. Più o meno.»"],
     tanica: ["«Tieni la tanica nello zaino, amigo. Quando il trattore tossisce, glu glu glu e riparti.»",
       "Pepe ti passa la tanica come fosse un sigaro pregiato. «Venti litri di felicità. Non berla.»"],
@@ -35,19 +35,19 @@ export const FUEL = {
 };
 
 PNG.pepe ??= {
-  nome: "Pepe di Fuel l'Havana", ruolo: "Il benzinaio sulla provinciale: taniche di gasolio, benzina e il pieno ai mezzi.",
+  nome: "Pepe di Fuel Coconut", ruolo: "Il benzinaio sulla provinciale: taniche di gasolio, benzina e il pieno ai mezzi.",
   posti: [{ ore: FUEL.orari, x: 108.2, z: 68.9 }],
-  // sprite del foglio personaggi (il meccanico col cappellino), ricolorato nel turchese di Fuel l'Havana
+  // sprite del foglio personaggi (il meccanico col cappellino), ricolorato nel turchese di Fuel Coconut
   aspetto: { sprite: 'meccanico', ricolora: { gradi: -40 }, w: 17, h: 24, skin: '#d89a6a', hair: '#3a2418', shirt: '#2aa8a0', pants: '#2a6a6a', boots: '#1a1a1a', mustache: '#3a2418' },
   amicizia: [-30, 50, 5],
   saluti: [
-    "¡Hola, amigo! Benvenuto a Fuel l'Havana. Gasolio caraibico, prezzi della Bassa.",
+    "¡Hola, amigo! Benvenuto a Fuel Coconut. Gasolio caraibico, prezzi della Bassa.",
     "Garonio! Il trattore ha sete? Anche io, ma io bevo rum. Lui gasolio.",
     "Pieno, taniche, sigari no: il sigaro è mio. Cosa ti serve?",
     "Ah, il figlio del Gigante. Tuo padre paga sempre in pannocchie. Tu paga in euro, por favor.",
   ],
   chiacchiere: [
-    "Sono nato a Codogno, ma il cuore è all'Avana. Ci sono stato una volta, in crociera. Tre ore. Bastano.",
+    "Sono nato a Clearville, ma il cuore è a Coconut Bay. Ci sono stato una volta, in crociera. Tre ore. Bastano.",
     "Il segreto del mio gasolio? Lo saluto ogni mattina. In spagnolo.",
     "Tieni sempre una tanica nello zaino. Il trattore finisce il gasolio solo quando sei lontano da casa. È scienza.",
     "Zeno dice che il mio gasolio è annacquato. Io dico che le sue riparazioni sono incollate. Siamo amici.",
@@ -96,9 +96,9 @@ export class Benzinaio {
     if (Math.hypot(v.st.x - P.x, v.st.z - (P.z + 1)) > 4.5) return null;
     const pieno = v.kind === 'trattore' ? (this.game.attrezzi?.gasolio(v.id) ?? 100) >= 95 : v.st.fuel >= 95;
     if (pieno) return null;
-    if (!this.aperto()) return { label: "⛽ Fuel l'Havana: chiuso (apre alle 6)", fn: () => this.game.ui.dialog([{ name: "Fuel l'Havana", text: FUEL.testi.chiuso }]) };
+    if (!this.aperto()) return { label: "⛽ Fuel Coconut: chiuso (apre alle 6)", fn: () => this.game.ui.dialog([{ name: "Fuel Coconut", text: FUEL.testi.chiuso }]) };
     const p = this._prezzo(v);
-    return { label: `⛽ Pieno da Fuel l'Havana (${p}€)`, fn: () => this._pieno(v) };
+    return { label: `⛽ Pieno da Fuel Coconut (${p}€)`, fn: () => this._pieno(v) };
   }
 
   _pieno(v) {
