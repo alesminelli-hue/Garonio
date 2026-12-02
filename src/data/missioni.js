@@ -27,6 +27,8 @@
 //    serveMaiali    esce solo dopo che sono arrivati i maiali (src/maiali.js)
 // =====================================================================
 
+import { FRASI_GIGANTE } from './frasi/gigante.js';
+
 export const MISSIONI = {
   semina: {
     testo: "Ara e semina {n} zolle di mais col trattore",
@@ -309,6 +311,7 @@ export const SALUTI_GIGANTE = [
   "Il gallo ha cantato tre volte. Alla quarta ti tiro il secchio.",
   "Ti ho portato il caffè. Scherzo. Alzati.",
 ];
+SALUTI_GIGANTE.push(...FRASI_GIGANTE.saluti);   // frasi in più: src/data/frasi/gigante.js
 
 // Missione fallita: alla scadenza il Gigante fa scegliere.
 //  - rifare la giornata dalla mattina stessa (si perde quello che hai fatto oggi)

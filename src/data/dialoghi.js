@@ -12,6 +12,9 @@
 // =====================================================================
 
 // Nomi mostrati nei dialoghi. Per cambiare nome a un personaggio basta qui.
+import { FRASI_GIGANTE } from './frasi/gigante.js';
+import { FRASI_ALTRI } from './frasi/altri.js';
+
 export const NOMI = {
   garonio: 'Garonio',
   gigante: 'Il Gigante',
@@ -142,9 +145,24 @@ export const GIGANTE = {
       minuti: 15,
       stress: -2,
     },
+    affari: {
+      etichetta: "Chiedi dei suoi affari",
+      // le storie (un piano e come va a finire) stanno in src/data/frasi/gigante.js
+      minuti: 10,
+      stress: -2,
+    },
     niente: { etichetta: "Niente, torno al lavoro" },
   },
 };
+
+// Frasi in più del Gigante (src/data/frasi/gigante.js): si aggiungono alle liste qui sopra
+{
+  const F = FRASI_GIGANTE;
+  for (const k of ['nessunaMissione', 'missioneFatta', 'missioneFallita', 'inCorso', 'inCorsoStanco', 'beccatoDormire']) GIGANTE[k].push(...F[k]);
+  GIGANTE.scelte.aumento.risposte.push(...F.aumento);
+  GIGANTE.scelte.lamentati.risposte.push(...F.lamentati);
+  GIGANTE.scelte.affari.storie = F.affari;
+}
 
 // ---------------------------------------------------------------------
 //  MISTER MOUNTAIN
@@ -421,6 +439,8 @@ export const BAR = {
     stress: 6,
   },
 };
+BAR.saluti.push(...FRASI_ALTRI.bar.saluti);   // frasi in più: src/data/frasi/altri.js
+BAR.ancora.push(...FRASI_ALTRI.bar.ancora);
 
 // Aspetto dei personaggi del bar (ritratti nei dialoghi), stesso formato di src/pixel.js
 export const ASPETTO = {

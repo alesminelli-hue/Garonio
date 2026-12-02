@@ -144,6 +144,8 @@ const testo = x => (conCondizioni(x) ? x.t : x);
 
 // firma corta di una frase (per la memoria nel salvataggio)
 function firma(t) {
+  // un oggetto senza condizioni (es. { t, finali } o { piano, fine }) si riconosce dal suo primo testo
+  if (t && typeof t === 'object') t = t.t ?? Object.values(t).find(v => typeof v === 'string') ?? JSON.stringify(t);
   let h = 0; const str = String(t);
   for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0;
   return (h >>> 0).toString(36);

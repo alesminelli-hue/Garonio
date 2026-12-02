@@ -163,7 +163,7 @@ export class Ragazze {
     const jogging = r.jogging && !PNG[id].posti[0]?.fermo;
     if (jogging) { s.tired = clamp(s.tired + 3, 0, 120); pagine.push({ text: pick(T.affanno, 'ragazze:affanno') }); }
     if (!st.conosciuta) { st.conosciuta = true; pagine.push(this._P(id, r.primaVolta)); }
-    else pagine.push(this._P(id, st.conquiste ? pick(r.conquistata) : pick(r.saluti)));
+    else pagine.push(this._P(id, st.conquiste ? pick(r.conquistata, 'ragazza:' + id + ':c') : pick(r.saluti, 'ragazza:' + id)));
     pagine[pagine.length - 1].choices = this._menu(id);
     await g.ui.dialog(pagine);
     await this._dopo();

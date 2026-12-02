@@ -7,6 +7,8 @@
 // ---------- Animali luccicanti ----------
 // Ogni animale degli incontri ha una piccola probabilità di nascere «luccicante»: pelo di un altro colore,
 // scintille sopra la testa, più esperienza e un bottino raro. Da metà scontro può scappare!
+import { FRASI_ALTRI } from './frasi/altri.js';
+
 export const SHINY = {
   p: 1 / 40,              // probabilità che un animale nasca luccicante...
   pAmo: 1 / 20,           // ...che raddoppia con l'Amo d'oro del pescatore nello zaino
@@ -164,3 +166,5 @@ export const PNG_PESCATORE = {
     "Le volpi argentate escono la sera vicino al pollaio. Le gazze azzurre di giorno, dappertutto. I lupi bianchi... di notte. Al buio. Auguri.",
   ],
 };
+PNG_PESCATORE.saluti.push(...FRASI_ALTRI.pescatore.saluti);   // frasi in più: src/data/frasi/altri.js
+PNG_PESCATORE.chiacchiere.push(...FRASI_ALTRI.pescatore.chiacchiere);

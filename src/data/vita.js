@@ -6,6 +6,9 @@
 //  e src/paradiso.js (il locale del catalogo).
 // =====================================================================
 
+import { FRASI_PAESANI } from './frasi/paesani.js';
+import { FRASI_ALTRI } from './frasi/altri.js';
+
 // ---------- Posti del paese dove vanno i paesani (coordinate della mappa grande) ----------
 export const METE = {
   alimentari: [4.5, 50.7], bar: [13.5, 50.8], piazza: [20, 51], fontana: [8.8, 51.7], municipio: [27.1, 50.4],
@@ -131,6 +134,8 @@ export const PAESANI = [
     ],
   },
 ];
+// Frasi in più dei paesani (src/data/frasi/paesani.js)
+for (const p of PAESANI) if (FRASI_PAESANI[p.id]) p.frasi = [...p.frasi, ...FRASI_PAESANI[p.id]];
 
 // frasi che i paesani dicono quando Garonio passa vicino (solo fumetto)
 export const FUMETTI = ['...', 'Mah!', 'Eh già.', 'Bondì!', 'Ciao bel!', 'Tsk.', 'Piove?', 'Uff.'];
@@ -243,6 +248,12 @@ export const IMPREVISTI = {
     testi: ["Il gatto fa le fusa. Per un attimo il mondo è un posto migliore.", "Il gatto si struscia sulle gambe di Garonio. Stress −{s}."],
     graffioTesti: ["Il gatto si lascia accarezzare... e poi ti graffia. Classico."] },
 };
+// frasi in più degli impiccioni (src/data/frasi/altri.js)
+{
+  const C = IMPREVISTI.impiccioni, X = FRASI_ALTRI.impiccioni;
+  C.attacchi.push(...X.attacchi); C.ascolta.testi.push(...X.ascolta); C.taglia.testi.push(...X.taglia);
+  C.telefono.ok.push(...X.telefonoOk); C.telefono.ko.push(...X.telefonoKo);
+}
 
 // ---------- Night Welcome: il catalogo ----------
 // Solo testi ironici, niente scene: una riga e via. Tutte maggiorenni e consenzienti (e pagate).
@@ -262,9 +273,9 @@ export const PARADISO = {
   ],
   catalogo: [
     { id: 'jessica', nome: 'Jessica, 41', prezzo: 40, stress: 20, xp: 15,
-      desc: "Di Saint James Borough. Mastica la gomma come se le avesse fatto un torto. Parla solo del cugino che fa il DJ a Riccione.",
+      desc: "Di Saint James Borough. Mastica la gomma come se le avesse fatto un torto. Parla solo del cugino che fa il DJ a Seashell Bay.",
       esito: "Bum. Bum. Due colpi. Lei guarda l'orologio. Good job... più o meno.",
-      battute: ["«Mio cugino fa il DJ a Riccione. Si chiama DJ Cuggino. Sì, con due g. È un nome d'arte.»", "(scoppia una bolla di gomma) «Ho visto il tuo trattore fuori. Ha il clacson che fa \"La cucaracha\"? No? Peccato.»"] },
+      battute: ["«Mio cugino fa il DJ a Seashell Bay. Si chiama DJ Cuggino. Sì, con due g. È un nome d'arte.»", "(scoppia una bolla di gomma) «Ho visto il tuo trattore fuori. Ha il clacson che fa \"La cucaracha\"? No? Peccato.»"] },
     { id: 'samantha', nome: 'Samantha, 36', prezzo: 80, stress: 35, xp: 35,
       desc: "Ex Miss Sagra del Cotechino 2009. La corona ce l'ha ancora, in macchina, sul cruscotto.",
       esito: "Bum bum bum. Tre colpi. Good job!",
@@ -443,7 +454,7 @@ export const PRIVE_GENTE = {
       domanda: "(si sistema i capelli) «Allora, campione, che cosa ti piace di me? Pensaci bene.»",
       risposte: [
         { t: "«La gomma. Il modo in cui la mastichi. È ipnotico.»", r: "(fa una bolla enorme e te la scoppia vicino al naso) «Lo sapevo. Tutti cadono per la gomma. È il mio superpotere.»", stress: -6 },
-        { t: "«Hai gli occhi di una che ha visto Riccione d'agosto.»", r: "«...È la cosa più poetica e più triste che mi abbiano mai detto. Ti offrirei da bere, ma paghi tu.»", stress: -4 },
+        { t: "«Hai gli occhi di una che ha visto Seashell Bay d'agosto.»", r: "«...È la cosa più poetica e più triste che mi abbiano mai detto. Ti offrirei da bere, ma paghi tu.»", stress: -4 },
         { t: "«Assomigli tantissimo alla mia mietitrebbia.»", r: "«Cioè grande, rossa e rumorosa? ...Guarda, ti salva solo che sei carino. Solo quello.»", stress: 3 },
       ],
     },

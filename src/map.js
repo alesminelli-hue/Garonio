@@ -110,7 +110,7 @@ export const BUILDINGS = [
   { id: 'chiesa', porta: -0.55, label: '', x0: 1.85, z0: 56.29, w: 7.8, d: 18.11, h: 4.2, wall: '#efe2c4', roof: '#a8462e', windows: 2 },
   { id: 'farmacia', porta: 1.28, label: 'FARMACIA', x0: 12.82, z0: 64.42, w: 5.8, d: 9.98, h: 2.8, wall: '#ece6d6', roof: '#a83a2a', windows: 1 },
   { id: 'dottore', label: 'STUDIO MEDICO', x0: 23.2, z0: 61.85, w: 5.6, d: 10.55, h: 3, wall: '#e4ecf0', roof: '#8a3a2a', windows: 2 },
-  { id: 'pizzeria', porta: 1.68, label: 'BELLA NAPOLI', x0: 30.82, z0: 62.25, w: 6, d: 10.15, h: 2.8, wall: '#f0d8a8', roof: '#b8432e', windows: 1 },
+  { id: 'pizzeria', porta: 1.68, label: 'BELLA SUNPORT', x0: 30.82, z0: 62.25, w: 6, d: 10.15, h: 2.8, wall: '#f0d8a8', roof: '#b8432e', windows: 1 },
   { id: 'kebab', porta: 1.01, label: 'KEBAB', x0: 17.19, z0: 40.53, w: 5.6, d: 8.97, h: 2.8, wall: '#f4e4b8', roof: '#5a4a3a', windows: 0 },
   { id: 'meccanico', porta: -0.23, label: 'DA ZENO', x0: 52.43, z0: 38.43, w: 7.6, d: 11.57, h: 3.2, wall: 'metallo', roof: '#3a5a8a', windows: 1 },
   { id: 'palestra', porta: 2.59, label: 'PALESTRA', x0: 61.91, z0: 40.11, w: 7.2, d: 9.89, h: 3.2, wall: '#d0ccc0', roof: '#4a4a52', windows: 1 },

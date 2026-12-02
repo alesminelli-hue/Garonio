@@ -13,6 +13,8 @@
 //  Tutte adulte, tutte con la battuta pronta. Niente scene: in camera si sfuma al nero.
 // =====================================================================
 
+import { FRASI_ALTRI } from './frasi/altri.js';
+
 export const RAGAZZE = {
   debora: {
     nome: 'Blu Belga', eta: 32, icona: '🏋️‍♀️',
@@ -440,7 +442,7 @@ export const RAGAZZE = {
       "«Il mio passeggero preferito. Allacciati la cintura.»",
       "«Ho attaccato la tua foto sul cruscotto, vicino a San Cristoforo. Lui mi protegge, tu mi fai ridere.»",
       "«Stamattina ho suonato tre colpi lunghi sotto casa tua. Il Gigante ha risposto con quattro.»",
-      "«Caffè all'autogrill di Somaglia? Pago io. Tu porti le battute.»",
+      "«Caffè all'autogrill di Goodthought? Pago io. Tu porti le battute.»",
     ],
   },
 
@@ -817,6 +819,8 @@ export const RAGAZZE = {
     ],
   },
 };
+// saluti in più (src/data/frasi/altri.js)
+for (const [id, righe] of Object.entries(FRASI_ALTRI.ragazze)) if (RAGAZZE[id]) RAGAZZE[id].saluti.push(...righe);
 
 // ---------- Luoghi degli appuntamenti (la sera, dalle 20 alle 23:30) ----------
 export const LUOGHI = {

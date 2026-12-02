@@ -330,7 +330,7 @@ export class Game {
 
   async _announceMission() {
     const m = this.s.mission, d = MISSIONI[m.id], v = variabiliMissione(m);
-    const apertura = m.recupero ? fill(pick(MISSIONE_RECUPERO.annuncio), { paga: m.pay }) : pick(SALUTI_GIGANTE);
+    const apertura = m.recupero ? fill(pick(MISSIONE_RECUPERO.annuncio), { paga: m.pay }) : pick(SALUTI_GIGANTE, 'gigante:saluti');
     // il consiglio della missione solo le prime volte: poi Garonio lo sa (prima si ripeteva tutto l'anno)
     const visti = (this.s.consigliVisti ??= {});
     const consiglio = (visti[m.id] = (visti[m.id] || 0) + 1) <= 2 ? ` ${d.consiglio}` : '';
@@ -415,7 +415,7 @@ export class Game {
     const gp = this.gigante.group.position, pp = this.player.group.position;
     if (this.dozing && !this.dozeHidden && s.minutes < 20 * H && gp.distanceTo(pp) < 7 && s.minutes - this.caughtAt > 60) {
       this.caughtAt = s.minutes; s.stress += 8; this._wake(); this.idle = 0;
-      this.ui.toast(`${NOMI.gigante}: «${pick(GIGANTE.beccatoDormire)}»  Stress +8`, 'bad'); this.audio.sfx('bad');
+      this.ui.toast(`${NOMI.gigante}: «${pick(GIGANTE.beccatoDormire, 'gigante:dormire')}»  Stress +8`, 'bad'); this.audio.sfx('bad');
       this.emit('beccatoDormire', {});
     }
 
@@ -727,20 +727,29 @@ export class Game {
   async talkGigante() {
     const s = this.s, m = s.mission, G = GIGANTE, sc = G.scelte;
     let text;
-    if (!m) text = pick(G.nessunaMissione);
-    else if (m.done) text = pick(G.missioneFatta);
-    else if (m.failed) text = pick(G.missioneFallita);
-    else text = fill(pick(s.tired > 70 ? G.inCorsoStanco : G.inCorso), variabiliMissione(m));
-    const reply = (opt) => () => {
+    // con la chiave il «mazzo» delle frasi resta nel salvataggio: niente ripetizioni da un giorno all'altro
+    if (!m) text = pick(G.nessunaMissione, 'gigante:nessuna');
+    else if (m.done) text = pick(G.missioneFatta, 'gigante:fatta');
+    else if (m.failed) text = pick(G.missioneFallita, 'gigante:fallita');
+    else text = fill(s.tired > 70 ? pick(G.inCorsoStanco, 'gigante:stanco') : pick(G.inCorso, 'gigante:inCorso'), variabiliMissione(m));
+    const reply = (opt, chiave) => () => {
       s.minutes += opt.minuti || 0;
       s.stress = clamp(s.stress + (opt.stress || 0), 0, 100);
-      return [pagina({ chi: 'gigante', testo: opt.risposte })];
+      return [pagina({ chi: 'gigante', testo: pick(opt.risposte, chiave) })];
+    };
+    // «Chiedi dei suoi affari»: il Gigante racconta una delle sue truffe, in due battute
+    const affari = () => {
+      const opt = sc.affari, st = pick(opt.storie, 'gigante:affari');
+      s.minutes += opt.minuti || 0;
+      s.stress = clamp(s.stress + (opt.stress || 0), 0, 100);
+      return [pagina({ chi: 'gigante', testo: st.piano }), pagina({ chi: 'gigante', testo: st.fine })];
     };
     await this.ui.dialog([{ ...pagina({ chi: 'gigante', testo: text }), choices: [
       ...(this.azienda?.scelteGigante?.() || []),
       ...this.cascine.scelteGigante(),
-      { label: sc.aumento.etichetta, fn: reply(sc.aumento) },
-      { label: sc.lamentati.etichetta, fn: reply(sc.lamentati) },
+      { label: sc.aumento.etichetta, fn: reply(sc.aumento, 'gigante:aumento') },
+      { label: sc.lamentati.etichetta, fn: reply(sc.lamentati, 'gigante:lamentati') },
+      { label: sc.affari.etichetta, fn: affari },
       { label: sc.niente.etichetta, fn: null },
     ] }]);
   }

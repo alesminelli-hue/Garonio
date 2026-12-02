@@ -12,6 +12,7 @@ import * as HDB from './hd/benzinaio.js';
 import { modelliPronti } from './hd/modelli.js';
 import { PNG } from './data/png.js';
 import { pick } from './racconto.js';
+import { FRASI_ALTRI } from './data/frasi/altri.js';
 
 export const FUEL = {
   pompa: { x: 106, z: 59.6 },          // centro della pensilina (base dello sprite)
@@ -55,6 +56,8 @@ PNG.pepe ??= {
     "Di notte chiudo. Il distributore automatico c'è, ma accetta solo dobloni.",
   ],
 };
+// frasi in più (src/data/frasi/altri.js): una volta sola, anche se il modulo si ricarica
+if (!PNG.pepe._altre) { PNG.pepe._altre = true; PNG.pepe.saluti.push(...FRASI_ALTRI.pepe.saluti); PNG.pepe.chiacchiere.push(...FRASI_ALTRI.pepe.chiacchiere); }
 
 export class Benzinaio {
   constructor(game) { this.game = game; }
