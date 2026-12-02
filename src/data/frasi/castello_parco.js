@@ -1,0 +1,395 @@
+// =====================================================================
+//  FRASI IN PIÙ · GRUPPO 6: CASTELLO E PARCO
+//  Conte, Ambrogio, Boss MM, Guardia Brambilla, Capo Guardia Ottavio, Vecchio Camper, Zaira.
+//  Formato: vedi src/data/frasi_personaggi.js.
+// =====================================================================
+
+export const FRASI_CASTELLO_PARCO = {
+
+  // ------------------------------------------------------------------
+  //  IL CONTE DELLA BASSA: nobile squattrinato, castello, debiti, eleganza
+  // ------------------------------------------------------------------
+  conte: {
+    saluti: [
+      { t: "Buongiorno. Alle dieci un nobile si sveglia. Alle dieci e un quarto si lamenta. Alle dieci e mezza riceve. Lei è puntuale.", ore: [10, 12] },
+      { t: "Buonasera. La sera il castello è più bello: non si vedono le crepe. E neanche i creditori.", ore: [18, 21] },
+      { t: "Piove. Nella sala del trono ho sette secchi. Li ho numerati. Il quarto è del Seicento.", meteo: 'pioggia' },
+      { t: "Nevica. Il castello è bianco come nelle cartoline. Dentro è freddo come nelle cartoline. Si accomodi, ma tenga il cappotto.", meteo: 'neve' },
+      { t: "Oh, il giovane {soprannome}. Un soprannome è un titolo nobiliare per chi non ha sangue blu. Lei ne ha molti. È quasi un duca.", volte: 1 },
+      { t: "Di nuovo lei? Due visite in un giorno. Nel Settecento l'avrei fatta cavaliere. Oggi le offro un bicchiere d'acqua.", volte: '>1' },
+      { t: "Lei non viene da molto tempo. Pensavo fosse fuggito. Come i miei antenati, quando arrivavano gli esattori.", assente: '>=6' },
+      { t: "Ha dei soldi, vedo. Non si preoccupi, non le chiederò niente. Glieli chiederà Ambrogio. Con più garbo.", soldi: '>500' },
+    ],
+    chiacchiere: [
+      "La mia famiglia ha avuto feudi, cavalli, servitù e un cannone. Oggi ho il castello, un maggiordomo e il debito. Il cannone l'ha comprato il Bubetto.",
+      "Tuo padre è venuto a propormi di comprare il castello. Per «farci un agriturismo». Gli ho chiesto con quali soldi. Ha detto «con i tuoi, li ristrutturiamo e ti pago dopo». Ci sto ancora pensando. Purtroppo.",
+      "Il mio antenato Ugolino ha combattuto tre guerre. Ne ha perse tre. Ma con un'armatura splendida. Quella nel corridoio. Ambrogio la lucida il martedì.",
+      "Il Bubetto mi ha comprato un quadro di famiglia. Il ritratto del bisnonno. Lo ha venduto a un ristorante di Newbarley. Adesso il bisnonno guarda la gente mangiare la pizza. Era il suo sogno, in fondo.",
+      "Un nobile non lavora. Un nobile «amministra». Io amministro il debito. Con grande dedizione.",
+      "Lei mi ricorda un mio cugino. Il Visconte Arnaldo. Grosso, dormiglione, simpatico. Ha sposato una ricca di Seashell Bay. Lei dovrebbe fare lo stesso.",
+      "Ho trovato nelle segrete una bottiglia di vino del 1890. L'ho aperta per un'occasione speciale. Era aceto. L'ho servita lo stesso. Agli ospiti è piaciuta. Era aceto nobile.",
+      "Il castello ha un fantasma. È Ambrogio che fuma nella torre. Ma la leggenda è più bella. Ai turisti racconto della Contessa Velata. Che è Ambrogio con la tenda.",
+      "Il Sindaco vuole che paghi l'IMU sul castello. Gli ho detto che il castello esisteva prima del Comune. Lui ha detto che il Comune esiste adesso. Abbiamo trovato un accordo: io non pago e lui inaugura il ponte levatoio ogni anno.",
+      "Mia nipote cerca un marito con un trattore e una visione. Lei ha un trattore. La visione la stiamo valutando.",
+      "Una volta il re è venuto a pranzo qui. Nel 1903. Ha mangiato il risotto e ha detto: «Squisito». Il piatto è appeso in sala. Non l'hanno mai lavato. È storia.",
+      "Ho venduto gli affreschi per rifare il tetto. Poi ho venduto il tetto per rifare gli affreschi. Adesso ho un castello con gli affreschi e senza tetto. Piove sull'arte.",
+      "Ho dei cugini a Frostburg. Nobili anche loro. Hanno un castello che funziona. Il riscaldamento, l'acqua calda. Che tristezza. Un castello deve soffrire.",
+      "Il mio stemma ha un leone, una spiga e una chiave. Il leone è il coraggio. La spiga è la terra. La chiave è quella del forziere vuoto.",
+      "Tuo nonno zappava le terre di mio nonno. Tu le zappi per tuo padre. Io guardo. È una tradizione di famiglia: noi guardiamo, voi zappate.",
+      "Il Bubetto mi ha venduto un cavallo. Bianco. Elegante. Dopo tre giorni ho scoperto che era un asino dipinto. La pioggia. L'ho tenuto. Si chiama Nobiluomo.",
+      "La nobiltà, giovanotto, non è il sangue. È lo stile. Puoi essere povero, ma col panciotto. Puoi essere pieno di debiti, ma con il fazzoletto nel taschino.",
+      "La mia carta di credito è in un cassetto. È d'oro. Scaduta nel 2009. Ogni tanto la guardo. Mi ricorda chi ero.",
+      { t: "La domenica faccio il pranzo di famiglia. Sono solo. Più Ambrogio. Ambrogio serve, io mangio, poi ci scambiamo. È democratico.", giorno: 'domenica' },
+      { t: "In estate apro il castello ai turisti. Tre euro a testa. Ambrogio fa la guida. Racconta la storia sbagliata. È più divertente.", stagione: 'estate' },
+      { t: "In inverno riscaldo una sola stanza. Quella del trono. Ci dormo, ci mangio, ci ricevo. È un monolocale feudale.", stagione: 'inverno' },
+      { t: "In autunno la nebbia avvolge il castello. Sembra un film dell'orrore. Il film dell'orrore vero è la bolletta del riscaldamento.", stagione: 'autunno' },
+      { t: "Lei mi sembra agitato. Un nobile non si agita. Un nobile si siede, ordina un tè e lascia che i problemi si risolvano da soli. O che li risolva Ambrogio.", stress: '>70' },
+      { t: "Ha battuto una bestia! Come i miei antenati. Loro però avevano la spada. Lei cos'aveva? Il forcone? Dignitoso. Rustico, ma dignitoso.", ricordo: 'bestia', entro: 3 },
+    ],
+    storie: [
+      [
+        "Le racconto del grande ballo del 1982. Il castello aveva ancora il tetto. Ottanta invitati, orchestra, champagne. Era l'ultimo ballo della mia famiglia.",
+        "A mezzanotte entra un uomo enorme, in tuta da lavoro, con un sacco di patate. Dice: «Consegna per il Conte». Era tuo padre. Giovane. Il sacco era un regalo del Potato. Nessuno l'aveva invitato.",
+        "Mia madre la Contessa lo ha guardato, poi ha detto: «Balli?». Tuo padre ha ballato il valzer con la Contessa. Male. Ma con convinzione. Il giorno dopo ci ha mandato il conto delle patate. Mia madre l'ha pagato. È stato l'ultimo conto pagato del castello.",
+      ],
+    ],
+    reazioni: {
+      ride: ["Ah, ride. Come un plebeo. Ma con gusto. Mi piace.", "Ridere è un lusso. Lei se lo può permettere. Io no.", "Ah ah. Ambrogio, prenda nota: il giovane ha riso."],
+      gentile: ["Lei ha i modi di un gentiluomo. Ma le mani di un contadino. È la combinazione perfetta.", "Grazie. Torni pure. Il castello è sempre aperto. Non abbiamo i soldi per la serratura.", "Molto gentile. Le farò mandare un invito. Scritto a mano. Da Ambrogio."],
+      taglia: ["Se ne va? Come gli esattori. Ma loro tornano.", "Arrivederci. Si chiuda la porta. Cioè, la lasci aperta: è rotta.", "Vada pure. La fretta è un vizio borghese."],
+    },
+  },
+
+  // ------------------------------------------------------------------
+  //  AMBROGIO: maggiordomo, tre generazioni, tre stipendi arretrati
+  // ------------------------------------------------------------------
+  ambrogio: {
+    saluti: [
+      { t: "Buongiorno. Il signor Conte dorme. Il castello è mio fino alle dieci. Desidera qualcosa? Non abbiamo niente.", ore: [9, 10] },
+      { t: "Buonasera. Il signor Conte cena. Una zuppa. Di acqua. Con dignità.", ore: [19, 21] },
+      { t: "Piove. Ho messo i secchi. Sono sette. Li svuoto a turno. È la mia ginnastica.", meteo: 'pioggia' },
+      { t: "Ah, il signor {soprannome}. Mi perdoni: il signor Garonio. In questa casa si usano i nomi. Anche se non pagano gli stipendi.", volte: 1 },
+      { t: "Di nuovo lei, signore. Le porto un tè? Non ne abbiamo. Ma le porto la tazza. Fa scena.", volte: '>1' },
+      { t: "Signore, era tanto che non veniva. Ho tenuto in caldo la poltrona. Cioè, ci ho dormito io.", assente: '>=6' },
+    ],
+    chiacchiere: [
+      "Servo questa famiglia da tre generazioni. Ho servito il nonno, il padre e il Conte. Ho ricevuto lo stipendio dal nonno. Per sei mesi.",
+      "Il signor Conte mi chiama Ambrogio dal 1972. Il mio nome è Ernesto. Ambrogio era il maggiordomo prima di me. Il signor Conte non ha voluto cambiare. Ha detto che costava rifare le targhette.",
+      "La sera, quando il signor Conte dorme, vado nella torre. Fumo. Guardo la Bassa. Penso a quello che avrei potuto fare. Il cuoco. Il marinaio. Il Postman.",
+      "L'argenteria sono due forchette e un cucchiaio. Le lucido ogni giorno. Le uso per servire. Il signor Conte mangia con la forchetta d'argento. Io con quella di plastica. Ma con eleganza.",
+      "Il signor Conte una volta mi ha regalato un titolo nobiliare. Barone del Ripostiglio. Ho la pergamena. È scritta a penna. Sul retro di una bolletta.",
+      "Ho trovato un passaggio segreto nella cantina. Porta alla stalla del vicino. Lo usavano i nobili per scappare. Io lo uso per prendere le uova. Il vicino non sa.",
+      "Il Bubetto viene a comprare i mobili del castello. Il signor Conte non lo sa. Io sì. Con quei soldi compro la legna per l'inverno. Ognuno salva il castello come può.",
+      "La sua famiglia, signore, è sempre stata la più vivace della Bassa. Suo nonno vendeva le cose del castello al castello stesso. Era un genio. Lo rispettavo molto.",
+      "Il signor Conte vuole sempre il tè alle cinque. Non abbiamo il tè. Gli porto l'acqua calda con un'erba del giardino. Dice che è il miglior tè del mondo. Ha ragione: è menta.",
+      "Ho fatto il corso di maggiordomo a Frostburg. Trent'anni fa. Mi hanno insegnato a servire il vino, a piegare i tovaglioli, a tacere. Il terzo è il più utile.",
+      "Le armature del corridoio. Una mi ha parlato, una volta. Ha detto «Ambrogio». Era il signor Conte che si era nascosto dentro. Per scherzo. Aveva settant'anni.",
+      "La Contessa madre aveva un cane. Si chiamava Duca. Mangiava meglio di me. Ancora oggi, quando passo davanti alla sua cuccia, mi tolgo il cappello. Per rispetto. E per invidia.",
+      "Ho un piccolo orto dietro le mura. Pomodori, insalata, basilico. Il signor Conte pensa che li compriamo. Gli dico che vengono da «fornitori selezionati». Sono io, alle sei del mattino.",
+      "Ai turisti racconto la storia della Contessa Velata. Il fantasma. Mi metto la tenda e passo nel corridoio. Le signore urlano. Il signor Conte applaude. Il biglietto costa tre euro. Il fantasma, gratis.",
+      "Il signor Conte vorrebbe sposarsi di nuovo. Una vedova ricca. Gli ho organizzato tre cene. La prima è scappata. La seconda ha chiesto chi pagava. La terza era la Sciura Ines. Per curiosità.",
+      "Il segreto di un buon maggiordomo, signore? Non dire mai di no. Dire «vedrò cosa si può fare». Poi non fare niente con grande serietà.",
+      { t: "Il martedì lucido le armature. Il mercoledì le forchette. Il giovedì il signor Conte. Cioè, le sue scarpe.", giorno: ['martedi', 'mercoledi', 'giovedi'] },
+      { t: "La domenica il signor Conte va a messa. In prima fila. Con il cappello. Il cappello è l'unica cosa che non abbiamo venduto. Ci tiene.", giorno: 'domenica' },
+      { t: "In estate i turisti. Io faccio la guida. Racconto storie inventate. Le storie vere sono troppo tristi. E troppo piene di debiti.", stagione: 'estate' },
+      { t: "In inverno, signore, il castello è una ghiacciaia. Io dormo con tre coperte e il cane del vicino. Il cane del vicino viene da solo. Lo capisco.", stagione: 'inverno' },
+      { t: "Lei è stanco, signore. Si accomodi sulla poltrona del Seicento. Non lo dica al signor Conte. Cinque minuti. La sveglio io.", stanchezza: '>70' },
+      { t: "Lei sembra turbato, signore. Le porto un bicchiere di acqua del pozzo. È l'unica cosa del castello che non ha debiti.", stress: '>70' },
+      "Il signor Conte vuole che lo chiami «Eccellenza». Il Postman lo chiama «Conte». Il Bubetto «capo». Tuo padre «quello del castello». Il signor Conte risponde a tutti. Anche a «ehi».",
+      "Una volta ho servito la cena al Sindaco. Il signor Conte voleva fare bella figura. Ho preparato sette portate. Erano tutte uova. Cucinate in sette modi. Il Sindaco ha detto «raffinato».",
+      "Signore, posso chiederle un favore? Se trova un lavoro per un maggiordomo, me lo dica. Non lo cambierei mai. Ma mi piace sapere che esiste.",
+    ],
+    storie: [
+      [
+        "Le racconto del giorno in cui sono arrivato al castello. Era il 1972. Avevo vent'anni. Ho bussato. Mi ha aperto il nonno del Conte. In vestaglia.",
+        "Mi ha guardato e ha detto: «Ambrogio, finalmente. Il tè». Io non ero Ambrogio. Non sapevo dov'era il tè. Ma ho detto «subito, signore». Ho trovato la cucina dopo venti minuti. Il tè dopo quaranta.",
+        "Quando gliel'ho portato, mi ha detto: «Freddo. Perfetto. Come lo faceva Ambrogio». Il vecchio Ambrogio era morto una settimana prima. Da quel giorno sono Ambrogio. Il tè lo porto sempre freddo. È tradizione.",
+      ],
+    ],
+    reazioni: {
+      ride: ["Il riso è concesso, signore. A bassa voce. Il signor Conte riposa.", "Mi permetto di sorridere anch'io. Discretamente.", "Molto bene, signore. Lo segnerò nel diario del castello."],
+      gentile: ["Lei è un signore, signore. Raro, di questi tempi.", "La ringrazio. Torni pure. Le preparo il tè. Freddo, come da tradizione.", "Grazie, signore. Mi ascoltano solo le armature, di solito."],
+      taglia: ["Come desidera, signore. La porta è da quella parte. È anche rotta.", "Arrivederci, signore. Lo dirò al signor Conte. Non gliene importerà.", "Certo, signore. Il castello non va da nessuna parte. Purtroppo."],
+    },
+  },
+
+  // ------------------------------------------------------------------
+  //  BOSS MM: capo delle guardie del parco, baffi, fischietto, cappello rosso
+  // ------------------------------------------------------------------
+  bossmm: {
+    saluti: [
+      { t: "Alle sette il parco è mio. Le anatre, i salici, l'erba. E le regole. Soprattutto le regole.", ore: [7, 9] },
+      { t: "Alle nove di sera chiudo il turno. Il parco resta aperto. Le regole no. Le regole vanno a dormire con me.", ore: [20, 22] },
+      { t: "Piove. Il mio cappello è impermeabile. Lo dico con orgoglio. Le mie guardie no.", meteo: 'pioggia' },
+      { t: "Nebbia. Fischio a intervalli regolari. Così le guardie sanno dove sono. Loro non fischiano. Non so dove siano loro.", meteo: 'nebbia' },
+      { t: "Ah, {soprannome}. Lo so come ti chiamano. Nel parco tutti hanno un soprannome. Il mio è «il Boss». Me lo sono dato da solo.", volte: 1 },
+      { t: "Di nuovo nel mio parco? Due volte in un giorno sono una «presenza ricorrente». C'è una casella sul modulo.", volte: '>1' },
+      { t: "Non ti vedevo da giorni. Il Brambilla ha scritto «soggetto assente». L'ha sottolineato due volte. È preoccupato.", assente: '>=5' },
+    ],
+    chiacchiere: [
+      "Il mio cappello? Rosso. Me l'ha regalato mia madre il giorno del concorso. Così dico a tutti. La verità è un'altra storia. Non chiedere alla Mirella.",
+      "Il Vecchio Camper pesca nel fiume senza licenza da quarant'anni. Io lo inseguo da quarant'anni. È la relazione più lunga della mia vita.",
+      "Le mie guardie sono livello trenta. Le ho allenate io. Col fischietto. Tre fischi: allarme. Due fischi: pausa caffè. Un fischio: ho perso le chiavi.",
+      "Il regolamento del parco ha centoventi articoli. L'ho scritto io. L'articolo cento dice: «Il Boss ha sempre ragione». È il più importante.",
+      "Il Gigante è entrato nel parco col trattore. Gli ho fischiato. Ha fischiato più forte. Col clacson. Ho dovuto fare un passo indietro. Per sicurezza. Non per paura.",
+      "Il Bubetto ha provato a vendere i salici del parco. Al Consorzio. Come legna. Gli ho fatto un verbale. Mi ha fatto lo sconto sul verbale. Non so come.",
+      "Di notte nel parco non ci entro. Per regolamento. Il regolamento l'ho scritto dopo che una notte ho visto uno vestito da pagliaccio. Coincidenza.",
+      "I miei baffi hanno trent'anni. Li curo ogni mattina con la cera d'api. Il Camper dice che sembrano un cespuglio. Il Camper ha la barba di un cespuglio vero.",
+      "Le anatre del parco hanno un capo. Si chiama Ammiraglio. Mi guarda male. Credo voglia il mio posto. Ha già il fischio giusto.",
+      "Ho un sogno: un parco senza rifiuti, senza pescatori abusivi, senza coppiette nelle siepi. Si chiama «parco ideale». Esiste solo nel regolamento.",
+      "Il Capo Guardia Ottavio dice di essere il capo. Io dico di essere il Boss. Il capo e il Boss. Chi comanda? Le anatre. Purtroppo.",
+      "La mia scrivania è nel casotto. C'è un fischietto per ogni giorno della settimana. Quello del lunedì è il più forte. Il lunedì serve.",
+      "Alla sagra del '84 ho ballato con la ragazza più bella di Saint James Borough. Mi ha pestato il piede. Ho il segno ancora. Lo considero un trofeo.",
+      "Il segreto per comandare? Il cappello. Senza cappello sei un uomo coi baffi. Col cappello sei un'autorità. Coi baffi e col cappello sei il Boss.",
+      "Le nutrie. Ogni anno ne arrivano di più. Ho chiesto al Comune un piano nutrie. Il Comune ha chiesto a me un piano nutrie. Siamo fermi lì dal 2011.",
+      "Lo sai che il Camper mi ha salvato la vita, una volta? Ero caduto nel fiume, il cappello galleggiava. Mi ha tirato su. Poi mi ha detto «adesso non mi fai il verbale». Gliel'ho fatto lo stesso. Il giorno dopo. Con affetto.",
+      { t: "La domenica il parco si riempie di famiglie. Io fischio ai bambini, i bambini fischiano a me. È una conversazione.", giorno: 'domenica' },
+      { t: "In primavera le anatre fanno i piccoli. Le guardie le contano. Io conto le guardie. Una volta su tre ne manca una. Di guardie.", stagione: 'primavera' },
+      { t: "In autunno il parco è pieno di foglie e di cercatori di funghi. I funghi sono vietati. Li sequestro. Li mangio. Per smaltimento.", stagione: 'autunno' },
+      { t: "In inverno il fiume ghiaccia ai bordi. Il Camper ci pesca col buco. Io lo guardo col binocolo. Lui mi saluta con la mano. È un rapporto maturo.", stagione: 'inverno' },
+      { t: "Ho sentito che hai battuto una bestia. Nel parco? No? Allora non è di mia competenza. Ma complimenti. Fuori servizio.", ricordo: 'bestia', entro: 3 },
+      { t: "Ti vedo nervoso. Fai un giro del laghetto. Piano. Senza correre: correre nel parco è articolo quarantadue.", stress: '>70' },
+      "Il fischietto di scorta l'ho ingoiato una volta. Il Dottor Mutua me l'ha tolto. Me lo ha restituito incorniciato. È nel casotto. Lo guardo e penso: mai più fischiare mangiando.",
+      "Il Gigante mi ha venduto un cartello «Vietato l'accesso». Era il mio. Del parco. L'aveva tolto la settimana prima. L'ho ricomprato. Che uomo.",
+      "Ho dato un nome a ogni albero del parco. Il salice grande si chiama Ugo. È il mio confidente. Gli racconto i problemi. Ugo non risponde. È un capo perfetto.",
+      "Le mie guardie fanno la gara a chi fischia più forte. Vince sempre il Tarantola. Il Brambilla annota il risultato. Ottavio dorme. Io premio il vincitore con un caffè. Il caffè lo paga Ottavio.",
+    ],
+    storie: [
+      [
+        "Ti racconto del concorso per diventare capo delle guardie. 1985. Eravamo in tre. Io, un certo Ottavio e un ragazzo di Newbarley. La prova finale: catturare un airone.",
+        "Il ragazzo di Newbarley è caduto nel fiume. Ottavio si è perso nel bosco. Io ho visto l'airone sul ramo, ho fischiato e l'airone è sceso. Si è posato sul mio cappello. Quello rosso.",
+        "La commissione ha detto: «È lui». Ottavio è diventato Capo Guardia. Io Boss. Due titoli per un posto. Da allora litighiamo su chi comanda. L'airone viene ancora ogni primavera. Si posa sul cappello. Credo che sia il vero capo.",
+      ],
+    ],
+    reazioni: {
+      ride: ["Non ridere nel parco. Articolo dodici. Ma per stavolta passi.", "Ahah. Il Boss ride anche lui. Raramente. Segnatelo.", "Ridi? Bene. Le anatre ti guardano."],
+      gentile: ["Bravo ragazzo. Rispettoso delle autorità. Raro.", "Grazie. Ti metto nella lista dei visitatori modello. È corta.", "Torna quando vuoi. Il parco è di tutti. Le regole sono mie."],
+      taglia: ["Circolare, circolare. Bravo.", "Fiiii. Questo era un saluto.", "Va bene. Ti tengo d'occhio. Col binocolo."],
+    },
+  },
+
+  // ------------------------------------------------------------------
+  //  GUARDIA BRAMBILLA: scrive tutto, verbali e poesie
+  // ------------------------------------------------------------------
+  guardia2: {
+    saluti: [
+      { t: "Ore sei e trenta. Annoto: «Garonio sveglio all'alba». Prima volta. La sottolineo.", ore: [6, 8] },
+      { t: "Ore ventitré. Annoto: «Garonio nel parco di notte». Motivo? Non me lo dica. Lo scrivo lo stesso: «motivo ignoto».", ore: [21, 24] },
+      { t: "Pioggia. Il blocchetto si bagna. Scrivo a matita. La matita non sbava. È la mia unica certezza.", meteo: 'pioggia' },
+      { t: "Nebbia. Annoto: «Visibilità zero. Garonio visibile». Lei si vede anche nella nebbia. È una caratteristica fisica.", meteo: 'nebbia' },
+      { t: "Buongiorno, {soprannome}. Annoto il soprannome. Ne ho già nove per lei. Questo è il decimo.", volte: 1 },
+      { t: "Seconda visita. Annoto: «Recidivo». È un termine tecnico, non un'offesa.", volte: '>1' },
+      { t: "Lei non passava da giorni. Ho una pagina vuota col suo nome. Adesso la riempio.", assente: '>=5' },
+    ],
+    chiacchiere: [
+      "Il mio blocchetto dei verbali ha cento pagine. Ne ho riempite novantotto. Le ultime due le tengo per le emergenze. Tipo lei.",
+      "Il mio blocchetto delle poesie ha cento pagine. Ne ho riempite due. Una è sulle anatre. L'altra sulla Vigilessa. Non le dica niente.",
+      "Una volta ho confuso i blocchetti. Ho dato una poesia a un pescatore abusivo. «Oh trota che nuoti libera». Ha pianto. Non è più tornato a pescare.",
+      "Ho scritto un verbale a un'anatra. Quattro volte. È sempre la stessa. Ammiraglio. Non paga. Ma si presenta all'udienza.",
+      "Il Tarantola fischia. Io scrivo. Il Boss comanda. Ottavio dorme. È un sistema perfetto. Se ci fossero anche i ladri, sarebbe completo.",
+      "Annoto tutto. Il colore del cielo, la temperatura, chi passa, cosa porta. Fra cent'anni il mio blocchetto sarà un documento storico. Dirà: «Garonio passò di qui con una piadina».",
+      "Il Vecchio Camper? Brava persona. Da lontano. Da vicino puzza di pesce. Lo annoto con rispetto.",
+      "Il mio sogno è pubblicare un libro. «Verbali e versi». Metà multe, metà poesie. Il Kevin del Consorzio dice che ha «potenziale». Ho paura del Kevin.",
+      "Una volta ho fatto un verbale alla luna. Era troppo luminosa, disturbava gli aironi. Il Boss me l'ha stracciato. Io l'ho ricopiato. Nel blocchetto delle poesie.",
+      "Ho visto passare la Morte Nera del Bubetto lungo il parco. Annoto: «Veicolo senza tetto, ore 21:40, direzione Welcome». È la quarantesima volta. Faccio una statistica.",
+      "Ho trovato un portafoglio nel parco. Dentro c'era una tessera della palestra, uno scontrino del Kemal e una foto di una mucca. Ho capito subito: era suo. Gliel'ho restituito la settimana dopo. Dopo averlo annotato.",
+      "Le nutrie hanno una gerarchia. Ho fatto l'organigramma. C'è un capo, due vice, e una nutria che fa solo finta di lavorare. La chiamo Garonia. Con rispetto.",
+      "Il regolamento del Boss ha centoventi articoli. Io li so a memoria. In ordine. Anche al contrario. Non serve a niente. Ma mi rilassa.",
+      "La Vigilessa e io ci scambiamo i blocchetti la domenica. Lei legge i miei verbali, io leggo le sue multe. È la cosa più romantica che mi sia mai successa.",
+      "Mi chiedono perché scrivo tutto. Perché la memoria inganna. La carta no. La carta si bagna, ma non mente.",
+      { t: "Il lunedì ricopio in bella i verbali della settimana. Il martedì li consegno al Boss. Il mercoledì li perde.", giorno: 'lunedi' },
+      { t: "In primavera annoto le nascite delle anatre. Quest'anno sono nate diciassette. Ho dato un nome a tutte. Una si chiama come lei.", stagione: 'primavera' },
+      { t: "In autunno annoto le foglie che cadono. Non tutte. Una su cento. Per statistica. Quest'anno sono di più. Annoto anche questo.", stagione: 'autunno' },
+      { t: "Lei è agitato. Annoto: «Soggetto agitato». Le consiglio di respirare. Lo annoto: «consiglio dato».", stress: '>70' },
+      { t: "Ho saputo della multa. Non era mia. Ma l'ho annotata. Ho una sezione «multe degli altri». È la più spessa.", ricordo: 'multa' },
+      "Ho scritto una poesia su di lei. «Il giovane che dorme sotto il salice / e il salice dorme con lui». Il Boss ha detto che non rima. Gli ho detto che la vita non rima.",
+      "Il Tarantola mi ha chiesto di annotare i suoi fischi. Quanti, quanto lunghi, a chi. Sono quattrocento al giorno. Il mio blocchetto non basta. Ho chiesto un blocchetto per i fischi.",
+      "Il Bubetto mi ha chiesto il blocchetto «per vedere com'è fatto». L'ho tenuto stretto. Quell'uomo vende anche le cose che guarda.",
+      "Ho una scatola con tutti i miei blocchetti dal 1999. Sono centoventi. Se un giorno qualcuno vorrà sapere com'era la Bassa, li troverà. E capirà che era piena di anatre e di Garonio.",
+      "Il Postman mi ha raccontato della sua cascina. Ho annotato tutto. Diciotto pagine. Alla fine ho scoperto che era la stessa storia della settimana prima. Con un finale diverso.",
+      "La Vigilessa mi ha regalato una penna. Blu. Con il suo nome sopra. La uso solo per le poesie. I verbali li scrivo con la matita. La penna è troppo preziosa per le multe.",
+      "Ho annotato i suoi orari, sa. Si sveglia tardi, lavora a pezzi, mangia spesso. Ho fatto un grafico. Sembra un elettrocardiogramma. Di uno che si riposa molto.",
+      { t: "Lei ha fatto il lavoro di suo padre, oggi. Annoto: «missione compiuta». La scrivo grande. È la prima della settimana.", missione: 'fatta' },
+      { t: "Lei è molto stanco. Annoto: «soggetto esausto». Le consiglio una panchina. La panchina sette. È la più comoda. L'ho verificato.", stanchezza: '>75' },
+    ],
+    storie: [
+      [
+        "Le racconto del verbale più lungo che ho scritto. Trentadue pagine. Un pomeriggio d'estate del 2017. Una coppia nel parco. Un cane. Un gelato. E un airone.",
+        "Il cane rincorre l'airone. L'airone ruba il gelato. La coppia litiga. Lei se ne va. Lui insegue il cane. Il cane si tuffa nel laghetto. Io annoto tutto. Ogni minuto.",
+        "Alla fine la coppia si è rimessa insieme. Davanti a me. Lui le ha chiesto di sposarlo. Io ho annotato: «ore 17:42, proposta di matrimonio, esito positivo». Mi hanno chiesto una copia del verbale. L'hanno incorniciato. È appeso nel loro salotto. È la mia unica pubblicazione.",
+      ],
+    ],
+    reazioni: {
+      ride: ["Annoto: «il soggetto ride». Con un punto esclamativo.", "Ridere non è un'infrazione. Lo annoto lo stesso. Nella sezione belle.", "Ah, una risata. Rara. La metto in poesia."],
+      gentile: ["Grazie. Annoto: «visitatore cortese». La pagina è quasi vuota.", "Lei è un buon ascoltatore. Le leggerò una poesia, la prossima volta.", "Molto gentile. Torni, ho altri verbali interessanti."],
+      taglia: ["Va bene. Annoto: «congedo frettoloso».", "Arrivederci. Ho già scritto «arrivederci».", "Annoto l'orario della sua partenza. Puntuale. Una volta."],
+    },
+  },
+
+  // ------------------------------------------------------------------
+  //  IL CAPO GUARDIA OTTAVIO: trent'anni di servizio, zero animali presi
+  // ------------------------------------------------------------------
+  ottavio: {
+    saluti: [
+      { t: "Buongiorno. Alle sette il casotto apre. Alle sette e un quarto faccio il caffè. Alle sette e mezza comincio a pensare di lavorare.", ore: [7, 9] },
+      { t: "Buonasera. A quest'ora nel parco succedono cose. Io sono qui. Le cose sono là. È un equilibrio.", ore: [19, 24] },
+      { t: "Piove. Oggi il servizio si svolge al coperto. Cioè nel casotto. Cioè io e la radio.", meteo: 'pioggia' },
+      { t: "Garonio. Anzi, {soprannome}. In trent'anni ho imparato che i soprannomi dicono di più dei documenti.", volte: 1 },
+      { t: "Di nuovo qui? Siediti. Non sulla sedia rossa, è per i sequestri. Sulla verde. Quella è per gli amici. È rotta, ma è amichevole.", volte: '>1' },
+      { t: "Era un po' che non venivi. Il parco ti ha notato. Io no. Ma il parco sì.", assente: '>=5' },
+    ],
+    chiacchiere: [
+      "Trent'anni di servizio. Zero animali catturati. Non è incapacità. È rispetto per la natura. Così lo scrivo nei rapporti.",
+      "Il Boss MM dice di essere il capo. Io sono il Capo Guardia. È scritto sulla porta. La porta l'ho dipinta io. Ma è scritto.",
+      "Il Vecchio Camper pesca senza licenza dal '79. Io sono qui dall'86. Lui ha più anzianità. Per questo non lo multo. È una questione di gerarchia.",
+      "Nel casotto ho una radio, una moka, un materasso e un calendario del 1998. Il calendario è rimasto a marzo. Marzo è un bel mese. Perché cambiarlo?",
+      "Le guardie hanno un livello. Trenta. Il Boss dice che è alto. Io dico che è il numero di caffè che bevo in un giorno.",
+      "Di notte dormo. È un metodo. Se dormi, non vedi niente. Se non vedi niente, non c'è niente da fare. Il parco è tranquillissimo, di notte.",
+      "Una volta ho visto un cinghiale. Gli ho detto «alt». Si è fermato. Mi ha guardato. Poi se n'è andato. Ho scritto nel rapporto: «cinghiale allontanato con autorevolezza».",
+      "Ho un binocolo militare. Lo uso per guardare il campanile. Quando Don Peppino ci sale per sentire la partita, so il risultato prima di tutti.",
+      "Il Tarantola fischia troppo. Il Brambilla scrive troppo. Il Boss comanda troppo. Io faccio il giusto. Cioè poco.",
+      "Il segreto della lunga carriera? Non farsi mai trovare. Né dai ladri, né dai superiori, né dalle nutrie.",
+      "Mi piacerebbe andare in pensione a Coconut Bay. Spiaggia, palme, niente nebbia. Poi penso al casotto, alla moka, alla radio. Resto qui. Il mare ce l'ho nel calendario.",
+      "Tuo padre è l'unico che ha attraversato il parco col trattore di notte senza essere fermato. Perché io dormivo. Lui lo sapeva. Ci rispettiamo.",
+      "Il Bubetto mi ha portato un fischietto «elettronico». Fa trenta suoni diversi. Uno è il verso del gallo. Lo uso la mattina per svegliare il Brambilla.",
+      "Le coppiette nelle siepi. Il regolamento dice di allontanarle. Io passo, tossisco forte e torno al casotto. È più umano. E meno imbarazzante. Per me.",
+      "Ho scritto un libro di memorie. Si chiama «Trent'anni nel parco». È lungo dodici pagine. La maggior parte parla della moka.",
+      { t: "La domenica il parco è pieno. Io resto nel casotto. Con la radio. Ascolto la partita con Don Peppino. Lui dal campanile, io da qui. Ci telefoniamo ai gol.", giorno: 'domenica' },
+      { t: "In estate il casotto è un forno. Metto il ventilatore e i piedi nel secchio. Il servizio si svolge in posizione orizzontale.", stagione: 'estate' },
+      { t: "In inverno accendo la stufetta. È del 1980. Fa più fumo che caldo. Ma il fumo scalda l'anima.", stagione: 'inverno' },
+      { t: "Sei stanco, ragazzo. Siediti sul materasso. Il materasso ha trent'anni di servizio anche lui. Ha visto di tutto. Non giudica.", stanchezza: '>70' },
+      { t: "Sei teso. Ti faccio un caffè con la moka. Il caffè della moka del casotto è famoso. Sa di ferro e di pazienza.", stress: '>70' },
+      "Il Brambilla annota tutto. Una volta ha annotato che io dormivo. L'ha fatto vedere al Boss. Il Boss ha annotato che il Brambilla annotava. Io ho continuato a dormire.",
+      "Il segreto di un buon caffè della moka? Non lavarla mai. Il sapore si accumula. Come l'esperienza. Come la polvere nel casotto.",
+      "Il Tarantola fischia tutto il giorno. Io ho comprato i tappi per le orecchie. Gialli. Il Tarantola non lo sa. Pensa che lo ascolti con attenzione.",
+      "Lo sai che il casotto una volta era una stalla? Dicono che ci dormiva un mulo. Io ci dormo da trent'anni. Il mulo ha lasciato un'atmosfera.",
+      "Mi chiedono come si diventa Capo Guardia. Si fa il concorso, si perde la prova finale e si diventa Capo Guardia lo stesso. La commissione era di Newbarley. Ha avuto pietà.",
+      "Il Vecchio Camper ogni tanto mi porta un pesce. Abusivo. Io lo cucino sulla stufetta. Abusivamente. Il servizio è servizio, la cena è cena.",
+      "Ho visto passare la Morte Nera del Bubetto. Senza luci, senza tetto, con la musica. Ho fatto finta di non vedere. Il regolamento dice di fermarla. Il buonsenso dice di non farsi investire.",
+      "Il Gigante una volta mi ha proposto un affare: lui mi dava un salame al mese, io non vedevo il suo trattore nel parco. Ho accettato. Il salame non è mai arrivato. Il trattore sì. Tutte le settimane.",
+      { t: "Ho sentito Mister Mountain urlare. Fino al casotto. Ho spento la radio per sentire meglio. Era più interessante della partita.", ricordo: 'mountain' },
+    ],
+    storie: [
+      [
+        "Ti racconto della mia unica cattura. 1994. Una volpe entra nel pollaio della cascina accanto. Il proprietario mi chiama. Io arrivo col retino.",
+        "La volpe mi guarda. Io guardo la volpe. Lei ha una gallina in bocca. Io ho il retino. Restiamo così dieci minuti. Poi lei lascia la gallina, si gira e se ne va.",
+        "Il proprietario era contento. La gallina era viva. Io ho scritto nel rapporto: «volpe catturata, liberata per buona condotta». Il Boss l'ha letto e ha detto: «Ottavio, non l'hai catturata». Gli ho detto: «L'ho catturata con lo sguardo». È rimasta l'unica cattura della mia carriera. E la più bella.",
+      ],
+    ],
+    reazioni: {
+      ride: ["Ahah. Ridi pure. Il parco è un posto sereno.", "Bella risata. La sento anche dal materasso.", "Ridi, ridi. Io rido dentro. È più riposante."],
+      gentile: ["Bravo ragazzo. Torna quando vuoi. La moka è sempre calda.", "Grazie. Raramente qualcuno ascolta un vecchio guardiano.", "Sei uno a posto. Ti metto sulla sedia verde, la prossima volta."],
+      taglia: ["Va bene, vai. Io resto qui. Come sempre.", "Ciao. Il parco ti saluta. Io dormo.", "Vai, vai. Non c'è niente da vedere. Come al solito."],
+    },
+  },
+
+  // ------------------------------------------------------------------
+  //  IL VECCHIO CAMPER: odia le guardie, pesca abusivo, paga benissimo
+  // ------------------------------------------------------------------
+  camper: {
+    saluti: [
+      { t: "All'alba il fiume è mio. Le guardie dormono. Il pesce no. È il momento giusto.", ore: [6, 8] },
+      { t: "La sera si pesca meglio. Le guardie sono stanche. Io no. Io sono vecchio, ma riposato.", ore: [18, 23] },
+      { t: "Pioggia. Il pesce sale. Le guardie scendono nel casotto. Tutto quello che serve a un pescatore.", meteo: 'pioggia' },
+      { t: "Nebbia. Nessuno vede niente. Io vedo il galleggiante. Basta quello.", meteo: 'nebbia' },
+      { t: "Ah, il figlio del Gigante. Anzi, il {soprannome}. Tuo padre mi deve ancora il mangime del '97. Glielo ricordi?", volte: 1 },
+      { t: "Di nuovo qui? Vuoi imparare a pescare o vuoi solo scappare dal Gigante? Tutte e due vanno bene.", volte: '>1' },
+      { t: "Ti credevo morto. O assunto dalle guardie. Che è peggio.", assente: '>=6' },
+    ],
+    chiacchiere: [
+      "Il Boss MM mi insegue da quarant'anni. Ha i baffi, io ho la barba. Lui ha il fischietto, io la canna. Lui ha il regolamento, io ho il fiume. Vinco io.",
+      "Quel luccio, nel '89. Lungo come una Panda. L'ho preso al tramonto. Le guardie sono arrivate dopo. Il luccio era già nella padella. La prova l'ho mangiata.",
+      "Mi chiamano Camper perché nel '78 ho vissuto sei mesi in un camper. Per una storia di donne. Lei era di Coconut Bay. Io ero giovane. Il camper aveva le ruote sgonfie. Non siamo andati lontano.",
+      "Mia sorella Zaira legge il futuro nelle tisane. Mi ha detto che morirò vecchio. Le ho detto «sono già vecchio». Ha detto «più vecchio». Ci conto.",
+      "Il mio bosco. Lo chiamano parco. Quando ero piccolo era il bosco di mio nonno. Poi è arrivato il Comune. Il Comune ha messo il cartello. Io ho tolto il cartello. Il Comune ha messo le guardie.",
+      "Pago bene, ragazzo. Se mi porti le cose che mi servono, ti pago in contanti. Banconote vecchie. Ma vere. Le tengo sotto il materasso, come tutti quelli seri.",
+      "Le guardie sono livello trenta. Io alla loro età ero livello quaranta. Tiravo il trattore con le mani. Ora mi tiro su dalla sedia. Uguale fatica.",
+      "Il Gigante e io abbiamo fatto la scuola insieme. Lui era il più grosso, io il più furbo. Lui è diventato il più grosso e il più furbo. Io sono rimasto il pescatore.",
+      "Di notte nel parco gira roba strana. Pagliacci, fantasmi, il Postman che racconta. Io chiudo la porta e alzo la radio. La paura non è vergogna. È esperienza.",
+      "Il segreto del pescatore? La pazienza. E un buon nascondiglio per quando arrivano le guardie. Io ho un salice cavo. Ci sto dentro come un gufo.",
+      "Il Tarantola fischia. Il pesce scappa. Una volta gli ho chiesto di smettere. Ha fischiato più forte. Gli ho tirato un pesce. Mi ha fatto il verbale per «lancio di fauna».",
+      "Il fiume porta via tutto. Le foglie, i rami, le preoccupazioni. E le mie ciabatte. Ne ho perse diciassette paia. Da qualche parte, a valle, c'è un uomo con diciassette ciabatte sinistre.",
+      "Le coppiette vanno nel bosco la sera. Io li vedo dal fiume. Non dico niente. Una volta ho fatto una foto. Era il Sindaco. L'ho tenuta. Non si sa mai.",
+      "Tuo padre ha provato a comprare la mia cascina. Tre volte. La prima con i soldi. La seconda con le patate del Potato. La terza con un toro di Frank. Ho rifiutato tutte e tre. Il toro era bello, però.",
+      "La pensione me la pagano in ritardo. Il pesce no. Il pesce arriva sempre. È più affidabile dello Stato.",
+      { t: "La domenica le guardie sono di riposo. Cioè una sì e una no. Io pesco nella zona di quella che riposa.", giorno: 'domenica' },
+      { t: "In primavera i pesci fanno le uova. Non si pesca. Lo dice la legge. Io lo dico per rispetto. Per una volta, la legge e io siamo d'accordo.", stagione: 'primavera' },
+      { t: "In estate il fiume è basso. Si vedono i pesci. Le guardie vedono me. Pesco di notte. Con la lanterna. Come mio nonno.", stagione: 'estate' },
+      { t: "In inverno pesco col buco nel ghiaccio ai bordi. Il Boss mi guarda col binocolo. Lo saluto. Lui mi saluta. Poi scrive il verbale.", stagione: 'inverno' },
+      { t: "Sei agitato. Siediti accanto al fiume. Guarda l'acqua. L'acqua non ha fretta. Arriva al mare lo stesso.", stress: '>70' },
+      { t: "Hai battuto una bestia? Bravo! Io ho battuto un luccio. Uguale, ma più buono alla griglia.", ricordo: 'bestia', entro: 3 },
+      "Mia sorella mi fa la tisana ogni mattina. La bevo per farla contenta. Poi bevo il caffè per svegliarmi. Poi la grappa per dimenticare la tisana.",
+      "Il Postman mi ha raccontato della sua cascina per due ore, sul ponte. Intanto io ho preso tre pesci. Il racconto era lungo, ma ha portato fortuna.",
+      "Ho una canna da pesca del 1960. Era di mio nonno. Il Bubetto me l'ha chiesta tre volte. La terza volta mi ha offerto il cannone del Conte. Ci ho pensato. Tanto.",
+      "Le nutrie mi rubano i vermi. Ogni mattina. Ne ho chiamata una Ottavio. È lenta, dorme sempre e non prende mai niente. Ma è simpatica.",
+    ],
+    storie: [
+      [
+        "Ti racconto la storia della trota d'oro. Era il 1965. Avevo dodici anni. Pescavo con mio nonno. Una trota enorme, con le squame che brillavano come monete.",
+        "L'ho presa. Mio nonno ha detto: «Questa è la regina del fiume. Se la mangi, avrai una vita lunga ma solitaria. Se la liberi, avrai una vita corta ma piena». Avevo dodici anni. L'ho mangiata.",
+        "Mio nonno ha riso per un'ora. Ha detto che l'aveva inventato. Era una trota normale. Ma io sono ancora qui. Vecchio. Solo. Con mia sorella e il fiume. Quindi forse il nonno non aveva inventato niente. Non mangiare mai una trota che brilla, ragazzo.",
+      ],
+    ],
+    reazioni: {
+      ride: ["Ridi, ragazzo. Il pesce non ti sente. Le guardie sì. Piano.", "Ahah. Ridi come tuo nonno. Era uno simpatico. E furbo.", "Ti piace? Ne ho altre. Ma prima il pesce."],
+      gentile: ["Sei un bravo ragazzo. Più di tuo padre. Non glielo dire.", "Torna quando vuoi. Ti insegno dove si nascondono i lucci. E le guardie.", "Grazie. Pochi ascoltano un vecchio pescatore. I pesci, solo."],
+      taglia: ["Vai, vai. Tutti di corsa. Il fiume no.", "Va bene. Ricordati il mangime del '97.", "Ciao. Se vedi il Boss, non hai visto me."],
+    },
+  },
+
+  // ------------------------------------------------------------------
+  //  LA ZAIRA: sorella del Camper, tisane, legge il futuro nei fondi
+  // ------------------------------------------------------------------
+  zaira: {
+    saluti: [
+      { t: "Garonio. Il mattino porta consiglio. Io porto la tisana. Siediti. La tazza sa già cosa ti succederà oggi.", ore: [7, 10] },
+      { t: "La sera, Garonio. Le erbe raccolte al tramonto sono le più forti. Anche le più amare. Come i ricordi.", ore: [18, 23] },
+      { t: "Piove. Le erbe bevono. I fondi del tè diventano più chiari. Il futuro è più leggibile quando piove.", meteo: 'pioggia' },
+      { t: "Nebbia. Il futuro è nella nebbia. Anche il presente, qui. Bevi, che ci vediamo meglio.", meteo: 'nebbia' },
+      { t: "{soprannome}. Lo vedo scritto nei fondi. Tutti i nomi che ti danno. Sono tanti. Sei un uomo con molte maschere.", volte: 1 },
+      { t: "Di nuovo qui? I fondi di stamattina erano sbagliati? No. Ma vuoi sentirne un altro. Lo capisco.", volte: '>1' },
+      { t: "Ti aspettavo da giorni. Davvero, stavolta. La tazza si era girata verso la porta.", assente: '>=5' },
+    ],
+    chiacchiere: [
+      "Nei fondi della tua tazza vedo... una Punto bianca. Con le rate. E un uomo che urla. No, aspetta. Sono due uomini che urlano. Uno sei tu.",
+      "La tisana per lo stress: camomilla, melissa e una foglia di salice dell'Oglio. Il salice dell'Oglio calma anche il Gigante. L'ho provata su di lui. Si è addormentato in piedi.",
+      "Mio fratello parla coi pesci. Io parlo con le erbe. In famiglia nessuno parla con le persone. Funziona benissimo.",
+      "Vedo nei fondi una piantagione di bambù. Morta. E un uomo che piange. Credo sia il passato, non il futuro. Ma con te non si sa mai.",
+      "La camomilla dell'Oglio è la più forte della Bassa. Ne ho dato una tazza a un lupo. Dorme ancora. Il lupo era il cane del Camper. Si chiamava Lupo. Si è svegliato dopo due giorni.",
+      "Il futuro di tuo padre? L'ho letto una volta. Ha visto la tazza, ha detto «baggianate» e se n'è andato. Nei fondi c'era scritto proprio quello. «Baggianate». Il futuro sa il fatto suo.",
+      "Faccio la tisana per l'amore. Ortica, rosa e un capello della persona amata. La Concetta della pizzeria ne ha comprate tre. Il Gennaro ha perso tre capelli. Non sanno niente.",
+      "La gente dice che sono una strega. Io dico che sono un'erborista senza licenza. La differenza è il prezzo.",
+      "Nei fondi della Suor Carmela ho visto un cappello rosso. Lei ha arrossito. Non ho mai capito perché. Ma il Boss MM porta il cappello rosso. Coincidenze.",
+      "Le erbe che crescono vicino al fiume sanno di fango e di storie. Le storie del fiume. Chi ci è caduto, chi ci ha pescato, chi ci ha pianto. Io le bevo e le sento.",
+      "Il Filosofo del fienile viene da me a comprare la tisana per pensare. Rosmarino e salvia. Gli dico che serve anche dormire. Lui dice che il pensiero viene nel sonno. Allora dorme. Molto.",
+      "Il Bubetto mi ha chiesto una tisana per vendere di più. Gli ho dato menta piperita. Ha venduto due fienili in un giorno. Non ho capito se era la tisana o il Bubetto.",
+      "Ho letto i fondi della Vigilessa. C'era una rotonda. Lei ha pianto di gioia. Non le ho detto che la rotonda non si farà mai. Il futuro a volte è crudele.",
+      "Il segreto della tisana perfetta? L'acqua del pozzo, il fuoco a legna e la pazienza. E non mettere mai lo zucchero. Lo zucchero copre il futuro.",
+      "Il dottor Mutua dice che le mie tisane non curano niente. Poi viene a comprare quella per il mal di testa. Di nascosto. Col cappello calato.",
+      { t: "La luna piena è domenica. La domenica di luna piena le erbe sono più forti. Vieni a prendere la tisana. Ma bevila con calma.", giorno: 'domenica' },
+      { t: "In primavera raccolgo le erbe nuove. Ortica, tarassaco, malva. L'ortica punge. Anche la verità. Ma fanno bene tutte e due.", stagione: 'primavera' },
+      { t: "In autunno i fondi del tè sono più scuri. Il futuro d'autunno è sempre un po' malinconico. Come la nebbia. Come i fichi secchi.", stagione: 'autunno' },
+      { t: "In inverno la gente viene per le tisane contro il raffreddore. Sambuco, timo, miele. Il miele è il segreto. Il resto è teatro.", stagione: 'inverno' },
+      { t: "Sei agitato. Bevi questa. Lavanda e tiglio. Non fare domande. Bevi.", stress: '>70' },
+      { t: "Sei stanchissimo. Ti do la tisana del sonno. Mezza tazza. L'intera tazza è per i lupi.", stanchezza: '>75' },
+      { t: "Hai una ragazza. Lo vedo nei fondi. C'è un cuore e un trattore. Lei ti vuole bene. O vuole il trattore. I fondi non distinguono.", ragazza: true },
+      "Nei fondi di stamattina ho visto un uomo grosso con un cappello rosso che cade nel fiume. Era il Boss. È successo davvero alle undici. Mio fratello l'ha tirato su. Io avevo avvisato.",
+      "La Pina viene ogni settimana a farsi leggere il futuro. Vuole sapere chi muore prima, lei o la Sciura Ines. Le dico sempre «la Ines». Lei paga doppio.",
+      "Ho una pianta di rosmarino del 1972. Era di nostra madre. Mio fratello la innaffia col fiume. Io le parlo. Il rosmarino cresce. Siamo una famiglia strana. Ma il rosmarino è contento.",
+      "Il Kevin del Consorzio mi ha proposto di fare le tisane in bustina. «Tisane della Zaira». Ho detto di no. Le tisane in bustina non hanno futuro. Letteralmente: i fondi non ci sono.",
+      "Nei fondi del Postman c'era una cascina. Sempre la stessa. Qualunque tisana beva. Credo che il suo futuro sia il suo passato. Ma raccontato meglio.",
+    ],
+    storie: [
+      [
+        "Ti racconto della prima volta che ho letto il futuro. Avevo sette anni. Mia nonna beveva il caffè. Ho guardato la tazza e ho detto: «Nonna, domani arriva una lettera».",
+        "Il giorno dopo è arrivata una lettera. Di un cugino lontano. Diceva che ci lasciava in eredità una mucca. La nonna mi ha guardato come si guarda una santa. O una strega.",
+        "La mucca non è mai arrivata. Il cugino aveva mentito. Ma la lettera sì. Da quel giorno la nonna mi faceva leggere tutte le tazze. Ho sbagliato quasi sempre. Ma le cose giuste la gente se le ricorda. Quelle sbagliate no. È tutto il segreto del mio mestiere.",
+      ],
+    ],
+    reazioni: {
+      ride: ["Ridi. I fondi l'avevano previsto.", "Ahah. Anche le erbe ridono, se le ascolti bene.", "Una risata. La tazza diceva «sorriso». Siamo vicini."],
+      gentile: ["Sei un'anima gentile. Lo vedo dalla tazza. E dalla faccia.", "Grazie. Torna con la luna piena. Ti leggo il futuro gratis.", "Tu ascolti. I fondi dicono che un giorno ascolterai anche tuo padre. Ma non oggi."],
+      taglia: ["Vai. Il futuro ti segue lo stesso.", "Va bene. La tazza diceva che saresti scappato.", "Ciao. Ricorda: niente zucchero."],
+    },
+  },
+};

@@ -6,5 +6,6 @@ import { FRASI_PAESE } from './paese.js';
 import { FRASI_CHIESA_SALUTE } from './chiesa_salute.js';
 import { FRASI_CIBO_NOTTE } from './cibo_notte.js';
 import { FRASI_CAMPAGNA } from './campagna.js';
+import { FRASI_CASTELLO_PARCO } from './castello_parco.js';
 
-export const FRASI_TUTTE = { ...FRASI_PERSONAGGI, ...FRASI_CASA_BAR, ...FRASI_PAESE, ...FRASI_CHIESA_SALUTE, ...FRASI_CIBO_NOTTE, ...FRASI_CAMPAGNA };
+export const FRASI_TUTTE = { ...FRASI_PERSONAGGI, ...FRASI_CASA_BAR, ...FRASI_PAESE, ...FRASI_CHIESA_SALUTE, ...FRASI_CIBO_NOTTE, ...FRASI_CAMPAGNA, ...FRASI_CASTELLO_PARCO };
