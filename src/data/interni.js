@@ -353,7 +353,7 @@ export const INTERNI = {
       { tipo: 'bancone', x: 3.2, z: 1.6, w: 3.8, d: 0.6, h: 1.05, colore: '#f0ece0', piano: '#c8c8c0', zona: 'bancone', etichetta: 'Ordina al banco' },
       { tipo: 'mensola', parete: true, x: 3.4, y: 1.4, w: 3.4, h: 0.8, merce: 'bottiglie' },
       { tipo: 'insegna', parete: true, x: 7.6, y: 2.2, w: 2.4, h: 0.45, testo: 'BELLA NAPOLI' },
-      { tipo: 'quadro', parete: true, x: 7.8, y: 1.1, w: 1.6, h: 1.0, zona: 'vesuvio', etichetta: 'Il quadro del Vesuvio' },
+      { tipo: 'quadro', parete: true, x: 7.8, y: 1.1, w: 1.6, h: 1.0, zona: 'vesuvio', etichetta: 'Il quadro del vulcano di Sunport' },
       { tipo: 'tavolo', x: 1.0, z: 4.2, w: 2.2, d: 1.0, h: 0.8, colore: '#8a5a32', tovaglia: '#d84a4a', zona: 'tavolo', etichetta: 'Tavolo' },
       { tipo: 'tavolo', x: 4.2, z: 4.2, w: 2.2, d: 1.0, h: 0.8, colore: '#8a5a32', tovaglia: '#d84a4a', zona: 'tavolo', etichetta: 'Tavolo' },
       { tipo: 'tavolo', x: 10.4, z: 3.0, w: 2.2, d: 1.0, h: 0.8, colore: '#8a5a32', tovaglia: '#d84a4a', zona: 'tavolo', etichetta: 'Tavolo' },
@@ -459,7 +459,7 @@ export const TESTI = {
     farmacia: ["Il campanello della farmacia fa «din». Il Dottor Pastiglia alza gli occhi dal Sudoku.", "Odore di disinfettante e di caramelle alla menta."],
     dottore: ["Sala d'attesa. Il tempo qui scorre in modo diverso: più lento.", "L'odore di ospedale ti fa venire voglia di stare bene. Subito."],
     palestra: ["Ferro, sudore e musica a tutto volume. «Bicipite d'Oro», dove i sogni diventano lividi.", "Qualcuno grugnisce sotto un bilanciere. Non è un maiale, ma ci assomiglia."],
-    pizzeria: ["Profumo di forno a legna. Gennaro canta. Stona, ma con amore.", "Tovaglie a quadretti e un Vesuvio dipinto male. Casa, per chi ha fame."],
+    pizzeria: ["Profumo di forno a legna. Gennaro canta. Stona, ma con amore.", "Tovaglie a quadretti e un vulcano di Sunport dipinto male. Casa, per chi ha fame."],
     kebab: ["Lo spiedo gira lento, ipnotico. Ti chiama per nome.", "Kebab di Kemal: il posto più vivo del paese dopo le undici di sera."],
     maiali: ["L'odore ti arriva prima dei grugniti.", "Capannone dei maiali. Il naso chiede le ferie."],
     bar: ["Il bar. Il centro del mondo, se il mondo è grande come il paese.", "Il campanello della porta suona. Tutti si girano. Poi tornano a farsi gli affari tuoi."],
@@ -539,7 +539,7 @@ export const TESTI = {
   officina: {
     zenoAssente: "Sul bancone c'è un biglietto: «TORNO SUBITO». Il biglietto è giallo. Ingiallito dal 1998. Zeno c'è dalle 7 alle 19.",
     banco: [
-      "Il banco da lavoro del Gigante: fil di ferro, nastro americano e una morsa arrugginita. «Ripariamo da soli», dice. Poi chiama Zeno.",
+      "Il banco da lavoro del Gigante: fil di ferro, nastro adesivo grigio e una morsa arrugginita. «Ripariamo da soli», dice. Poi chiama Zeno.",
       "Sul banco c'è un carburatore smontato dal 2015. Il Gigante dice che lo rimonta «quando ha tempo». Il tempo non viene mai.",
     ],
     scaffale: "Scaffale della roba vecchia: bulloni spaiati, una marmitta della Vespa del nonno, tre caschi e nessuno della tua taglia.",
@@ -601,7 +601,7 @@ export const TESTI = {
     bubettoAssente: "Il bancone è vuoto. C'è un campanello con scritto «SUONARE». Suoni. Non viene nessuno. Il Bubetto è qui dalle 9 alle 20.",
     scaffali: {
       vestiti: "Giacche di sindaci, stivali di ignoti, cappellini del consorzio. Il Bubetto sta ancora attaccando i prezzi.",
-      armi: "Zappe, forconi, rastrelli e una mazza da baseball «presa in America». Il Bubetto sta ancora attaccando i prezzi.",
+      armi: "Zappe, forconi, rastrelli e una mazza da baseball «presa a Dusty Creek». Il Bubetto sta ancora attaccando i prezzi.",
       manuali: "«Zappare senza fatica», «Come parlare al Gigante», «Briscola per tutti». Il Bubetto sta ancora attaccando i prezzi.",
       oggetti: "Trappole, pomate, caffè in polvere, grappa «medicinale». Il Bubetto sta ancora attaccando i prezzi.",
     },

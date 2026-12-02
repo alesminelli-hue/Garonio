@@ -255,12 +255,12 @@ export const BOSS = {
     nome: 'Forchetta d\'Oro, il critico', lv: 13, zona: 'Pizzeria Bella Napoli', icona: '🍴',
     da: 'gennaro', titolo: 'La recensione maledetta', requisiti: { livello: 10 },
     offerta: "Uè Garonio. Sta venendo il critico «Forchetta d'Oro». Una stella a tutti, e le pizzerie chiudono. Stasera viene da me. Se gli fai cambiare idea... con le maniere forti... io ti faccio la pizza gratis a vita. Quasi a vita.",
-    accetta: 'Gli faccio cambiare idea', grazie: "Cinque stelle! CINQUE! Il quadro del Vesuvio ha pianto. Tieni, pizza per tutto l'inverno. E quella forchetta d'oro, appendila al muro. O usala.",
-    tana: { luogo: 'interno', interno: 'pizzeria', zona: 'vesuvio', nome: 'il tavolo sotto il Vesuvio', ore: [19, 30], mappa: { x: 33.5, z: 70 }, fuori: "Il critico arriva solo a cena (dalle 19)." },
+    accetta: 'Gli faccio cambiare idea', grazie: "Cinque stelle! CINQUE! Il quadro del vulcano di Sunport ha pianto. Tieni, pizza per tutto l'inverno. E quella forchetta d'oro, appendila al muro. O usala.",
+    tana: { luogo: 'interno', interno: 'pizzeria', zona: 'vesuvio', nome: 'il tavolo sotto il vulcano di Sunport', ore: [19, 30], mappa: { x: 33.5, z: 70 }, fuori: "Il critico arriva solo a cena (dalle 19)." },
     descr: [
-      { testo: "Sotto il quadro del Vesuvio, un signore con un tovagliolo al collo e una forchetta d'oro guarda la pizza come si guarda un insulto." },
+      { testo: "Sotto il quadro del vulcano di Sunport, un signore con un tovagliolo al collo e una forchetta d'oro guarda la pizza come si guarda un insulto." },
       { testo: "«Bordo troppo alto. Mozzarella troppo... mozzarella. Una stella. Forse zero.»" },
-      { chi: 'garonio', testo: "Lei ha appena offeso Gennaro. E il Vesuvio." },
+      { chi: 'garonio', testo: "Lei ha appena offeso Gennaro. E il vulcano di Sunport." },
     ],
     intro: "Forchetta d'Oro si alza: «Lei è il cameriere? Una stella anche a lei.»",
     nemico: {
@@ -363,11 +363,11 @@ export const BOSS = {
 
   // ---------- FUEL L'HAVANA (il benzinaio sulla provinciale, di notte) ----------
   sifone: {
-    nome: 'Er Sifone', lv: 10, zona: "Fuel l'Havana", icona: '⛽',
+    nome: 'Er Sifone', lv: 10, zona: "Fuel Coconut", icona: '⛽',
     da: 'pepe', titolo: 'Il ladro di gasolio', requisiti: { livello: 7 },
     offerta: "Amigo, ho un problema. Ogni notte qualcuno mi succhia il gasolio dalle cisterne con un tubo di gomma. La mattina trovo le impronte di un furgone e... code di ratto. Lo chiamano Er Sifone. Vieni dopo le dieci di sera e fallo smettere. Ti pago, e da quel giorno il pieno te lo faccio a prezzo d'amico.",
     accetta: 'Stanotte lo becco', grazie: "¡Increíble! Le mie cisterne sono salve. Tieni i soldi e qualche tanica. E da oggi il pieno per te costa meno: prezzo d'amico, ma non dirlo a Zeno.",
-    tana: { luogo: 'notte', x: 106.5, z: 61.6, nome: "sotto la pensilina di Fuel l'Havana", ore: [22, 30], fuori: "Sotto la pensilina c'è solo puzza di gasolio. Er Sifone arriva quando Pepe chiude (dalle 22)." },
+    tana: { luogo: 'notte', x: 106.5, z: 61.6, nome: "sotto la pensilina di Fuel Coconut", ore: [22, 30], fuori: "Sotto la pensilina c'è solo puzza di gasolio. Er Sifone arriva quando Pepe chiude (dalle 22)." },
     descr: [
       { testo: "Sotto la pensilina spenta c'è un furgone arrugginito coi fari spenti. Un tubo di gomma va dalla cisterna di Pepe al serbatoio del furgone. Glu glu glu." },
       { testo: "Accanto al tubo, un tizio con la tuta unta e i baffi da tricheco succhia l'ultimo sorso. Intorno, tre ratti con le taniche in spalla." },
@@ -421,7 +421,7 @@ export const BOSS = {
   toro: {
     nome: 'Il Toro «Dollaro»', lv: 18, zona: 'Ranch di Mister Frank', icona: '🐂',
     da: 'frank', titolo: 'Il toro del rodeo', requisiti: { livello: 15 },
-    offerta: "Boy! Ho comprato un toro da rodeo. Si chiama Dollaro. È arrivato dal Texas. Cioè da Wishville. Ha sfondato il recinto, mi ha mangiato il cappello e ora il ranch è suo. Domalo! Come un vero cowboy!",
+    offerta: "Boy! Ho comprato un toro da rodeo. Si chiama Dollaro. È arrivato da Dusty Creek. Cioè da Wishville. Ha sfondato il recinto, mi ha mangiato il cappello e ora il ranch è suo. Domalo! Come un vero cowboy!",
     accetta: 'Yee-haw', grazie: "You did it, boy! Dollaro è tornato nel recinto. Tieni i dollari. Cioè, gli euro. Same thing. E quelle corna sono un regalo: le aveva perse lui.",
     tana: { luogo: 'campo', x: 144.5, z: 42.2, nome: 'il recinto del ranch', ore: [6, 21], fuori: "Dollaro dorme in piedi in mezzo al cortile. Meglio non svegliarlo di notte. Torna di giorno (6-21)." },
     descr: [
@@ -569,7 +569,7 @@ export const BOSS = {
     ],
     intro: "Tonino si toglie gli occhiali: dal Welcome escono i suoi colleghi.",
     nemico: {
-      name: 'Tonino il Buttafuori', size: 10.5, sprite: U('bodyguard'), mul: { hp: 1.4, atk: 1.2, def: 1.4, spd: 0.8 }, fuga: 'si rimette gli occhiali e va a fare il buttafuori a Rimini.',
+      name: 'Tonino il Buttafuori', size: 10.5, sprite: U('bodyguard'), mul: { hp: 1.4, atk: 1.2, def: 1.4, spd: 0.8 }, fuga: 'si rimette gli occhiali e va a fare il buttafuori a Seashell Bay.',
       moves: [
         { name: 'Spinta da buttafuori', pow: 1.3, stress: 3, w: 3 },
         { name: 'Presa al collo', pow: 1.1, stress: 4, w: 2, stordisce: true, line: 'Tonino solleva Garonio da terra come un sacco di mangime!' },
@@ -580,7 +580,7 @@ export const BOSS = {
     mecc: { rinforzi: { ids: ['scagnozzo'], ogni: 3, max: 2, testo: 'Dal Welcome esce un altro buttafuori!' }, carica: { ogni: 4, mossa: { name: 'BUTTATO FUORI', pow: 2.4, stress: 10, line: 'Tonino lancia Garonio contro il cassonetto!' }, testo: 'Tonino si scrocchia le nocche... (Difenditi!)' } },
     bottino: { vestiti: ['occhialiScuri', 'scarpeButtafuori'], oggetti: { trofeoBoss: 1, gingillo: 2 } },
     premio: { soldi: 380, xp: 520, oggetti: { grappa: 3 }, amicizia: { loredana: 18 } },
-    vittoria: [{ testo: "Tonino si siede sul marciapiede: «In vent'anni non mi aveva mai buttato fuori nessuno.» Ti regala gli occhiali scuri e gli anfibi, e se ne va a piedi nudi verso Rimini." }],
+    vittoria: [{ testo: "Tonino si siede sul marciapiede: «In vent'anni non mi aveva mai buttato fuori nessuno.» Ti regala gli occhiali scuri e gli anfibi, e se ne va a piedi nudi verso Seashell Bay." }],
   },
 
   // ---------- FINALE: MISTER MOUNTAIN (livello 30) ----------
@@ -636,7 +636,7 @@ BOSS.gennaro = {
     { testo: "Garonio è fuori. Respira. Ce l'ha fatta. Poi sente dei passi pesanti, e l'odore di forno a legna che si avvicina." },
   ],
   descr: [
-    { testo: "Gennaro esce dalla Bella Napoli con la pala del forno in mano e il grembiule ancora infarinato. Ha gli occhi del Vesuvio nel '44." },
+    { testo: "Gennaro esce dalla Bella Napoli con la pala del forno in mano e il grembiule ancora infarinato. Ha gli occhi del vulcano di Sunport in eruzione." },
     { chi: 'gennaro', nome: 'Gennaro', testo: "Tu hai mangiato 'na margherita mia e te ne vai accussì? Mo' t'insegno io 'a creanza!" },
   ],
   intro: "Gennaro fa roteare la pala del forno. Non è più il Gennaro che canta.",
@@ -645,7 +645,7 @@ BOSS.gennaro = {
     moves: [
       { name: 'Palata', pow: 1.3, stress: 3, w: 3 },
       { name: 'Mozzarella in faccia', pow: 0.8, stress: 6, w: 2, stordisce: true, line: 'Una mozzarella di bufala piena in faccia. Garonio non vede niente!' },
-      { name: 'Insulto in napoletano', pow: 0, stress: 13, w: 1, line: "«Si' proprio nu' scurnacchiato!»" },
+      { name: 'Insulto in sunportese', pow: 0, stress: 13, w: 1, line: "«Si' proprio nu' scurnacchiato!»" },
       { name: 'Olio bollente', pow: 1.1, stress: 4, w: 1, veleno: [9, 3], line: 'Una schizzata d\'olio piccante bollente! (Vita −9 per 3 turni)' },
     ],
   },

@@ -135,7 +135,7 @@ export const VESTITI = {
   // angolo dell'usato del Bubetto: roba che "arriva" dalle cascine vicine (GDD 19.3)
   cappelloPaglia:  { nome: 'Cappello di paglia del Potato', slot: 'testa', bonus: { def: 1, stress: 0.05 }, desc: 'difesa +1, stress −5%. Profuma di patata' },
   stivaliPostino:  { nome: 'Stivali del Postman',      slot: 'piedi', bonus: { velocita: 0.15, def: 1 }, desc: 'cammini +15%, difesa +1. Il Postman li cerca ancora' },
-  giubbottoFrank:  { nome: 'Giubbotto texano di Frank', slot: 'corpo', bonus: { def: 3, vendite: 0.05 }, desc: 'difesa +3, vendite +5%. Yee-haw' },
+  giubbottoFrank:  { nome: 'Giubbotto western di Frank', slot: 'corpo', bonus: { def: 3, vendite: 0.05 }, desc: 'difesa +3, vendite +5%. Yee-haw' },
   cornetto:        { nome: 'Cornetto rosso',           slot: 'portafortuna', bonus: { critico: 0.05 }, desc: 'critico +5%. Toccare ferro non basta' },
   // leggendari: solo dalla cabina della corrente (GDD 20.5)
   cascoFulmine:    { nome: 'Casco di Nonno Fulmine',   slot: 'testa', bonus: { def: 5, casco: 1, invisibileVigilessa: 1 }, leggendario: true, desc: 'difesa +5, la Vigilessa non ti vede' },
@@ -209,7 +209,7 @@ export const OGGETTI = {
   grappa:   { nome: 'Grappa',            icona: '🥃', effetto: { stress: -25, ubriaco: 3 }, combattimento: 'self', prezzo: 4 },
   trappola: { nome: 'Trappola per ratti', icona: '🪤', effetto: { stordisce: 1 }, combattimento: 'one', prezzo: 8 },
   benzina:  { nome: 'Tanica di benzina', icona: '⛽', effetto: { benzina: 50 }, prezzo: 12 },   // motosega, o +50% nella Punto
-  // si compra da Fuel l'Havana (src/benzinaio.js): si versa nel trattore guidato o lì vicino
+  // si compra da Fuel Coconut (src/benzinaio.js): si versa nel trattore guidato o lì vicino
   tanica:   { nome: 'Tanica di gasolio', icona: '🛢️', effetto: { gasolio: 50 }, prezzo: 15 },
   pomata:   { nome: 'Pomata del veterinario', icona: '🧴', effetto: { guarisce: 1, health: 5 }, combattimento: 'self', prezzo: 10 },
   pacco:    { nome: 'Pacco del Bubetto', icona: '📦', missione: true },
@@ -243,7 +243,7 @@ export const OGGETTI = {
   pigna:    { nome: 'Pigna Contundente', icona: '🌲', effetto: { danno: 10 }, combattimento: 'one', vendita: 1 },
   nido:     { nome: 'Nido di Gazza (vuoto e offeso)', icona: '🪺', vendita: 6 },
   uovoGazza:{ nome: 'Uovo Luccicone di Gazza', icona: '🥚', vendita: 35 },
-  cartolina:{ nome: 'Cartolina da Rimini 1987', icona: '💌', effetto: { stress: -15 }, combattimento: 'self', vendita: 8 },
+  cartolina:{ nome: 'Cartolina da Seashell Bay 1987', icona: '💌', effetto: { stress: -15 }, combattimento: 'self', vendita: 8 },
   biscotti: { nome: 'Biscotti della Signora Claus', icona: '🍪', effetto: { health: 30, stress: -12 }, combattimento: 'self', vendita: 5 },
   carbone:  { nome: 'Carbone di Prima Scelta', icona: '🪨', effetto: { danno: 20 }, combattimento: 'one', vendita: 1 },
   // alberi di stagione (src/alberi.js)
@@ -275,7 +275,7 @@ export const OGGETTI = {
   // l'orto con i semi di Mister Rodella (src/consorzio.js): si seminano nell'orto, si raccolgono, si vendono alla cassa
   zucchina: { nome: 'Zucchina', icona: '🥒', effetto: { health: 14 }, combattimento: 'self', vendita: 7 },
   insalata: { nome: 'Cespo d\'Insalata', icona: '🥬', effetto: { health: 10, stress: -4 }, combattimento: 'self', vendita: 5 },
-  zucca:    { nome: 'Zucca Mantovana', icona: '🎃', effetto: { health: 30 }, combattimento: 'self', vendita: 16 },
+  zucca:    { nome: 'Zucca della Bassa', icona: '🎃', effetto: { health: 30 }, combattimento: 'self', vendita: 16 },
   peperone: { nome: 'Peperone', icona: '🫑', effetto: { health: 16, tired: -5 }, combattimento: 'self', vendita: 9 },
   fragola:  { nome: 'Cestino di Fragole', icona: '🍓', effetto: { health: 12, stress: -8 }, combattimento: 'self', vendita: 12 },
   semiZucchina: { nome: 'Semi di Zucchina (bustina Rodella)', icona: '🌱', seme: 'zucchina' },

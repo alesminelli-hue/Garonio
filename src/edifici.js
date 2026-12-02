@@ -153,7 +153,7 @@ export class EdificiPaese {
       // ----- pizzeria -----
       'pizzeria:bancone': () => (this._qui('gennaro') ? g.png.parla('gennaro') : this._dice(TESTI_CHIUSO.pizzeria, 'Bella Napoli')),
       'pizzeria:forno': () => this._dice(Z.forno, 'Forno'),
-      'pizzeria:vesuvio': () => this._dice(Z.vesuvio, 'Il Vesuvio'),
+      'pizzeria:vesuvio': () => this._dice(Z.vesuvio, 'Il vulcano di Sunport'),
       'pizzeria:tavolo': () => (this._qui('concetta') || this._qui('gennaro') ? g.ui.dialog([this._menuPizza(true)]) : this._dice(Z.tavolo, 'Tavolo')),
       // ----- kebab -----
       'kebab:bancone': () => (this._qui('kemal') ? g.png.parla('kemal') : this._dice(TESTI_CHIUSO.kebab, 'Kebab')),

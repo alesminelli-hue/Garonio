@@ -18,6 +18,8 @@ import { gira, guarda } from './sguardo.js';
 import { PNG } from './data/png.js';
 import { pick, fill } from './racconto.js';
 import { fraseSulleRagazze } from './ragazze.js';
+import { parla as parlaFrasi, finito as finitoFrasi } from './frasi.js';
+import { SALUTI_COMUNI, RISPOSTE_GARONIO, REAZIONI_COMUNI } from './data/frasi_comuni.js';
 
 const H = 60;
 
@@ -135,26 +137,110 @@ export class Personaggi {
     const g = this.game, def = PNG[id], st = this.s.png[id];
     const ctx = { id, def, game: g, amicizia: st.amicizia };
     this._parlando = true;
+    // memoria della conversazione: l'ultima volta che ci hai parlato (prima di oggi) e quante volte oggi
+    if (st.oggi !== this.s.day) { if (st.oggi != null) st.visto = st.oggi; st.oggi = this.s.day; }
+    parlaFrasi(id);
     try {
       if (this.custom[id]) { await this.custom[id](ctx); return; }
       const vars = { titolo: g.prog.titolo(), nome: def.nome };
+      const P = text => ({ who: id, name: def.nome, text: fill(text, vars) });
       const menu = () => {
         const choices = [];
         for (const fn of this.extra[id] || []) { try { choices.push(...(fn(ctx) || [])); } catch (e) { console.error(e); } }
         choices.push({ label: 'Chiacchiera', fn: () => {
           if (st.ultimaChiacchiera !== this.s.day) { st.ultimaChiacchiera = this.s.day; this.cambiaAmicizia(id, 1); }
           g.s.minutes += 10;
-          const sr = Math.random() < 0.35 ? fraseSulleRagazze(this.s, def.sulleRagazze) : null;   // a volte parlano della tua ragazza
-          return [{ who: id, name: def.nome, text: sr ?? fill(pick(def.chiacchiere), vars) }, menu()];
+          // chi è prolisso (campo «pippone») a volte parte con una storia lunga che si ascolta a pezzi
+          if (def.pippone && Math.random() < (def.pippone.prob ?? 0.4)) return this._pippone(id, def, st, P, menu);
+          const testo = this._puntata(id, def, st)
+            ?? (Math.random() < 0.35 ? fraseSulleRagazze(this.s, def.sulleRagazze) : null)   // a volte parlano della tua ragazza
+            ?? pick(def.chiacchiere, `png:${id}:c`);
+          st.ultima = testo;
+          return [{ ...P(testo), choices: this._risposte(id, def, st, menu) }];
         } });
         choices.push({ label: 'Ciao', fn: null });
         return { who: id, name: def.nome, text: 'Altro?', choices };
       };
-      const first = menu(); first.text = fill(pick(def.saluti), vars);
+      const first = menu();
+      // i saluti del personaggio più quelli comuni (ritorni, assenze, cose successe): src/data/frasi_comuni.js
+      first.text = fill(pick(def.ragazza ? def.saluti : [...(def.saluti || []), ...SALUTI_COMUNI], `png:${id}:s`), vars);
       await g.ui.dialog([first]);
     } finally {
       this._parlando = false;
+      finitoFrasi();
       g.emit('parlato', { png: id });
     }
+  }
+
+  // storie a puntate (campo «storie» nei dati): una parte per volta, la successiva in un'altra visita
+  _puntata(id, def, st) {
+    const storie = def.storie; if (!storie?.length) return null;
+    const S = (st.storie ??= {}), adesso = this.s.day * 1440 + this.s.minutes;
+    const pronta = k => { const x = S[k]; return x && x.passo < storie[k].length && adesso - x.quando >= 120; };
+    let k = Object.keys(S).find(pronta);
+    if (k == null) {
+      if (Object.keys(S).some(j => S[j].passo < storie[j].length) || Math.random() > 0.3) return null;   // una storia per volta
+      const nuove = storie.map((x, i) => i).filter(i => !S[i]);
+      if (!nuove.length) return null;
+      k = nuove[Math.floor(Math.random() * nuove.length)];
+      S[k] = { passo: 0, quando: 0 };
+    }
+    const x = S[k], parte = storie[k][x.passo];
+    x.passo++; x.quando = adesso;
+    return typeof parte === 'string' ? parte : parte.t;
+  }
+
+  // PIPPONE: una storia che si allunga a ogni «E poi?». Inizio + divagazioni a caso + finale.
+  // Ascoltare fino in fondo costa tempo ma fa amicizia (e a volte c'è un regalo); tagliare corto lo offende.
+  // Il personaggio se lo ricorda (st.risposta, come le altre reazioni). Dati: def.pippone in src/data/frasi_personaggi.js
+  _pippone(id, def, st, P, menu) {
+    const D = def.pippone, g = this.game, k = `png:${id}:pip`;
+    const quante = 2 + Math.floor(Math.random() * 3);   // 2-4 divagazioni prima del finale
+    let inizio = null;   // il finale giusto per quella storia, se c'è (sennò uno generico)
+    const fine = (tono, testo, effetto) => {
+      st.risposta = { tono, giorno: this.s.day };
+      effetto?.();
+      return [{ ...P(testo) }, menu()];
+    };
+    const passo = n => {
+      const ultima = n >= quante;
+      let testo;
+      if (n === 0) {   // una voce { t, finali } torna intera (non ha condizioni): il testo è in .t
+        const v = pick(D.inizi, k + ':i');
+        inizio = typeof v === 'object' ? v : null; testo = inizio ? inizio.t : v;
+      }
+      else testo = pick(D.divagazioni, k + ':d');
+      const choices = [
+        { label: ultima ? '😮 «E com\'è finita?»' : '🙂 «E poi?»', fn: () => {
+          g.s.minutes += 5;
+          if (!ultima) return passo(n + 1);
+          const finale = inizio?.finali && Math.random() < 0.75 ? pick(inizio.finali) : pick(D.finali, k + ':f');
+          return fine('gentile', finale, () => {
+            this.cambiaAmicizia(id, 2);
+            g.s.stress = Math.max(0, g.s.stress - 4);
+            const regalo = D.regali?.length && Math.random() < 0.35 ? D.regali[Math.floor(Math.random() * D.regali.length)] : null;
+            if (regalo) { g.s.money += regalo.soldi || 0; g.ui.toast(`${regalo.t}${regalo.soldi ? `  +${regalo.soldi}€` : ''}`, 'good'); }
+            else g.ui.toast('Hai ascoltato tutta la storia. Amicizia +2, Stress −4', 'good');
+          });
+        } },
+        { label: '⏩ «Arriva al punto!»', fn: () => fine('ride', pick(D.alPunto, k + ':p')) },
+        { label: '🏃 Scappa', fn: () => fine('taglia', pick(D.scappa, k + ':s'), () => this.cambiaAmicizia(id, -1)) },
+      ];
+      return [{ ...P(testo), choices }];
+    };
+    return passo(0);
+  }
+
+  // dopo una chiacchiera Garonio reagisce: il personaggio se lo ricorda (condizione «risposta» in src/frasi.js)
+  _risposte(id, def, st, menu) {
+    const out = RISPOSTE_GARONIO.map(r => ({ label: r.label, fn: () => {
+      st.risposta = { tono: r.tono, giorno: this.s.day };
+      if (r.amicizia) this.cambiaAmicizia(id, r.amicizia);
+      if (r.minuti) this.game.s.minutes += r.minuti;
+      const lista = def.reazioni?.[r.tono] || REAZIONI_COMUNI[r.tono];
+      return [{ who: id, name: def.nome, text: pick(lista, `png:${id}:r:${r.tono}`) }, menu()];
+    } }));
+    out.push({ label: 'Ciao', fn: null });
+    return out;
   }
 }

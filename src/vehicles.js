@@ -249,7 +249,7 @@ export class Vehicles {
   target() {
     if (this.driving) {
       const v = this.driving, scendi = `Scendi ${v.T.article === 'il' ? 'dal' : 'dalla'} ${v.T.label ?? v.T.name}`;
-      // sotto la pensilina di Fuel l'Havana: pieno al volo (src/benzinaio.js)
+      // sotto la pensilina di Fuel Coconut: pieno al volo (src/benzinaio.js)
       const pompa = this.game.benzinaio?.bersaglioGuida?.(v);
       if (pompa) return pompa;
       // bloccato o a secco: scendi oppure chiama Zeno col rimorchio
@@ -287,7 +287,7 @@ export class Vehicles {
     return { label: `Sali ${sul} ${name}`, fn: () => this.tryMount(v) };
   }
 
-  // tanica di benzina nella Punto (+50%): le vende Pepe a Fuel l'Havana e il Bubetto. true se l'ha versata
+  // tanica di benzina nella Punto (+50%): le vende Pepe a Fuel Coconut e il Bubetto. true se l'ha versata
   versaBenzina(v) {
     const g = this.game;
     if (v?.kind !== 'punto' || !g.prog?.ha('benzina')) return false;
@@ -309,7 +309,7 @@ export class Vehicles {
 
   _brokenMsg(v) {
     this.audio.sfx('bad');
-    if (v.kind === 'punto' && v.st.fuel <= 0 && v.st.cond > 0) this.ui.toast("Il serbatoio è vuoto. Una tanica di benzina (Fuel l'Havana o il Bubetto) e riparti, oppure il pieno da Zeno.", 'bad');
+    if (v.kind === 'punto' && v.st.fuel <= 0 && v.st.cond > 0) this.ui.toast("Il serbatoio è vuoto. Una tanica di benzina (Fuel Coconut o il Bubetto) e riparti, oppure il pieno da Zeno.", 'bad');
     else this.ui.toast(`${v.T.name}: il motore non dà segni di vita. Serve l'officina.`, 'bad');
   }
 
@@ -452,7 +452,7 @@ export class Vehicles {
     // consumi e guasti
     if (v.kind === 'punto') {
       st.fuel = clamp(st.fuel - dist * T.fuelPerUnit * M.benzina, 0, 100);
-      if (st.fuel <= 0) { this.ui.toast(this.s.inv.benzina ? `La Punto tossisce e si ferma: benzina finita! Hai ${this.s.inv.benzina} tanich${this.s.inv.benzina > 1 ? 'e' : 'a'} di benzina: premi E accanto alla Punto.` : "La Punto tossisce e si ferma: benzina finita! Una tanica di benzina costa 12€ da Fuel l'Havana, sulla provinciale.", 'bad'); this.audio.sfx('stall'); this.dismount(true); return; }
+      if (st.fuel <= 0) { this.ui.toast(this.s.inv.benzina ? `La Punto tossisce e si ferma: benzina finita! Hai ${this.s.inv.benzina} tanich${this.s.inv.benzina > 1 ? 'e' : 'a'} di benzina: premi E accanto alla Punto.` : "La Punto tossisce e si ferma: benzina finita! Una tanica di benzina costa 12€ da Fuel Coconut, sulla provinciale.", 'bad'); this.audio.sfx('stall'); this.dismount(true); return; }
       if (st.fuel < 15 && !v.fuelWarned) { v.fuelWarned = true; this.ui.toast('Spia della riserva accesa!', 'bad'); }
       if (st.fuel >= 15) v.fuelWarned = false;
     }

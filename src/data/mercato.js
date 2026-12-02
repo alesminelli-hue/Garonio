@@ -36,7 +36,7 @@ export const MERCATO = {
 
   // notizie della settimana: spingono un prodotto su (o giù). Scelta a caso ogni settimana.
   notizie: [
-    { su: 'pomodoro', testo: "Grandinata in Romagna: i pomodori sono spariti dai banchi. La Rina li paga a peso d'oro." },
+    { su: 'pomodoro', testo: "Grandinata a Wishville: i pomodori sono spariti dai banchi. La Rina li paga a peso d'oro." },
     { su: 'uova', testo: "Arriva Pasqua (dice Ottavio, che non guarda il calendario dal '92): le uova vanno a ruba." },
     { su: 'mais', testo: "Il mangimificio di Oldbarley ha finito il mais. Il Sor Bortolo ha l'acquolina." },
     { su: 'salame', testo: "C'è la sagra del salame a Zibello e Gilberto ha venduto tutto. Ne cerca disperatamente." },
@@ -193,7 +193,7 @@ export const GARE = {
     },
     frank: {
       nome: 'Mister Frank', colore: 'blu', velocita: 6.4, posta: 50, rispetto: 6, daGiorno: 5, rispettoMinimo: 35,
-      sfida: "Mister Frank arriva col trattore blu e un cappello da cowboy grande come una ruota. «Howdy, boy! Una corsa? Nel Texas della Bassa non si dice mai di no!»",
+      sfida: "Mister Frank arriva col trattore blu e un cappello da cowboy grande come una ruota. «Howdy, boy! Una corsa? Nel Far West della Bassa non si dice mai di no!»",
       partenza: "Frank si cala il cappello sugli occhi. «Yee-haw! Let's go, Bessie!» Il trattore si chiama Bessie.",
       battute: ["«YEE-HAAAW!» Frank dà gas come un rodeo.", "Frank lancia il cappello in aria e lo deve recuperare.", "Frank fa ciao con la mano alle mucche. Le mucche non salutano."],
       vinta: "Arrivi primo! Frank si toglie il cappello. «Well, boy... sei un vero cowboy della Bassa.» Ti stringe la mano così forte che senti le ossa.",

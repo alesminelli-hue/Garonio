@@ -12,6 +12,9 @@
 // =====================================================================
 
 // Nomi mostrati nei dialoghi. Per cambiare nome a un personaggio basta qui.
+import { FRASI_GIGANTE } from './frasi/gigante.js';
+import { FRASI_ALTRI } from './frasi/altri.js';
+
 export const NOMI = {
   garonio: 'Garonio',
   gigante: 'Il Gigante',
@@ -24,7 +27,7 @@ export const NOMI = {
 // ---------------------------------------------------------------------
 export const INTRO = [
   { testo: "Pianura padana, ore 6:00. Il gallo canta. Garonio no." },
-  { chi: 'gigante', testo: "GARONIO! Sono le sei! I campi non si zappano da soli!" },
+  { chi: 'gigante', testo: "GARONIO! Sono le sei! I campi non si arano da soli!" },
   { chi: 'garonio', testo: "Mmh... cinque minuti, papà..." },
   { chi: 'gigante', testo: "Cinque minuti li hai chiesti nel 2009. Ogni mattina ti do un lavoro. Se non lo fai... chiamo Mister Mountain." },
   { chi: 'garonio', testo: "(No, Mister Mountain no...)" },
@@ -142,9 +145,24 @@ export const GIGANTE = {
       minuti: 15,
       stress: -2,
     },
+    affari: {
+      etichetta: "Chiedi dei suoi affari",
+      // le storie (un piano e come va a finire) stanno in src/data/frasi/gigante.js
+      minuti: 10,
+      stress: -2,
+    },
     niente: { etichetta: "Niente, torno al lavoro" },
   },
 };
+
+// Frasi in più del Gigante (src/data/frasi/gigante.js): si aggiungono alle liste qui sopra
+{
+  const F = FRASI_GIGANTE;
+  for (const k of ['nessunaMissione', 'missioneFatta', 'missioneFallita', 'inCorso', 'inCorsoStanco', 'beccatoDormire']) GIGANTE[k].push(...F[k]);
+  GIGANTE.scelte.aumento.risposte.push(...F.aumento);
+  GIGANTE.scelte.lamentati.risposte.push(...F.lamentati);
+  GIGANTE.scelte.affari.storie = F.affari;
+}
 
 // ---------------------------------------------------------------------
 //  MISTER MOUNTAIN
@@ -271,7 +289,7 @@ export const BAR = {
   ],
   ancora: [
     "Qualcos'altro?",
-    "Altro? Il tuo conto è lungo come la Via Emilia.",
+    "Altro? Il tuo conto è lungo come la provinciale.",
     "Vuoi qualcos'altro o resti qui a guardare il frigo dei gelati?",
   ],
   // cosa succede quando ordini (testi del messaggio a schermo)
@@ -287,7 +305,7 @@ export const BAR = {
       { chi: 'pina', testo: "Dicono che le nutrie odiano il rumore. Mio cugino le scaccia cantando Albano. Funziona, ma poi scappano anche i vicini." },
       { chi: 'pina', testo: "Le galline fanno più uova se mangiano la mattina presto. Lo dice la Gina, che di galline se ne intende. E di pettegolezzi." },
       { chi: 'tarcisio', testo: "Ai miei tempi... hic... il caffè si beveva prima di zappare. Così la zappa sembrava più leggera. Hic." },
-      { chi: 'barista', testo: "In officina hanno una zappa affilata nuova. Il meccanico dice che zappa da sola. Il meccanico dice tante cose." },
+      { chi: 'barista', testo: "Lo Zeno dice che ti affila gli attrezzi in un pomeriggio. Lo Zeno dice tante cose." },
       { chi: 'geometra', testo: "Ho calcolato che una rete anti-nutria riduce le incursioni del 50%. Più o meno. Ho arrotondato. Sono un geometra." },
       { chi: 'pina', testo: "Ho visto Mister Mountain al supermercato. Comprava solo yogurt magri. Fa paura anche così." },
       { chi: 'barista', testo: "Se lavori tanto e non mangi, poi crolli. Me l'ha insegnato la vita. E il mio ex." },
@@ -421,6 +439,8 @@ export const BAR = {
     stress: 6,
   },
 };
+BAR.saluti.push(...FRASI_ALTRI.bar.saluti);   // frasi in più: src/data/frasi/altri.js
+BAR.ancora.push(...FRASI_ALTRI.bar.ancora);
 
 // Aspetto dei personaggi del bar (ritratti nei dialoghi), stesso formato di src/pixel.js
 export const ASPETTO = {
@@ -653,7 +673,7 @@ export const BAR_STORIA = {
     },
     rocco: {
       nome: 'Rocco il camionista', liv: 15, posto: 'tavolo3', ore: [19, 24], nemico: 'rocco', serveRe: true,
-      chiacchiere: ["Bel paese. Piccolo. Lo attraverso in tre marce.", "Ho fatto Lisbona-Varsavia senza dormire. Tu hai dormito oggi? Si vede.", "Ho guidato da Palermo a Bolzano senza fermarmi. Mi sono fermato solo qui. Per il Lambrusco.", "Sai cosa vedo dal camion? Tutto. Anche te che dormi sul trattore alle due del pomeriggio.", "La Ilenia guida meglio di me. Non dirlo in giro, o ti carico nel rimorchio.", "Re del bancone, eh? Io sono il re della Statale 9. Si vede che i re si incontrano."],
+      chiacchiere: ["Bel paese. Piccolo. Lo attraverso in tre marce.", "Ho fatto Seashell Bay-Frostburg senza dormire. Tu hai dormito oggi? Si vede.", "Ho guidato da Sunport a Frostburg senza fermarmi. Mi sono fermato solo qui. Per il Lambrusco.", "Sai cosa vedo dal camion? Tutto. Anche te che dormi sul trattore alle due del pomeriggio.", "La Ilenia guida meglio di me. Non dirlo in giro, o ti carico nel rimorchio.", "Re del bancone, eh? Io sono il re della Statale 9. Si vede che i re si incontrano."],
       incontri: [
         { titolo: 'Il forestiero', orgoglio: 100, rabbia: 40,
           intro: "Un camion da quaranta tonnellate parcheggiato in piazza. Dentro il bar, un uomo con la canotta: «Mi hanno detto che qui c'è un Re. Sei tu? Ahahah.»",
@@ -677,7 +697,7 @@ export const BAR_STORIA = {
           vinto: "Rocco risale sul camion. «Rispetto, Re.» Suona il clacson due volte e sparisce verso la provinciale. Il paese è tuo.",
           premio: 'rocco' },
       ],
-      fine: "Ogni tanto arriva una cartolina da Varsavia: «Al Re del bancone. Rocco.»",
+      fine: "Ogni tanto arriva una cartolina da Frostburg: «Al Re del bancone. Rocco.»",
     },
   },
 

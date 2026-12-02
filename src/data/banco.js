@@ -7,7 +7,7 @@
 // =====================================================================
 export const BANCO = {
   minuti: 30, fatica: 4,
-  intro: "Il banco da lavoro del Gigante: una morsa, un saldatore del '71, nastro americano e tanta fantasia. Cosa costruiamo?",
+  intro: "Il banco da lavoro del Gigante: una morsa, un saldatore del '71, nastro adesivo grigio e tanta fantasia. Cosa costruiamo?",
   ricette: {
     tortaMele:   { tipo: 'oggetto', id: 'tortaMele', n: 1, serve: { mela: 4, uova: 2, latte: 1 }, testo: "Mele, uova, latte e una ricetta scritta sul retro di uno scontrino della Nonna Adalgisa. Il profumo arriva fino ai maiali." },
     croccante:   { tipo: 'oggetto', id: 'croccante', n: 2, serve: { noci: 4, miele: 1 }, testo: "Miele caramellato e noci, steso sul banco e spaccato col martello. Esattamente come in pasticceria. Quasi." },

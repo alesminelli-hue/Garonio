@@ -6,6 +6,9 @@
 //  e src/paradiso.js (il locale del catalogo).
 // =====================================================================
 
+import { FRASI_PAESANI } from './frasi/paesani.js';
+import { FRASI_ALTRI } from './frasi/altri.js';
+
 // ---------- Posti del paese dove vanno i paesani (coordinate della mappa grande) ----------
 export const METE = {
   alimentari: [4.5, 50.7], bar: [13.5, 50.8], piazza: [20, 51], fontana: [8.8, 51.7], municipio: [27.1, 50.4],
@@ -61,18 +64,18 @@ export const PAESANI = [
     ],
   },
   {
-    id: 'giusy', nome: 'La Giusy parrucchiera', ore: [9, 19], casa: 'casaRosa', mete: ['casaRosa', 'alimentari', 'piazza', 'bar', 'fontana'], impiccione: 0.7,
+    id: 'giusy', nome: "La Giusy dell'estetica", ore: [9, 19], casa: 'casaRosa', mete: ['casaRosa', 'alimentari', 'piazza', 'bar', 'fontana'], impiccione: 0.7,
     aspetto: { sprite: 'bionda_rosa', w: 15, h: 23, skin: '#f0c0a0', hair: '#e0a020', hairStyle: 'long', shirt: '#e05080', pants: '#1a1a2a', boots: '#a02040', eyes: 'normal' },
     frasi: [
-      "Garonio, quei capelli. Non dico niente, però li guardo. E li guardo male.",
-      "Oggi ho fatto la permanente alla Sciura Ines. Adesso sembra una pecora felice.",
-      "Vieni da me che ti faccio la sfumatura. Così almeno quando dormi nel fosso sei in ordine.",
-      "Dal parrucchiere si sanno più cose che dal prete. Il prete non ha il phon: le donne parlano sotto il casco.",
+      "Garonio, quelle mani. Non dico niente, però le guardo. E le guardo male.",
+      "Oggi ho fatto le unghie alla Sciura Ines. Gel fucsia. Adesso fa la maglia come un'artista.",
+      "Vieni da me che ti sistemo le sopracciglia. Così almeno quando dormi nel fosso sei in ordine.",
+      "Dall'estetista si sanno più cose che dal prete. Il prete non fa la ceretta: con la ceretta la gente confessa tutto.",
       "La Sabrina ha la Panda rosa. Io ho la Twingo viola. Siamo in guerra. Una guerra pastello.",
-      "Lo sai che tuo padre ha un ciuffo ribelle? È l'unica cosa che gli si ribella.",
+      "Lo sai che il Gigante è venuto a farsi la pedicure? Non dirgli che te l'ho detto. Ha i calli a forma di trattore.",
     ],
     sulleRagazze: [
-      "Esci con la {ragazza}? Passa prima da me. Gratis, per la causa.",
+      "Esci con la {ragazza}? Passa prima da me: mani, sopracciglia e una crema per quella faccia. Gratis, per la causa.",
     ],
   },
   {
@@ -82,7 +85,7 @@ export const PAESANI = [
       "Ehi bro. Sto facendo l'imprenditore. Vendo accendini. Con la mia faccia sopra.",
       "Ho la tuta nuova. Identica a quella vecchia. Ma nuova.",
       "Stasera al Welcome c'è la serata latino. Io ci vado per il buffet.",
-      "La Tamara mi ha rotto il naso. Ora respiro meglio da una parte sola. È una scelta di stile.",
+      "La Skeletor mi ha rotto il naso. Ora respiro meglio da una parte sola. È una scelta di stile.",
     ],
     sulleRagazze: [
       "Ma come fai, bro? Io ci provo da dieci anni. Ho il record di due di picche in una sera: sette.",
@@ -102,7 +105,8 @@ export const PAESANI = [
     ],
   },
   {
-    id: 'ornella', nome: "L'Ornella col barboncino", ore: [7, 10], ore2: [17, 21], casa: 'casaAzzurra', mete: ['laghetto', 'piazza', 'strisce', 'fontana', 'fermata'], impiccione: 0.6, cagnolino: true,
+    id: 'ornellaFifi',   // non «ornella»: è già la moglie del Potato (src/data/dentro.js), e il ritratto si confondeva
+    nome: "L'Ornella col barboncino", ore: [7, 10], ore2: [17, 21], casa: 'casaAzzurra', mete: ['laghetto', 'piazza', 'strisce', 'fontana', 'fermata'], impiccione: 0.6, cagnolino: true,
     aspetto: { sprite: 'donna_grembiule', w: 15, h: 22, skin: '#f0c8a8', hair: '#8a3a2a', hairStyle: 'long', shirt: '#40a090', pants: '#3a3a4a', boots: '#2a2a2a', eyes: 'normal' },
     frasi: [
       "Fifì, saluta Garonio. Fifì! ...Non ti saluta. Ha buon gusto, Fifì.",
@@ -130,6 +134,8 @@ export const PAESANI = [
     ],
   },
 ];
+// Frasi in più dei paesani (src/data/frasi/paesani.js)
+for (const p of PAESANI) if (FRASI_PAESANI[p.id]) p.frasi = [...p.frasi, ...FRASI_PAESANI[p.id]];
 
 // frasi che i paesani dicono quando Garonio passa vicino (solo fumetto)
 export const FUMETTI = ['...', 'Mah!', 'Eh già.', 'Bondì!', 'Ciao bel!', 'Tsk.', 'Piove?', 'Uff.'];
@@ -242,6 +248,12 @@ export const IMPREVISTI = {
     testi: ["Il gatto fa le fusa. Per un attimo il mondo è un posto migliore.", "Il gatto si struscia sulle gambe di Garonio. Stress −{s}."],
     graffioTesti: ["Il gatto si lascia accarezzare... e poi ti graffia. Classico."] },
 };
+// frasi in più degli impiccioni (src/data/frasi/altri.js)
+{
+  const C = IMPREVISTI.impiccioni, X = FRASI_ALTRI.impiccioni;
+  C.attacchi.push(...X.attacchi); C.ascolta.testi.push(...X.ascolta); C.taglia.testi.push(...X.taglia);
+  C.telefono.ok.push(...X.telefonoOk); C.telefono.ko.push(...X.telefonoKo);
+}
 
 // ---------- Night Welcome: il catalogo ----------
 // Solo testi ironici, niente scene: una riga e via. Tutte maggiorenni e consenzienti (e pagate).
@@ -255,15 +267,15 @@ export const PARADISO = {
     "Sandokan, il buttafuori, ti squadra: «Ah, il figlio del Gigante. Tranquillo, qui non diciamo niente a nessuno.» Ti passa il catalogo plastificato e appiccicoso.",
     "Luci viola, musica di Gigi D'Agostino, odore di deodorante alla vaniglia. Il catalogo è sul bancone.",
     "Sandokan ti blocca con una mano sul petto. «Garonio. Scarpe? Sì. Soldi? Vediamo. Dignità? Non serve, entra.»",
-    "Sandokan ti blocca con una mano sul petto. «Qui dentro si rispettano tre regole: non toccare, non fotografare, non mettere \"Romagna mia\" al jukebox. La terza è la più importante.»",
+    "Sandokan ti blocca con una mano sul petto. «Qui dentro si rispettano tre regole: non toccare, non fotografare, non mettere \"Nebbia mia\" al jukebox. La terza è la più importante.»",
     "Sandokan ti blocca con una mano sul petto. «Ho paura dei gatti. Lo sanno tutti. Tu non lo sai. Ok?»",
     "Sandokan ti blocca con una mano sul petto. «Tuo padre era cliente. Negli anni Novanta. Ballava. L'ho fermato io. Per il bene di tutti.»",
   ],
   catalogo: [
     { id: 'jessica', nome: 'Jessica, 41', prezzo: 40, stress: 20, xp: 15,
-      desc: "Di Saint James Borough. Mastica la gomma come se le avesse fatto un torto. Parla solo del cugino che fa il DJ a Riccione.",
+      desc: "Di Saint James Borough. Mastica la gomma come se le avesse fatto un torto. Parla solo del cugino che fa il DJ a Seashell Bay.",
       esito: "Bum. Bum. Due colpi. Lei guarda l'orologio. Good job... più o meno.",
-      battute: ["«Mio cugino fa il DJ a Riccione. Si chiama DJ Cuggino. Sì, con due g. È un nome d'arte.»", "(scoppia una bolla di gomma) «Ho visto il tuo trattore fuori. Ha il clacson che fa \"La cucaracha\"? No? Peccato.»"] },
+      battute: ["«Mio cugino fa il DJ a Seashell Bay. Si chiama DJ Cuggino. Sì, con due g. È un nome d'arte.»", "(scoppia una bolla di gomma) «Ho visto il tuo trattore fuori. Ha il clacson che fa \"La cucaracha\"? No? Peccato.»"] },
     { id: 'samantha', nome: 'Samantha, 36', prezzo: 80, stress: 35, xp: 35,
       desc: "Ex Miss Sagra del Cotechino 2009. La corona ce l'ha ancora, in macchina, sul cruscotto.",
       esito: "Bum bum bum. Tre colpi. Good job!",
@@ -280,7 +292,7 @@ export const PARADISO = {
   conferma: 'Sì, lei',
   indietro: 'Torna al catalogo',
   uscita: [
-    "Garonio esce dal Welcome canticchiando «Romagna mia». Si sente leggero come un sacco di mangime vuoto.",
+    "Garonio esce dal Welcome canticchiando «Nebbia mia». Si sente leggero come un sacco di mangime vuoto.",
     "Fuori, l'aria della Bassa non è mai stata così buona. Puzza di letame, ma buona.",
   ],
   // il tranvione: a volte capita e basta
@@ -442,7 +454,7 @@ export const PRIVE_GENTE = {
       domanda: "(si sistema i capelli) «Allora, campione, che cosa ti piace di me? Pensaci bene.»",
       risposte: [
         { t: "«La gomma. Il modo in cui la mastichi. È ipnotico.»", r: "(fa una bolla enorme e te la scoppia vicino al naso) «Lo sapevo. Tutti cadono per la gomma. È il mio superpotere.»", stress: -6 },
-        { t: "«Hai gli occhi di una che ha visto Riccione d'agosto.»", r: "«...È la cosa più poetica e più triste che mi abbiano mai detto. Ti offrirei da bere, ma paghi tu.»", stress: -4 },
+        { t: "«Hai gli occhi di una che ha visto Seashell Bay d'agosto.»", r: "«...È la cosa più poetica e più triste che mi abbiano mai detto. Ti offrirei da bere, ma paghi tu.»", stress: -4 },
         { t: "«Assomigli tantissimo alla mia mietitrebbia.»", r: "«Cioè grande, rossa e rumorosa? ...Guarda, ti salva solo che sei carino. Solo quello.»", stress: 3 },
       ],
     },

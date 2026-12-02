@@ -63,7 +63,7 @@ export const BABBO = {
     // per ogni ragazza del catalogo (id di src/data/vita.js → PARADISO.catalogo)
     jessica: {
       scena: [
-        "Jessica fa sedere il nonno sul divanetto e gli racconta per un'ora del cugino DJ a Riccione. Il nonno annuisce, annuisce... e si addormenta.",
+        "Jessica fa sedere il nonno sul divanetto e gli racconta per un'ora del cugino DJ a Seashell Bay. Il nonno annuisce, annuisce... e si addormenta.",
         "Si sveglia di colpo: «Ho... ho... no. Niente. Mi ricordo solo che mi piacciono i biscotti. E che tu, ragazzo, sei stato un po' cattivo quest'anno.»",
       ],
       premio: { oggetti: { biscotti: 3, carbone: 1 } },

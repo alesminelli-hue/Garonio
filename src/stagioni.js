@@ -199,7 +199,15 @@ export class Stagioni {
     if (livello === 'bassa') s.stress = clamp(s.stress + 35, 0, 100);
     st.soldiInizio = s.money;
     this.game.emit('finale', { livello, fiducia: Math.round(st.fiducia), bilancio });
-    return [{ testo: `Bilancio dell'anno: ${bilancio >= 0 ? '+' : ''}${bilancio}€ · fiducia del Gigante ${Math.round(st.fiducia)}` }, ...FINALE[livello]];
+    // il verdetto di Mister Mountain si basa sui numeri veri (prima diceva «conti in rosso» anche con l'anno in attivo)
+    const sani = this.game.maiali?.sani?.() ?? 0;
+    const verdetto = [
+      st.fiducia < 40 ? 'Fiducia sotto le scarpe.' : 'La fiducia c\'è, ma non basta.',
+      bilancio < 0 ? 'Conti in rosso.' : bilancio < 300 ? `Conti appena sopra lo zero: ${bilancio}€.` : `I conti tornano, ${bilancio}€, e questo mi irrita.`,
+      sani < 2 ? 'Maiali tristi.' : 'I maiali stanno bene. Loro.',
+    ].join(' ');
+    const fin = FINALE[livello].map(p => (typeof p.testo === 'string' && p.testo.includes('{verdetto}') ? { ...p, testo: p.testo.replace('{verdetto}', verdetto) } : p));
+    return [{ testo: `Bilancio dell'anno: ${bilancio >= 0 ? '+' : ''}${bilancio}€ · fiducia del Gigante ${Math.round(st.fiducia)}` }, ...fin];
   }
 
   // il grano si semina d'autunno, spunta d'inverno, cresce in primavera e si trebbia d'estate

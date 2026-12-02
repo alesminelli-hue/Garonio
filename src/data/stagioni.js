@@ -132,7 +132,7 @@ export const FINALE = {
   bassa: [
     { testo: "La sera di Natale. Suonano alla porta. La Mamma va ad aprire e lancia un piccolo urlo." },
     { chi: 'mountain', testo: "Buon Natale, famiglia. Il Gigante mi ha invitato a cena. Dice che c'è da parlare dell'anno di Garonio." },
-    { chi: 'mountain', testo: "Fiducia sotto le scarpe. Conti in rosso. Maiali tristi. Passami il panettone, che ti spiego tutto. Con calma. Fino a Capodanno." },
+    { chi: 'mountain', testo: "{verdetto} Passami il panettone, che ti spiego tutto. Con calma. Fino a Capodanno." },
     { chi: 'garonio', testo: "(Il Natale peggiore della mia vita. E l'anno scorso mi era caduto il presepe in testa.)" },
     { testo: "FINALE: «Mister Mountain a Natale». L'anno ricomincia: si riparte da zero, con lo stress alle stelle." },
   ],
@@ -203,7 +203,7 @@ export const LAVORO_CAMPI = {
 // Battute di lavoro (a caso)
 export const BATTUTE_LAVORO = {
   senzaAttrezzo: "Il trattore senza attrezzo è solo un modo rumoroso di andare a spasso.",
-  seccoGasolio: "Il trattore tossisce e si ferma: gasolio finito! Premi E: versa una tanica (le vende Fuel l'Havana, sulla provinciale) o chiama il rimorchio. Il pieno si fa anche alla cisterna sotto la tettoia.",
+  seccoGasolio: "Il trattore tossisce e si ferma: gasolio finito! Premi E: versa una tanica (le vende Fuel Coconut, sulla provinciale) o chiama il rimorchio. Il pieno si fa anche alla cisterna sotto la tettoia.",
   riservaGasolio: "Spia del gasolio accesa. Il trattore ha sete.",
   niente: "Niente semente! Il Bubetto in paese ne vende, oppure ordinala alla tettoia.",
   cassonePieno: "Cassone pieno! Portalo al fienile, vicino al campo del grano.",

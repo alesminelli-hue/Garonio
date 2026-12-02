@@ -14,6 +14,7 @@
 // =====================================================================
 
 import { PNG_NUOVI } from './dentro.js';
+import { FRASI_TUTTE } from './frasi/index.js';
 
 export const PNG = {
   mamma: {
@@ -68,7 +69,7 @@ export const PNG = {
     chiacchiere: [
       "Mai fidarsi di un meccanico che fischietta. Zeno fischietta sempre.",
       "Mio cugino ha preso in pieno la cabina della corrente e ha trovato... no, lascia stare.",
-      "La Vigilessa fa il giro della piazza come un orologio svizzero. Svizzero di Newbarley.",
+      "La Vigilessa fa il giro della piazza come un orologio di Frostburg. Di quelli veri, mica di Newbarley.",
       "Ho un'intuizione. Me ne vengono tre al giorno. Una volta all'anno una funziona.",
       "Garonio, diversifica. Non mettere tutte le nutrie nello stesso fosso.",
       "Il segreto è il networking. Io parlo con tutti. Nessuno mi risponde, ma io parlo.",
@@ -185,7 +186,7 @@ export const PNG = {
       "La piazza è zona pedonale. Anche per i trattori. SOPRATTUTTO per i trattori.",
       "Una volta ho multato un'ambulanza. Aveva la sirena troppo alta. Il ricorso l'ho vinto io.",
       "Il Bepi attraversa fuori dalle strisce da quarant'anni. Ogni volta gli dico qualcosa. Ogni volta mi dice \"bondì\".",
-      "Ho un sogno: un paese dove nessuno parcheggia sul marciapiede. Si chiama Svizzera. Non ci vado, perché lì non servo.",
+      "Ho un sogno: un paese dove nessuno parcheggia sul marciapiede. Si chiama Frostburg. Non ci vado, perché lì non servo.",
       "Il Conte non paga le multe da quando c'era la lira. Dice che è un \"privilegio feudale\". Il pignoramento sarà feudale anche lui.",
       "Mi piace la nebbia. Nessuno vede niente, ma io sento tutto. Soprattutto i clacson abusivi.",
       "Il fischietto me l'ha regalato mio padre. Era vigile. Anche mio nonno. Anche la mia bisnonna, in un certo senso.",
@@ -227,13 +228,13 @@ export const PNG = {
     saluti: [
       "C'è una lettera per te. Ah no, era di tuo padre. Dice che sei pigro. L'ho letta per sbaglio. Tre volte.",
       "Garonio! Novità? No? Allora te le dico io.",
-      "Una cartolina per te! Da Rimini. Dice \"Ciao Garonio, ti penso\". Non è firmata. Ho una teoria. Anzi, tre.",
+      "Una cartolina per te! Da Seashell Bay. Dice \"Ciao Garonio, ti penso\". Non è firmata. Ho una teoria. Anzi, tre.",
       "La Pina ha ricevuto quattro pacchi questa settimana. Tutti da un certo \"Ufficio Pettegolezzi\". Scherzo. Ma chissà.",
       "Il Francobollo, il mio cane, ha morso il Geometra. Era una lettera di reclamo. Gliel'ha resa più breve.",
     ],
     chiacchiere: [
       "Con la Pina? Ma chi l'ha detto? ...Chi l'ha detto?",
-      "Mister Frank riceve pacchi dall'America. Dentro ci sono stivali. Sempre stivali.",
+      "Mister Frank riceve pacchi da Dusty Creek. Dentro ci sono stivali. Sempre stivali.",
       "Il geometra Ballarin ha scritto al comune per le tue file storte. Ho la copia, se vuoi.",
       "Ho consegnato una raccomandata al Conte. Ha firmato con lo stemma di famiglia. Su una ricevuta del supermercato.",
       "Mister Mountain spedisce lettere a tuo padre ogni lunedì. Le buste sono sempre più spesse. Non le apro. Le peso.",
@@ -243,23 +244,23 @@ export const PNG = {
     ],
   },
   frank: {
-    nome: 'Mister Frank', ruolo: 'Emiliano che si crede americano. Ha il pozzo più profondo.',
+    nome: 'Mister Frank', ruolo: 'Uomo della Bassa che si crede un cowboy di Dusty Creek. Ha il pozzo più profondo.',
     posti: [{ ore: [6, 17], x: 137.5, z: 27.6 }, { ore: [17, 21], x: 144.5, z: 40.4 }],
     aspetto: { sprite: 'cowboy_fucile', w: 17, h: 25, skin: '#e8a080', hair: '#c8c8c8', hairStyle: 'flat', hat: '#8a5a2a', shirt: '#b84a3a', plaid: true, pants: '#3a5a8a', belt: '#c8a050', boots: '#6a3a1a', mustache: '#d8d8d8', eyes: 'normal' },
     amicizia: [-50, 50, 0],
     saluti: [
-      "Hey boy! Qui siamo nel Texas della Bassa!",
+      "Hey boy! Qui siamo nel Far West della Bassa!",
       "Howdy, Garonio! Tuo papà? Good man. Ladro, ma good man.",
-      "Howdy, partner! Oggi c'è il sole. In Texas c'è sempre il sole. Qui c'è la nebbia, ma io me lo immagino.",
+      "Howdy, partner! Oggi c'è il sole. A Dusty Creek c'è sempre il sole. Qui c'è la nebbia, ma io me lo immagino.",
       "Il mio horse Thunder ha bevuto il gasolio sbagliato. Adesso è un pony.",
       "Il mio pozzo è così profondo che una volta ho sentito parlare in cinese. Era la radio del Kevin.",
     ],
     chiacchiere: [
       "Il mio pozzo è il più profondo della county. Non toccarlo, eh!",
       "Il trattore? No no, quello è il mio horse. Si chiama Thunder.",
-      "In America le pannocchie sono grandi così. Io in America non ci sono mai stato, ma lo so.",
-      "Ho comprato un cappello nuovo. Texano. Fatto a Carpi. Il migliore.",
-      "In America mi chiamerebbero \"Big Frank\". Qui mi chiamano \"il Franco di Sorbolo\". Non hanno visione.",
+      "A Dusty Creek le pannocchie sono grandi così. Io a Dusty Creek non ci sono mai stato, ma lo so.",
+      "Ho comprato un cappello nuovo. Da cowboy. Fatto a Newbarley. Il migliore.",
+      "A Dusty Creek mi chiamerebbero \"Big Frank\". Qui mi chiamano \"il Franco di Newbarley\". Non hanno visione.",
     ],
     sulleRagazze: [
       "A girlfriend? Good job, boy! Portala al ranch, facciamo il barbecue. Il barbecue è una griglia del Bubetto.",
@@ -267,7 +268,7 @@ export const PNG = {
   },
   // ---------- Personaggi degli edifici del paese (interni in src/data/interni.js, scelte in src/edifici.js) ----------
   donPeppino: {
-    nome: 'Don Peppino', ruolo: 'Il parroco. Confessa, benedice e tifa Milan dal pulpito.',
+    nome: 'Don Peppino', ruolo: 'Il parroco. Confessa, benedice e tifa la Goodville United dal pulpito.',
     posti: [{ ore: [7, 20], interno: 'chiesa', x: 9.0, z: 2.3 }],   // accanto all'altare
     aspetto: { sprite: 'prete', w: 16, h: 24, skin: '#e8b48a', hair: '#2a2a2a', hairStyle: 'flat', shirt: '#1e1e24', pants: '#1e1e24', boots: '#111', eyes: 'normal' },
     amicizia: [-30, 60, 10],
@@ -283,7 +284,7 @@ export const PNG = {
       "Il Signore perdona tutto. Il Gigante no, ma il Signore sì.",
       "La Pina viene a confessarsi tutti i giorni. Non per i suoi peccati: per raccontarmi quelli degli altri.",
       "Il campanile pende un po'. Il geometra Ballarin dice che è artistico.",
-      "La messa delle undici dura quaranta minuti. Quella delle dieci, se gioca il Milan, venticinque.",
+      "La messa delle undici dura quaranta minuti. Quella delle dieci, se gioca la Goodville United, venticinque.",
       "Le offerte sono calate. La gente dice che non ha soldi. Poi li vedo tutti al Night. Il Signore vede. E anch'io, dalla finestra.",
       "La Balerion all'organo è un dono di Dio. Un po' rumoroso, ma un dono.",
     ],
@@ -310,7 +311,7 @@ export const PNG = {
       "Facevo catechismo a tuo padre. Era già grosso a nove anni. E già non ascoltava.",
       "La bacchetta? Non la uso più. La tengo per fare scena. Funziona meglio così.",
       "Ho insegnato catechismo a mezzo paese. L'altra metà era peggio.",
-      "Don Peppino dice le messe in quaranta minuti quando gioca il Milan. Il Signore capisce. Io meno.",
+      "Don Peppino dice le messe in quaranta minuti quando gioca la Goodville United. Il Signore capisce. Io meno.",
       "Le candele costano cinquanta centesimi. Chi le accende senza pagare, il Signore lo vede. E poi lo vedo io in sagrestia.",
       "La Pina si confessa ogni giorno. Una volta ha confessato i peccati della Sciura Ines. Per errore, dice.",
       "Balerion l'organista ha un tatuaggio. Dice che è un santo. Io non conosco santi con la cresta.",
@@ -383,7 +384,7 @@ export const PNG = {
       "Il Bubetto vende la pomata del veterinario. Io vendo quella per le persone. Il tubetto è lo stesso, il prezzo no.",
       "Mister Mountain compra l'antiacido a scatoloni. Si vede che anche lui ha un capo.",
       "Il Gigante è venuto a comprare le gocce per dormire. Per te, ha detto. Le hai prese tu, quindi?",
-      "Lo sai che ogni anno vendo più antiacido a Mister Mountain che caramelle ai bambini?",
+      "La Vigilessa compra le pastiglie per la gola a scatole. Fischia tutto il giorno, poveretta.",
     ],
     sulleRagazze: [
       { solo: ['noemi'], t: "La Noemi mi ha detto di te. Ti consiglio le vitamine. Per stare dietro a lei, servono." },
@@ -451,10 +452,10 @@ export const PNG = {
       "Al fronte mangiavamo sassi. Tu cosa mangi? Tortellini? Si vede.",
       "Recluta! La pancia dentro! ...Quella è la pancia dentro? Mamma mia.",
       "Il riscaldamento? Al fronte ci scaldavamo coi sassi. Ok, non c'ero al fronte. Ma ci sarei stato bene.",
-      "La Tamara mi ha rotto il sacco da boxe nuovo. Il terzo. Le voglio bene come una figlia che ti rompe i sacchi.",
+      "La Skeletor mi ha rotto il sacco da boxe nuovo. Il terzo. Le voglio bene come una figlia che ti rompe i sacchi.",
     ],
     chiacchiere: [
-      "La Blu Belga fa la personal trainer qui. È più dura di me. E io ho fatto la naja a Merano.",
+      "La Blu Belga fa la personal trainer qui. È più dura di me. E io ho fatto la naja a Frostburg.",
       "Il Bruno «il Toro» si allena qui. Solleva centoventi chili. Poi va al bar e non solleva il portafoglio.",
       "Al militare mi chiamavano \"il Mulo\". Perché ero forte. E perché non capivo le domande.",
       "Uno! Due! Uno! Due! ...Garonio, siamo ancora all'uno. Sei fermo all'uno da dieci minuti.",
@@ -464,7 +465,7 @@ export const PNG = {
     ],
   },
   gennaro: {
-    nome: 'Gennaro', ruolo: 'Il pizzaiolo. Napoletano trapiantato nella nebbia, canta per non piangere.',
+    nome: 'Gennaro', ruolo: 'Il pizzaiolo. Uomo del sud, da Sunport, trapiantato nella nebbia, canta per non piangere.',
     posti: [{ ore: [11, 24], interno: 'pizzeria', x: 2.8, z: 2.2 }],   // accanto al forno
     aspetto: { sprite: 'cuoco2', w: 17, h: 24, skin: '#e0a986', hair: '#2a2a2a', hairStyle: 'flat', shirt: '#f4f4f0', pants: '#f4f4f0', boots: '#222', mustache: '#2a2a2a', eyes: 'normal' },
     amicizia: [-20, 60, 10],
@@ -473,12 +474,12 @@ export const PNG = {
       "♪ O sole mio... ♪ Qui il sole lo vedo a luglio, ma la pizza è buona tutto l'anno.",
       "Uè, Garonio! Stasera pizza speciale: la \"Nebbiolina\". Mozzarella, panna e malinconia.",
       "♪ Funiculì funiculà... ♪ Qua non ci stanno le funicolari. Ci stanno i trattori. Pure loro salgono piano.",
-      "Il forno l'ho portato da Napoli in pezzi. Sulla Panda di mio cugino. Ci abbiamo messo tre giorni e una multa della Vigilessa.",
+      "Il forno l'ho portato da Sunport in pezzi. Sulla Panda di mio cugino. Ci abbiamo messo tre giorni e una multa della Vigilessa.",
     ],
     chiacchiere: [
       "Il Gigante una volta ha ordinato la pizza con la panna. Da allora il forno non è più lo stesso.",
       "La nebbia qua è così fitta che la pizza arriva al tavolo fredda. Anche se il tavolo è di fianco al forno.",
-      "A Napoli la pizza è arte. Qui è sopravvivenza. Ma sempre arte.",
+      "A Sunport la pizza è arte. Qui è sopravvivenza. Ma sempre arte.",
       "Mi hanno chiesto la pizza col cotechino. Ci ho pensato. Ci ho pensato tanto. Poi ho pianto.",
     ],
     sulleRagazze: [
@@ -533,7 +534,7 @@ export const PNG = {
       "Di notte vengono tutti da me. Il Moreno, il Tarcisio, il Sergente. Il Sergente piange nella piadina, ma paga.",
     ],
     sulleRagazze: [
-      { solo: ['tamara'], t: "La Tamara ha mangiato tre kebab e ha detto \"il mio uomo paga\". Tu sei il suo uomo? Sono quarantadue euro." },
+      { solo: ['tamara'], t: "La Skeletor ha mangiato tre kebab e ha detto \"il mio uomo paga\". Tu sei il suo uomo? Sono quarantadue euro." },
     ],
   },
   ivan: {
@@ -633,3 +634,12 @@ export const PNG = {
 
 // i personaggi che stanno dentro gli altri edifici (src/data/dentro.js)
 Object.assign(PNG, PNG_NUOVI);
+
+// frasi in più (src/data/frasi_personaggi.js): si aggiungono a quelle che ci sono già
+for (const [id, extra] of Object.entries(FRASI_TUTTE)) {
+  const def = PNG[id]; if (!def) continue;
+  for (const k of ['saluti', 'chiacchiere']) if (extra[k]) def[k] = [...(def[k] || []), ...extra[k]];
+  if (extra.storie) def.storie = [...(def.storie || []), ...extra.storie];
+  if (extra.pippone) def.pippone = extra.pippone;
+  if (extra.reazioni) def.reazioni = { ...(def.reazioni || {}), ...extra.reazioni };
+}

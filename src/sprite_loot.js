@@ -392,7 +392,7 @@ const OGGETTI = {
     d.P('#e84a6a', 7, 13, 1, 3); d.P('#3a8a3a', 10, 13, 1, 3);                           // ombrelloni
     d.box(21, 9, 6, 7, ramp('#c83030'));                                                  // francobollo
     for (const y of [19, 21, 23]) d.P('#8a8a9a', 5, y, 20, 1);
-    d.P('#c83030', 20, 19, 6, 1);                                                         // «baci da Rimini»
+    d.P('#c83030', 20, 19, 6, 1);                                                         // «baci da Seashell Bay»
     return outline(d.c);
   },
   biscotti() {
