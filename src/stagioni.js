@@ -14,6 +14,7 @@
 import { STAGIONI, METEO, FIDUCIA, VERIFICA, FINALE, EVENTI, GIORNI_STAGIONE, LAVORO_CAMPI, GRANO_MINUTI } from './data/stagioni.js';
 import { STORIA, INTRO } from './data/dialoghi.js';
 import { pick, pagine } from './racconto.js';
+import { PREVISIONI } from './data/missioni.js';
 
 const H = 60;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -35,7 +36,7 @@ export class Stagioni {
     g.on('missioneFatta', d => this._missione(true, d));
     g.on('missioneFallita', () => this.cambiaFiducia('missioneFallita'));
     g.on('entrato', d => this._sagra(d));
-    g.on('ora', () => this._controllaTrattori());
+    g.on('ora', ({ ora }) => { this._controllaTrattori(); this._previsioni(ora); });
     // col caldo ogni lavoro stanca il 20% in più
     const fatica = g.prog.fatica.bind(g.prog);
     g.prog.fatica = () => fatica() * (this.st.meteo === 'caldo' ? 1.2 : 1);
@@ -127,7 +128,10 @@ export class Stagioni {
     }
     // meteo del giorno
     st.meteoIeri = st.meteo;
-    this.meteoOggi(this._tiraMeteo(STAGIONI[this._indice()].meteo), false);
+    // il meteo di oggi è quello previsto ieri sera (SMS della Mamma); poi si decide quello di domani
+    const oggi = st.meteoDomani && st.meteoDomani.giorno === s.day ? st.meteoDomani.tipo : this._tiraMeteo(STAGIONI[this._indice()].meteo);
+    this.meteoOggi(oggi, false);
+    st.meteoDomani = { giorno: s.day + 1, tipo: this._tiraMeteo(STAGIONI[this._indice(s.day + 1)].meteo) };
     if (st.meteo !== 'sereno') pagineDelGiorno.push({ testo: `${METEO[st.meteo].icona} ${METEO[st.meteo].testo}` });
     // eventi del giorno
     const ev = this.info().evento;
@@ -135,6 +139,16 @@ export class Stagioni {
     else if (ev && EVENTI[ev] && ev !== 'arrivoMaiali') pagineDelGiorno.push(...EVENTI[ev]);
     if (g.maiali?.st.partoGiorno === s.day) pagineDelGiorno.push(...EVENTI.parto);
     if (pagineDelGiorno.length) STORIA[s.day] = [...(STORIA[s.day] || []), ...pagineDelGiorno];
+  }
+
+  // la sera la Mamma manda un SMS col tempo di domani (letto alla TV): previsione sicura
+  _previsioni(ora) {
+    const s = this.s, st = this.st, P = PREVISIONI;
+    if (ora !== P.ora || st.previsione === s.day || !this.game.telefono) return;
+    if (!st.meteoDomani || st.meteoDomani.giorno !== s.day + 1) st.meteoDomani = { giorno: s.day + 1, tipo: this._tiraMeteo(STAGIONI[this._indice(s.day + 1)].meteo) };
+    st.previsione = s.day;
+    const testi = P.testi[st.meteoDomani.tipo] || P.testi.sereno;
+    this.game.telefono.sms(P.da, `${METEO[st.meteoDomani.tipo]?.icona || ''} ${pick(testi)}`.trim());
   }
 
   _tiraMeteo(tab) {
@@ -300,9 +314,12 @@ export class Stagioni {
     if (this._bannerDopo && !g.ui.busy() && !g.locked) { this._bannerDopo = false; this.st.bannerVisto = true; this.banner(); }
     // nebbia: la foschia si avvicina
     const fog = g.world.scene.fog; if (!fog) return;
-    const want = this.st.meteo === 'nebbia' ? [6, 26] : this.st.meteo === 'neve' ? [14, 48] : null;
-    if (!want) { if (this._fogSet) { fog.near = this._fogBase[0]; fog.far = this._fogBase[1]; this._fogSet = false; } this._fogBase = [fog.near, fog.far]; return; }
-    if (!this._fogSet || fog.near !== want[0]) { if (!this._fogSet) this._fogBase = [fog.near, fog.far]; fog.near = want[0]; fog.far = want[1]; this._fogSet = true; }
+    // la foschia parte dalla distanza normale della camera (che cambia con lo schermo): Garonio resta sempre visibile
+    if (!this._fogSet || fog.near !== this._fogMio?.[0]) this._fogBase = [fog.near, fog.far];
+    const cam = this._fogBase[0] - 12;
+    const want = this.st.meteo === 'nebbia' ? [cam - 2, cam + 22] : this.st.meteo === 'neve' ? [cam + 6, cam + 38] : null;
+    if (!want) { if (this._fogSet) { fog.near = this._fogBase[0]; fog.far = this._fogBase[1]; this._fogSet = false; } return; }
+    if (!this._fogSet || fog.near !== want[0]) { fog.near = want[0]; fog.far = want[1]; this._fogMio = want; this._fogSet = true; }
   }
 
   // ---------- Per il pilot ----------

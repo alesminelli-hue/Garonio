@@ -218,7 +218,7 @@ $('btn-continue').addEventListener('click', () => begin(true));
 $('btn-load').hidden = !hasSave();
 $('btn-load').addEventListener('click', () => slotTitolo('carica'));
 // caricamento chiesto dal menu in partita (la pagina si ricarica e riparte da quello slot)
-{ const r = Salvataggi.richiesta(); if (r) begin(r); }
+{ const r = Salvataggi.richiesta(); if (r) begin(r); else { document.documentElement.classList.remove('ricomincia'); try { sessionStorage.removeItem('garonio-ricomincia'); } catch {} } }
 avviaApp({ inGioco: () => started, avvisa: t => ui.toast(t) }); // versione app: offline, installazione, salvataggi permanenti (src/app.js)
 
 // ---------- Ciclo ----------

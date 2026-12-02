@@ -403,12 +403,15 @@ export class Telefono {
     switch (this.vista) {
       case 'menu': return [
         { testo: `✉ Messaggi${n ? ` (${n})` : ''}`, fn: () => this._vai('sms') },
+        { testo: '⚑ Avvisi', fn: () => this._vai('avvisi') },
         { testo: '☎ Rubrica', fn: () => this._vai('rubrica') },
         { testo: '⟲ Chiamate', fn: () => this._vai('registro') },
         { testo: '♫ Suonerie', fn: () => this._vai('suonerie') },
         { testo: st.silenzioso ? '🔕 Silenzioso: SÌ' : '🔔 Silenzioso: NO', fn: () => { st.silenzioso = !st.silenzioso; this._render(); } },
       ];
       case 'sms': return st.sms.map((m, i) => ({ testo: `${m.letto ? '  ' : '● '}${m.nome}`, sub: `G${m.giorno} ${hhmm(m.ora)}`, fn: () => { m.letto = true; this.leggi = i; this._badge(); this._vai('leggi'); } }));
+      // gli ultimi 30 avvisi comparsi a schermo (dal diario di Garonio), il più recente in cima
+      case 'avvisi': return (this.s.flags.diario || []).slice(-30).reverse().map(e => ({ testo: ({ good: '✓ ', bad: '✖ ', warn: '! ' }[e.k] || '· ') + (e.t.length > 22 ? e.t.slice(0, 21) + '…' : e.t), sub: `G${e.g} ${hhmm(e.m)}`, fn: () => { this.avviso = e; this._vai('avviso'); } }));
       case 'rubrica': return this._rubrica().map(c => ({ testo: `${c.icona} ${c.nome}`, fn: () => this._chiamaDaRubrica(c.id) }));
       case 'registro': return st.registro.map(r => ({ testo: `${{ in: '↙', out: '↗', persa: '✖', rifiutata: '⊘' }[r.tipo] || '·'} ${this._nome(r.chi)}`, sub: `G${r.giorno} ${hhmm(r.ora)}`, fn: () => this._chiamaDaRubrica(r.chi) }));
       case 'suonerie': return Object.entries(SUONERIE).map(([id, d]) => ({ testo: `${st.suoneria === id ? '◉' : '○'} ${d.nome}`, fn: () => { st.suoneria = id; this._suona(d, 1); this._render(); } }));
@@ -422,14 +425,14 @@ export class Telefono {
     if (this.vista === 'chiamata') return;
     this._zitto();
     if (this.vista === 'home') return this.chiudi();
-    this.vista = this.vista === 'leggi' ? 'sms' : this.vista === 'menu' ? 'home' : 'menu';
+    this.vista = this.vista === 'leggi' ? 'sms' : this.vista === 'avviso' ? 'avvisi' : this.vista === 'menu' ? 'home' : 'menu';
     this.sel = 0; this._clic(); this._render();
   }
 
   _ok() {
     if (this.vista === 'chiamata') return;
     if (this.vista === 'home') return this._vai('menu');
-    if (this.vista === 'leggi') return this._indietro();
+    if (this.vista === 'leggi' || this.vista === 'avviso') return this._indietro();
     const v = this._voci()[this.sel];
     if (v) { this._clic(); v.fn(); }
   }
@@ -563,16 +566,19 @@ export class Telefono {
       const m = st.sms[this.leggi];
       corpo.append(h('div', 'lcd-titolo', `Da: ${m?.nome || '?'}`), h('div', 'lcd-sms', m?.testo || ''));
       sx = 'Ok'; dx = 'Indietro';
+    } else if (this.vista === 'avviso') {
+      corpo.append(h('div', 'lcd-titolo', `Avviso · G${this.avviso?.g ?? ''} ${this.avviso ? hhmm(this.avviso.m) : ''}`), h('div', 'lcd-sms', this.avviso?.t || ''));
+      sx = 'Ok'; dx = 'Indietro';
     } else if (this.vista === 'chiamata') {
       const c = this._contatto(this._chiamato);
       corpo.classList.add('home');
       corpo.append(h('div', 'lcd-op', T.chiama), h('div', 'lcd-ora piccolo', `${c?.icona || ''} ${c?.nome || ''}`), h('div', 'lcd-data lampeggia', '☎ . . .'));
       sx = ''; dx = '';
     } else {
-      const tit = { menu: 'Menu', sms: 'Messaggi', rubrica: 'Rubrica', registro: 'Chiamate', suonerie: 'Suonerie' }[this.vista];
+      const tit = { menu: 'Menu', sms: 'Messaggi', rubrica: 'Rubrica', registro: 'Chiamate', suonerie: 'Suonerie', avvisi: 'Avvisi' }[this.vista];
       corpo.append(h('div', 'lcd-titolo', tit));
       const voci = this._voci();
-      if (!voci.length) corpo.append(h('div', 'lcd-vuoto', this.vista === 'sms' ? T.nessunSms : T.nessunaChiamata));
+      if (!voci.length) corpo.append(h('div', 'lcd-vuoto', this.vista === 'sms' ? T.nessunSms : this.vista === 'avvisi' ? 'Nessun avviso.' : T.nessunaChiamata));
       const ul = h('div', 'lcd-lista');
       voci.forEach((v, i) => {
         const r = h('div', 'lcd-voce' + (i === this.sel ? ' sel' : ''));
