@@ -585,6 +585,8 @@ export async function loadPersonaggi() {
   } catch { /* senza atlante restano i segnaposto disegnati via codice */ }
 }
 export const haSprite = nome => !!SPR[nome];
+// sprite caricato da un altro atlante (es. le ragazze del privé, src/paradiso.js): chiave = personaggio di cui rifare il ritratto
+export function registraSprite(nome, canvas, k = 1, chiave = null) { SPR[nome] = { c: canvas, k }; if (chiave) delete portraitCache[chiave]; }
 
 // fotogramma: lo sprite appoggiato in basso al centro; nel fotogramma 1 (passo) si alza di un pixel
 function spriteFrame(src, frame, W = src.width, H = src.height + 1) {
@@ -697,7 +699,7 @@ function ritrattoSprite(src) {
   const cx = n ? sx / n : src.width / 2, lato = rows;
   const [c, g] = makeCanvas(96, 96);
   g.fillStyle = '#26305a'; g.fillRect(0, 0, 96, 96);
-  const scale = Math.max(1, Math.floor(92 / lato)), dl = lato * scale;
+  const scale = lato > 46 ? 92 / lato : Math.max(1, Math.floor(92 / lato)), dl = Math.round(lato * scale);   // i disegni grandi (privé) si adattano
   g.drawImage(src, Math.round(cx - lato / 2), 0, lato, lato, (96 - dl) / 2, 96 - dl, dl, dl);
   return c.toDataURL();
 }
