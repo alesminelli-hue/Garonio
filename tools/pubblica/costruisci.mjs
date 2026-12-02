@@ -27,6 +27,7 @@ const SENZA_SW = process.argv.includes('--senza-sw');
 const ATLANTI = {
   facciate: {}, fogli: {}, interni: {}, esterni: {}, nemici: {}, extra: {}, personaggi: {},
   kit: { nearLossless: true, quality: 60 },
+  pannello1: { nearLossless: true, quality: 60 },   // cornici dell'HUD (src/hd/pannelli.js)
 };
 const WEBP = { quality: 92, alphaQuality: 100, smartSubsample: true, effort: 6 };
 

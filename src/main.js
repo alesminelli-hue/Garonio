@@ -11,6 +11,7 @@ import { caricaFogli } from './hd/fogli.js';
 import { caricaEsterni } from './hd/esterni.js';
 import { caricaInterni } from './hd/interni_atlante.js';
 import { caricaKit } from './hd/kit_edifici.js';
+import { caricaPannelli } from './hd/pannelli.js';
 import { caricaNemici } from './hd/nemici.js';
 import { caricaModelli } from './hd/modelli.js';
 import { PLACES } from './map.js';
@@ -46,7 +47,7 @@ window.addEventListener('resize', resize); resize();
 
 const audio = new Audio();
 const ui = new UI(audio);
-await Promise.all([loadGaronio(), loadPersonaggi(), caricaFogli(), caricaEsterni(), caricaKit(), caricaModelli()]);
+await Promise.all([loadGaronio(), loadPersonaggi(), caricaFogli(), caricaEsterni(), caricaKit(), caricaPannelli(), caricaModelli()]);
 // interni e nemici non servono per la prima schermata: si caricano in sottofondo, e chi li usa li aspetta
 // (Interni.entra, Combat.start); così l'avvio non deve scaricarli e decodificarli prima di partire
 setTimeout(() => { caricaInterni(); caricaNemici(); }, 0);
