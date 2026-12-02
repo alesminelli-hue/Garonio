@@ -18,6 +18,7 @@
 import { PNG } from './data/png.js';
 import { RAGAZZE, LUOGHI, ORA_APPUNTAMENTO, RED_PILL, CUORE, TESTI_RAGAZZE as T } from './data/ragazze.js';
 import { pick, fill } from './racconto.js';
+import { maestroPer } from './data/frasi/maestro.js';
 
 const H = 60;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -194,7 +195,7 @@ export class Ragazze {
         const vede = v > 0 && Math.random() < intuito;
         return { label: (vede ? '👀 ' : '') + a.t, fn: () => [this._P(id, this._risposta(id, v, a.r, conto)), ...(k + 1 < lista.length ? [chiedi(k + 1)] : fine(conto))] };
       });
-      if (rp >= RED_PILL.maestroDa && !conto.maestro) scelte.push({ label: T.maestro, fn: () => { conto.maestro = true; this._cambiaRp(RED_PILL.maestro - RED_PILL.giusta); return [this._P(id, this._risposta(id, 1, r.maestro, conto)), ...(k + 1 < lista.length ? [chiedi(k + 1)] : fine(conto))]; } });
+      if (rp >= RED_PILL.maestroDa && !conto.maestro) { const mm = maestroPer(id, RAGAZZE, q); scelte.push({ label: mm ? '😎 ' + mm.t : T.maestro, fn: () => { conto.maestro = true; this._cambiaRp(RED_PILL.maestro - RED_PILL.giusta); return [this._P(id, this._risposta(id, 1, mm?.r ?? r.maestro, conto)), ...(k + 1 < lista.length ? [chiedi(k + 1)] : fine(conto))]; } }); }
       return this._P(id, q.d, scelte);
     };
     return chiedi(0);

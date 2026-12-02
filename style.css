@@ -234,7 +234,7 @@ body.touch #annata-hud .obj { font-size: 10px; max-width: 58vw; }
 #meteo-fx { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
 #meteo-fx.pioggia { background-image: repeating-linear-gradient(105deg, transparent 0 22px, rgba(200,220,255,.28) 22px 23px, transparent 23px 47px);
   background-size: 120px 120px; animation: pioggia .35s linear infinite; }
-#meteo-fx.neve { background-image: radial-gradient(circle, rgba(255,255,255,.9) 1.5px, transparent 2.5px), radial-gradient(circle, rgba(255,255,255,.7) 1px, transparent 2px);
+#meteo-fx.neve { background-image: radial-gradient(circle, rgba(255,255,255,.65) 1.5px, transparent 2.5px), radial-gradient(circle, rgba(255,255,255,.45) 1px, transparent 2px);
   background-size: 70px 70px, 43px 43px; animation: neve 6s linear infinite; }
 #meteo-fx.caldo { background: radial-gradient(ellipse at 50% 0%, rgba(255,170,60,.18), transparent 70%); }
 #meteo-fx.grandine { background-image: radial-gradient(circle, rgba(235,245,255,.85) 2px, transparent 3px); background-size: 55px 55px; animation: neve 1.2s linear infinite; }

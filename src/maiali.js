@@ -95,7 +95,12 @@ export class Maiali {
         g.emit('maiale', { evento: 'morto', nome: p.nome });
       }
     }
-    if (!st.nutritiOggi) avvisi.unshift(M.battute.fame);
+    st.giorniFame = st.nutritiOggi ? 0 : (st.giorniFame || 0) + 1;
+    if (st.giorniFame) {
+      const n = st.giorniFame;
+      avvisi.unshift(fill(pick(M.battute.fame[Math.min(n, 3) - 1]), { n }));
+      if ((n === 2 || n === 4) && g.telefono) { const m = pick(M.battute.fameSms); setTimeout(() => g.telefono.sms(m.da, m.t), 5000); }
+    }
     // parto senza nessuno a vegliare
     if (st.partoGiorno && s.day > st.partoGiorno) {
       const mamma = st.lista.find(p => p.incinta);

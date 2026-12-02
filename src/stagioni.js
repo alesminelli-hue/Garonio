@@ -314,9 +314,12 @@ export class Stagioni {
     if (this._bannerDopo && !g.ui.busy() && !g.locked) { this._bannerDopo = false; this.st.bannerVisto = true; this.banner(); }
     // nebbia: la foschia si avvicina
     const fog = g.world.scene.fog; if (!fog) return;
-    const want = this.st.meteo === 'nebbia' ? [6, 26] : this.st.meteo === 'neve' ? [14, 48] : null;
-    if (!want) { if (this._fogSet) { fog.near = this._fogBase[0]; fog.far = this._fogBase[1]; this._fogSet = false; } this._fogBase = [fog.near, fog.far]; return; }
-    if (!this._fogSet || fog.near !== want[0]) { if (!this._fogSet) this._fogBase = [fog.near, fog.far]; fog.near = want[0]; fog.far = want[1]; this._fogSet = true; }
+    // la foschia parte dalla distanza normale della camera (che cambia con lo schermo): Garonio resta sempre visibile
+    if (!this._fogSet || fog.near !== this._fogMio?.[0]) this._fogBase = [fog.near, fog.far];
+    const cam = this._fogBase[0] - 12;
+    const want = this.st.meteo === 'nebbia' ? [cam - 2, cam + 22] : this.st.meteo === 'neve' ? [cam + 6, cam + 38] : null;
+    if (!want) { if (this._fogSet) { fog.near = this._fogBase[0]; fog.far = this._fogBase[1]; this._fogSet = false; } return; }
+    if (!this._fogSet || fog.near !== want[0]) { fog.near = want[0]; fog.far = want[1]; this._fogMio = want; this._fogSet = true; }
   }
 
   // ---------- Per il pilot ----------

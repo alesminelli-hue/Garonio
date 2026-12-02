@@ -240,7 +240,18 @@ export const MAIALI = {
     nutri: ["I maiali si lanciano sul mangime come gli zii al buffet dei matrimoni.", "Grugniti di gioia. Almeno qualcuno in questa famiglia è contento."],
     pulisci: ["Box puliti. Garonio puzza come un box, però.", "Pala, carriola, pala, carriola. Il glamour dell'agricoltura."],
     rinfresca: ["Doccia fresca con la canna: i maiali ringraziano rotolandosi nel fango. Di nuovo."],
-    fame: "I maiali urlano dalla fame. Si sentono fino al bar.",
+    // giorni di fila senza mangiare: 1, 2, 3 e oltre (si sceglie a caso nel gruppo)
+    fame: [
+      ["I maiali urlano dalla fame. Si sentono fino al bar.", "Ieri niente mangime: stamattina i maiali grugniscono offesi.", "I maiali ti fissano dal box. Nessuno ha portato la colazione."],
+      ["Secondo giorno senza mangime: i maiali mordono le sbarre e dimagriscono.", "I maiali urlano da due giorni. Al bar hanno smesso di ridere.", "Due giorni a stomaco vuoto: i maiali perdono peso e salute."],
+      ["{n} giorni senza mangiare: i maiali stanno male davvero. Rischi di perderli.", "I maiali non urlano più. È peggio: sono troppo deboli. {n} giorni senza mangime.", "Digiuno da {n} giorni. Nel capannone c'è un silenzio che fa paura."],
+    ],
+    // dal secondo giorno di fila qualcuno te lo dice al telefono
+    fameSms: [
+      { da: 'gigante', t: "Garonio. I maiali. Due giorni. Te lo dico una volta sola: dagli da mangiare." },
+      { da: 'mamma', t: "Amore, i maiali si sentono fino in cucina. Hai finito il mangime? Ti presto i soldi, ma dagli da mangiare." },
+      { da: 'gigante', t: "Mi ha chiamato Tonino dal bar. Dice che i nostri maiali piangono. I NOSTRI maiali, Garonio." },
+    ],
     sporco: "I box sono sporchi: i maiali sono di cattivo umore e rischiano di ammalarsi.",
     malato: "{nome} sta male: tossisce e non mangia. Serve il veterinario o una pomata.",
     morto: "{nome} non ce l'ha fatta. Il Gigante non dice niente, ed è peggio.",
