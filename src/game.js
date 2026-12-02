@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import * as PIX from './pixel.js';
 import { AREAS, BUILDINGS } from './world.js';
-import { MISSIONI, MISSIONI_FISSE, SALUTI_GIGANTE, MISSIONE_RECUPERO } from './data/missioni.js';
+import { MISSIONI, MISSIONI_FISSE, SALUTI_GIGANTE, MISSIONE_RECUPERO, CAMBIO_MISSIONE } from './data/missioni.js';
 import { INTRO, STORIA, GIGANTE, MOUNTAIN, CASA, OFFICINA, BAR, NOMI } from './data/dialoghi.js';
 import { pick, fill, pagina, pagine, ora, variabiliMissione } from './racconto.js';
 import { impostaGioco, ricorda } from './frasi.js';
@@ -292,40 +292,109 @@ export class Game {
     await this.ui.dialog(pagine(scene));
   }
 
+  // Quante piante servono davvero a una missione: del tipo giusto, nel posto giusto e pronte in tempo.
+  // Prima si contavano tutte le piante, anche il grano seminato dall'inizio: così arrivava
+  // «Raccogli N tra pomodori e pannocchie» senza un pomodoro né una pannocchia (missione impossibile).
+  //  - raccolti: orto (a mano) e mais del campo (con la falciatrice), maturi o che maturano entro la scadenza
+  //  - raccoltiMais: solo mais del campo
+  //  - annaffiate: piante asciutte dell'orto (e del campo, se c'è la turbina); con la pioggia sono già bagnate
+  //  - irrigate: piante asciutte del campo
+  pianteMissione(m, scadenza = m.scadenza * H) {
+    const s = this.s, W = this.world, A = this.attrezzi;
+    if (!m?.servePiante && m?.limite !== 'piante') return Infinity;
+    const orto = this.azienda?.comprata?.() ? 'ortoSalici' : 'orto';
+    const falc = A?.ha?.('falciatrice') ?? true, turb = A?.ha?.('turbina') ?? true;
+    const tempo = Math.max(0, scadenza - s.minutes - 30) * (1 + this.prog.bonus('crescita'));
+    const pronta = p => p.stage >= 3 || (CONFIG.growMinutes[p.crop] ?? Infinity) - (p.g || 0) <= tempo;
+    let n = 0;
+    for (const [k, p] of Object.entries(s.plots)) {
+      if (!p.crop || p.crop === 'grano') continue;
+      const [x, z] = k.split(',').map(Number), area = W.areaAt(x, z);
+      const campo = area === 'field', mano = area === orto;
+      if (!campo && !mano) continue;
+      if (m.stat === 'raccolti') { if ((mano || falc) && pronta(p)) n++; }
+      else if (m.stat === 'raccoltiMais') { if (campo && p.crop === 'mais' && pronta(p)) n++; }
+      else if (m.stat === 'annaffiate') { if (!p.water && p.stage < 3 && (mano || turb)) n++; }
+      else if (m.stat === 'irrigate') { if (campo && !p.water) n++; }
+      else n++;
+    }
+    return n;
+  }
+
+  // la missione si può fare oggi? stagione, attrezzi, maiali e piante giuste
+  missioneFattibile(id) {
+    const m = MISSIONI[id]; if (!m) return false;
+    if ((m.daGiorno || 1) > this.s.day) return false;
+    if (!(this.stagioni?.missionePossibile(m) ?? true)) return false;
+    if (m.servePiante && this.pianteMissione(m) < m.servePiante) return false;
+    return true;
+  }
+
+  _quantita(id, n) {
+    const m = MISSIONI[id], s = this.s;
+    if (m.limite === 'piante') n = Math.min(n, this.pianteMissione(m));
+    if (m.limite === 'uova') n = Math.min(n, s.eggs.length + (s.fedYesterday ? 2 : 1));
+    return Math.max(1, n);
+  }
+
+  // sorteggio pesato tra le missioni fattibili; «tranne» = id da evitare (es. quella di ieri)
+  _sorteggia(tranne = []) {
+    const tutte = Object.keys(MISSIONI).filter(id => this.missioneFattibile(id));
+    let pool = tutte.filter(id => !tranne.includes(id));
+    if (!pool.length) pool = tutte;
+    if (!pool.length) pool = ['uova'];   // le galline fanno uova tutto l'anno
+    let r = Math.random() * pool.reduce((t, id) => t + (MISSIONI[id].peso ?? 1), 0);
+    return pool.find(id => (r -= MISSIONI[id].peso ?? 1) < 0) || pool[0];
+  }
+
   _pickMission() {
-    const s = this.s, plants = this._plants().length;
+    const s = this.s;
     const fixed = MISSIONI_FISSE[s.day];
     // missione di recupero: ieri è andata male, il Gigante ti ridà la stessa (a metà paga).
     // Le missioni fisse della storia hanno la precedenza: il recupero slitta al primo giorno libero.
+    // Se oggi non si può più fare (fuori stagione, niente piante giuste), il recupero salta.
     const rec = fixed ? null : s.recupero;
     if (rec) delete s.recupero;
     if (rec && MISSIONI[rec.id]) {
-      const m = MISSIONI[rec.id];
-      let n = rec.n;
-      if (m.limite === 'piante') n = Math.min(n, plants);
-      if (m.limite === 'uova') n = Math.min(n, s.eggs.length + (s.fedYesterday ? 2 : 1));
-      this._newMission(rec.id, Math.max(1, n));
-      s.mission.pay = Math.ceil(m.paga * MISSIONE_RECUPERO.paga);
-      s.mission.recupero = true;
-      return;
+      if (this.missioneFattibile(rec.id)) {
+        const m = MISSIONI[rec.id];
+        this._newMission(rec.id, this._quantita(rec.id, rec.n));
+        s.mission.pay = Math.ceil(m.paga * MISSIONE_RECUPERO.paga);
+        s.mission.recupero = true;
+        return;
+      }
+      this._recuperoSaltato = true;
     }
     let id = fixed?.id;
-    if (!id) {
-      const pool = Object.entries(MISSIONI).filter(([, m]) => (m.daGiorno || 1) <= s.day && plants >= (m.servePiante || 0) && (this.stagioni?.missionePossibile(m) ?? true));
-      let r = Math.random() * pool.reduce((t, [, m]) => t + (m.peso ?? 1), 0);
-      id = pool.find(([, m]) => (r -= m.peso ?? 1) < 0)?.[0] || pool[0][0];
-    }
+    if (id && !this.missioneFattibile(id)) id = null;
+    // niente la stessa missione di ieri (se c'è altro da fare)
+    if (!id) id = this._sorteggia([s.missioneIeri].filter(Boolean));
     const m = MISSIONI[id];
     const t = clamp((s.day - 1) / 6, 0, 1);
-    let n = fixed?.n ?? Math.round(m.quantita[0] + (m.quantita[1] - m.quantita[0]) * t);
-    if (m.limite === 'piante') n = Math.min(n, plants);
-    if (m.limite === 'uova') n = Math.min(n, s.eggs.length + (s.fedYesterday ? 2 : 1));
-    this._newMission(id, Math.max(1, n));
+    const n = (fixed?.id === id ? fixed.n : null) ?? Math.round(m.quantita[0] + (m.quantita[1] - m.quantita[0]) * t);
+    this._newMission(id, this._quantita(id, n));
   }
 
   _newMission(id, n) {
     const m = MISSIONI[id];
     this.s.mission = { id, n, text: fill(m.testo, { n }), stat: m.stat, deadline: m.scadenza * H, pay: m.paga, progress: 0, done: false, failed: false };
+    this.s.missioneIeri = id;   // domani il sorteggio la evita
+  }
+
+  // «Chiedi un altro lavoro»: una volta al giorno, la missione in corso cambia con un'altra fattibile
+  _cambiaMissione() {
+    const s = this.s, m = s.mission, C = CAMBIO_MISSIONE;
+    if (s.cambioMissione === s.day) return [pagina({ chi: 'gigante', testo: C.giaCambiata })];
+    const id = this._sorteggia([m.id]);
+    if (id === m.id) return [pagina({ chi: 'gigante', testo: C.nessuna })];
+    s.cambioMissione = s.day;
+    this.stagioni?.cambiaFiducia(C.fiducia);
+    const t = clamp((s.day - 1) / 6, 0, 1), d = MISSIONI[id];
+    this._newMission(id, this._quantita(id, Math.round(d.quantita[0] + (d.quantita[1] - d.quantita[0]) * t)));
+    s.mission.base = s.today[s.mission.stat] || 0;   // conta solo quello che fai da adesso
+    this.emit('missioneCambiata', { id });
+    const v = variabiliMissione(s.mission);
+    return [pagina({ chi: 'gigante', testo: `${fill(pick(C.risposte, 'gigante:cambio'), { missione: s.mission.text })} ${fill(pick(d.richieste), v)} ${d.consiglio || ''}`.trim() })];
   }
 
   async _announceMission() {
@@ -334,7 +403,9 @@ export class Game {
     // il consiglio della missione solo le prime volte: poi Garonio lo sa (prima si ripeteva tutto l'anno)
     const visti = (this.s.consigliVisti ??= {});
     const consiglio = (visti[m.id] = (visti[m.id] || 0) + 1) <= 2 ? ` ${d.consiglio}` : '';
-    await this.ui.dialog([pagina({ chi: 'gigante', testo: `${apertura} ${fill(pick(d.richieste), v)}${consiglio}` })]);
+    const prima = this._recuperoSaltato ? [pagina({ testo: MISSIONE_RECUPERO.saltato })] : [];
+    this._recuperoSaltato = false;
+    await this.ui.dialog([...prima, pagina({ chi: 'gigante', testo: `${apertura} ${fill(pick(d.richieste), v)}${consiglio}` })]);
   }
 
   // ---------- Ciclo principale ----------
@@ -446,7 +517,7 @@ export class Game {
   _checkMission() {
     const m = this.s.mission; if (!m || m.done || m.failed) return;
     const d = MISSIONI[m.id];
-    m.progress = this.s.today[m.stat] || 0;
+    m.progress = Math.max(0, (this.s.today[m.stat] || 0) - (m.base || 0));
     if (m.progress >= m.n) {
       m.done = true; this.s.money += m.pay; this._xp(d?.xp ?? 10); this.audio.sfx('coin');
       this.emit('missioneFatta', { id: m.id });
@@ -747,6 +818,7 @@ export class Game {
     await this.ui.dialog([{ ...pagina({ chi: 'gigante', testo: text }), choices: [
       ...(this.azienda?.scelteGigante?.() || []),
       ...this.cascine.scelteGigante(),
+      ...(m && !m.done && !m.failed && !m.recupero ? [{ label: CAMBIO_MISSIONE.etichetta, fn: () => this._cambiaMissione() }] : []),
       { label: sc.aumento.etichetta, fn: reply(sc.aumento, 'gigante:aumento') },
       { label: sc.lamentati.etichetta, fn: reply(sc.lamentati, 'gigante:lamentati') },
       { label: sc.affari.etichetta, fn: affari },
@@ -851,13 +923,16 @@ export class Game {
     s.nextNutria = (8 + rand(0, 2)) * H;
     if (!this.interni.svegliaDentro()) this.player.group.position.set(PLACES.spawn.x, 0, PLACES.spawn.z);
     this._wake(); this.idle = 0;
+    // prima il nuovo giorno (meteo, stagione, campo del grano), poi la missione: così il Gigante sa
+    // se piove (niente «Annaffia» con la pioggia) e quali piante ci sono davvero
+    this.emit('nuovoGiorno', { day: s.day });
     this._pickMission();
     this.save();
+    this.salvataggi?.auto();   // il salvataggio del mattino con la missione già scelta
     this._salvaAlba();
     await this.ui.fade(false);
     this.locked = false;
     this.ui.toast(`Giorno ${s.day}`, 'good');
-    this.emit('nuovoGiorno', { day: s.day });
     await this._story();
     await this._announceMission();
   }

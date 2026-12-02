@@ -12,7 +12,7 @@ Il design completo è in [GDD.md](GDD.md).
 - **Frecce / WASD**: muoversi · **Shift**: correre · **E / Spazio / Invio**: agire · **J**: menu di Garonio (abilità, equipaggiamento, zaino, diario) · **M**: musica on/off · **T**: telefonino a conchiglia (T risponde, X rifiuta)
 - Su telefono: appoggia il pollice sulla metà sinistra dello schermo e compare la levetta (spinta fino in fondo = corsa); pulsante **E** a destra per agire, **Q** per saltare. Un tocco a sinistra fa anche avanzare i dialoghi. Si gioca sia in verticale sia in orizzontale.
 - **Salvataggi**: 3 slot più uno automatico che si aggiorna ogni mattina al risveglio. La partita si salva da sola ogni ora nello slot in uso. Dal menu (scheda 💾 Partite) salvi in un altro slot o ne carichi uno; sul titolo «Continua» riprende l'ultimo salvato e «Carica partita» fa scegliere.
-- Ogni mattina il Gigante ti dà una missione con scadenza. Se fallisci arriva Mister Mountain, e a fine giornata **la giornata si rifà da capo** dalla mattina.
+- Ogni mattina il Gigante ti dà una missione con scadenza, sempre fattibile (con le piante giuste, il tempo giusto e mai la stessa di ieri). Se non ti va, parlagli e scegli «🔄 Chiedi un altro lavoro» (una volta al giorno, fiducia −3). La sera alle 19 la Mamma ti manda per SMS il tempo di domani. Se fallisci arriva Mister Mountain, e a fine giornata **la giornata si rifà da capo** dalla mattina.
 - Lo **stress** alto fa guidare male (soprattutto i trattori: sbandano, si ingolfano, si rompono) e fa mancare i colpi negli scontri.
 - Lavorare alza **stanchezza** e **stress**. Il **bar** abbassa lo stress, la **casa** fa dormire (dopo le 20:00) o fare un pisolino.
 - Se resti fermo qualche secondo Garonio si appisola: recupera stanchezza, ma se il Gigante è vicino ti becca.

@@ -330,9 +330,40 @@ export const MISSIONE_RECUPERO = {
   tieni: 'Tengo la giornata (domani recupero a {paga}€)',
   ricomincia: 'La giornata ricomincia da capo, dalla mattina. Come se niente fosse. Quasi.',
   avviso: 'Missione fallita: niente paga. Domani il Gigante te la ridà, a metà prezzo.',
+  // il recupero salta se la missione di ieri oggi non si può più fare (stagione, attrezzi, piante)
+  saltato: "Il Gigante guarda il quaderno, poi il cielo. «Il lavoro di ieri lascialo perdere: ormai non si può più fare. Ma me lo segno.»",
   annuncio: [
     "Ieri non l'hai fatta. Oggi la rifai, e ti pago la metà: {paga}€. Il resto è il prezzo della figuraccia.",
     "Ti ricordi ieri? Io sì. Stessa roba, metà paga: {paga}€.",
     "Debito di ieri. Lo saldi oggi, a {paga}€. Lo sconto lo faccio a me, non a te.",
   ],
+};
+
+// «Chiedi un altro lavoro» (dal dialogo col Gigante): una volta al giorno, costa un po' di fiducia.
+// Serve anche da rete di sicurezza se una missione si rivela impossibile.
+export const CAMBIO_MISSIONE = {
+  fiducia: -3,
+  etichetta: '🔄 Chiedi un altro lavoro (fiducia −3)',
+  giaCambiata: "Hai già cambiato lavoro una volta. Oggi ti tieni questo, e zitto.",
+  nessuna: "Altri lavori? Per oggi c'è solo questo. Il resto lo fa la natura. O io.",
+  risposte: [
+    "Non ti va? Neanche a me andava di farti, eppure eccoti. Va bene, cambiamo: {missione}.",
+    "Il principino sceglie il lavoro. Segno tutto, Garonio. Allora: {missione}.",
+    "Mh. Mi ricorderò di questa conversazione. Tu intanto: {missione}.",
+    "Ti cambio lavoro, non padre. Ecco: {missione}.",
+  ],
+};
+
+// Previsioni del tempo per domani: un SMS della Mamma la sera (il meteo di domani è già deciso).
+export const PREVISIONI = {
+  ora: 19,
+  da: 'mamma',
+  testi: {
+    sereno: ["Domani sole, ha detto la TV. Metti la crema. Sì, anche tu.", "Il meteo dice bel tempo domani. Il Gigante dice che vuol dire più lavoro."],
+    pioggia: ["Domani piove tutto il giorno, l'ha detto il colonnello in TV. Campi e orto si annaffiano da soli. Prendi l'ombrello!", "Domani acqua. Tuo padre è contento: niente annaffiare. Tu metti gli stivali."],
+    caldo: ["Domani caldo da morire. Bevi, e fai rinfrescare i maiali.", "La TV dice afa domani. Lavora la mattina presto, che dopo si muore."],
+    grandine: ["Domani forse grandine! Tuo padre ha già cominciato a bestemmiare in anticipo.", "Il meteo dice grandine domani. Speriamo di no. Accendi un cero."],
+    nebbia: ["Domani nebbia fitta. Vai piano con la Vespa, che non ti vedono.", "Domani nebbione. Accendi i fari e non andare nei fossi."],
+    neve: ["Domani nevica! Copriti, maglia della salute e sciarpa. Sì, quella che ti ho fatto io.", "Domani neve. Tuo padre dice che i trattori scivolano. Anche tu, quindi attento."],
+  },
 };

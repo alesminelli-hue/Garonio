@@ -14,6 +14,7 @@
 import { STAGIONI, METEO, FIDUCIA, VERIFICA, FINALE, EVENTI, GIORNI_STAGIONE, LAVORO_CAMPI, GRANO_MINUTI } from './data/stagioni.js';
 import { STORIA, INTRO } from './data/dialoghi.js';
 import { pick, pagine } from './racconto.js';
+import { PREVISIONI } from './data/missioni.js';
 
 const H = 60;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -35,7 +36,7 @@ export class Stagioni {
     g.on('missioneFatta', d => this._missione(true, d));
     g.on('missioneFallita', () => this.cambiaFiducia('missioneFallita'));
     g.on('entrato', d => this._sagra(d));
-    g.on('ora', () => this._controllaTrattori());
+    g.on('ora', ({ ora }) => { this._controllaTrattori(); this._previsioni(ora); });
     // col caldo ogni lavoro stanca il 20% in più
     const fatica = g.prog.fatica.bind(g.prog);
     g.prog.fatica = () => fatica() * (this.st.meteo === 'caldo' ? 1.2 : 1);
@@ -127,7 +128,10 @@ export class Stagioni {
     }
     // meteo del giorno
     st.meteoIeri = st.meteo;
-    this.meteoOggi(this._tiraMeteo(STAGIONI[this._indice()].meteo), false);
+    // il meteo di oggi è quello previsto ieri sera (SMS della Mamma); poi si decide quello di domani
+    const oggi = st.meteoDomani && st.meteoDomani.giorno === s.day ? st.meteoDomani.tipo : this._tiraMeteo(STAGIONI[this._indice()].meteo);
+    this.meteoOggi(oggi, false);
+    st.meteoDomani = { giorno: s.day + 1, tipo: this._tiraMeteo(STAGIONI[this._indice(s.day + 1)].meteo) };
     if (st.meteo !== 'sereno') pagineDelGiorno.push({ testo: `${METEO[st.meteo].icona} ${METEO[st.meteo].testo}` });
     // eventi del giorno
     const ev = this.info().evento;
@@ -135,6 +139,16 @@ export class Stagioni {
     else if (ev && EVENTI[ev] && ev !== 'arrivoMaiali') pagineDelGiorno.push(...EVENTI[ev]);
     if (g.maiali?.st.partoGiorno === s.day) pagineDelGiorno.push(...EVENTI.parto);
     if (pagineDelGiorno.length) STORIA[s.day] = [...(STORIA[s.day] || []), ...pagineDelGiorno];
+  }
+
+  // la sera la Mamma manda un SMS col tempo di domani (letto alla TV): previsione sicura
+  _previsioni(ora) {
+    const s = this.s, st = this.st, P = PREVISIONI;
+    if (ora !== P.ora || st.previsione === s.day || !this.game.telefono) return;
+    if (!st.meteoDomani || st.meteoDomani.giorno !== s.day + 1) st.meteoDomani = { giorno: s.day + 1, tipo: this._tiraMeteo(STAGIONI[this._indice(s.day + 1)].meteo) };
+    st.previsione = s.day;
+    const testi = P.testi[st.meteoDomani.tipo] || P.testi.sereno;
+    this.game.telefono.sms(P.da, `${METEO[st.meteoDomani.tipo]?.icona || ''} ${pick(testi)}`.trim());
   }
 
   _tiraMeteo(tab) {
