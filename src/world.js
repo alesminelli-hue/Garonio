@@ -9,6 +9,7 @@ import { cartelloRighe } from './hd/kit_edifici.js';
 import { VICINI, BERSAGLI } from './data/vicini.js';
 import { MAP_W, MAP_H, AREAS, BUILDINGS, ZONES, ROADS, PROPS, PLACES, CANAL, PONTI_FIUME, buildTileGrid, inZone } from './map.js';
 import * as HDD from './hd/disegni.js';
+import { inScala } from './hd/pannelli.js';
 
 // I dati della mappa (luoghi, strade, zone) stanno in map.js.
 export { MAP_W, MAP_H, AREAS, BUILDINGS } from './map.js';
@@ -573,7 +574,9 @@ export class World {
   _makeProps() {
     this.props = {};
     const { cassa: cp, mangiatoia: mp } = PLACES;
-    const crate = this.sprite(PIX.toTexture(PIX.crate()), { w: 1.625, h: 1.375 });
+    // la cassa della vendita: il banchetto «VENDITA UOVA E VERDURA» del pannello di ChatGPT (src/hd/pannelli.js)
+    const banchetto = inScala('q:banchettoVendita', 2.2);
+    const crate = banchetto ? this.sprite(banchetto) : this.sprite(PIX.toTexture(PIX.crate()), { w: 1.625, h: 1.375 });
     crate.position.set(cp.x, 0, cp.z); this.scene.add(crate);
     this.props.cassa = { x: cp.x, z: cp.z };
     this.solids.push({ x0: cp.x - 0.4, z0: cp.z - 0.3, x1: cp.x + 0.4, z1: cp.z + 0.2 });
