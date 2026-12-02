@@ -415,7 +415,7 @@ export const RAGAZZE = {
         { t: "«Ti prego sì, non lasciarmi solo in questa fattoria...»", tono: 'bisognoso', r: "«Eh, Garonio. Il latte non lo porto in due per pietà.»" },
         { t: "«Solo se mi lasci suonare il clacson sotto casa del Gigante.»", tono: 'ironico', r: "«Alle quattro e mezza. Tre colpi lunghi. È deciso.»" },
       ] },
-      { d: "«Se ti dico che domani parto per la Germania col camion, tre giorni, che fai?»", a: [
+      { d: "«Se ti dico che domani parto per Frostburg col camion, tre giorni, che fai?»", a: [
         { t: "«Ti preparo un panino col salame per ogni giorno. Anzi due. I tedeschi non sanno fare il salame.»", tono: 'sicuro', r: "«Due panini al giorno. Mi hai capita. È grave.»" },
         { t: "«Chiedo se posso venire. Voglio vedere l'autostrada senza limiti.»", tono: 'ironico', r: "«Senza limiti di velocità. Col trattore lì faresti la figura della lumaca. Vieni.»" },
         { t: "«Ti scrivo una poesia per ogni chilometro.»", tono: 'romantico', r: "«Sono milleduecento chilometri, Garonio. Ti prego, no.»" },

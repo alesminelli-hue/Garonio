@@ -14,7 +14,7 @@
 // =====================================================================
 
 import { PNG_NUOVI } from './dentro.js';
-import { FRASI_PERSONAGGI } from './frasi_personaggi.js';
+import { FRASI_TUTTE } from './frasi/index.js';
 
 export const PNG = {
   mamma: {
@@ -69,7 +69,7 @@ export const PNG = {
     chiacchiere: [
       "Mai fidarsi di un meccanico che fischietta. Zeno fischietta sempre.",
       "Mio cugino ha preso in pieno la cabina della corrente e ha trovato... no, lascia stare.",
-      "La Vigilessa fa il giro della piazza come un orologio di Frostburg. Svizzero di Newbarley.",
+      "La Vigilessa fa il giro della piazza come un orologio di Frostburg. Di quelli veri, mica di Newbarley.",
       "Ho un'intuizione. Me ne vengono tre al giorno. Una volta all'anno una funziona.",
       "Garonio, diversifica. Non mettere tutte le nutrie nello stesso fosso.",
       "Il segreto è il networking. Io parlo con tutti. Nessuno mi risponde, ma io parlo.",
@@ -636,7 +636,7 @@ export const PNG = {
 Object.assign(PNG, PNG_NUOVI);
 
 // frasi in più (src/data/frasi_personaggi.js): si aggiungono a quelle che ci sono già
-for (const [id, extra] of Object.entries(FRASI_PERSONAGGI)) {
+for (const [id, extra] of Object.entries(FRASI_TUTTE)) {
   const def = PNG[id]; if (!def) continue;
   for (const k of ['saluti', 'chiacchiere']) if (extra[k]) def[k] = [...(def[k] || []), ...extra[k]];
   if (extra.storie) def.storie = [...(def.storie || []), ...extra.storie];

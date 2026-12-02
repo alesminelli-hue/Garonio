@@ -74,7 +74,7 @@ export const SORPRESE = {
     // prima del saluto, a volte, una chiacchiera
     frasi: [
       "Guten Tag! Dov'è il lago di Garda? ...Ah. Molto lontano? Ma qui c'è la nebbia, sembra il lago!",
-      "Io fotografare trattore! Molto romantico! In Germania i trattori sono puliti. Questo è autentico.",
+      "Io fotografare trattore! Molto romantico! A casa mia i trattori sono puliti. Questo è autentico.",
       "Ho mangiato la pizza all'ananas da Gennaro. Gennaro mi ha guardato come un nemico della patria.",
       "Questo paese è wunderbar! Tutti urlano, ma con amore. Come mia moglie.",
     ],

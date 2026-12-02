@@ -784,7 +784,7 @@ export const AZIONI_DENTRO = {
   'cascina-postino:timbri': { t: ["Un timbro con scritto «RESPINTO». La Mirella lo usa per le bollette del suo uomo."] },
   'cascina-postino:pacchi': { t: ["Un pacco per il Conte, «fragile». Fa un rumore di cocci. Era fragile.", "Un pacco per Mister Frank. Stivali. Lo sai senza aprirlo. Lo sanno tutti."] },
   'cascina-postino:calendario': { t: ["Calendario delle Poste 2007. Il mese di aprile: un francobollo con un'anatra. È fermo lì da diciassette anni."] },
-  'ranch-frank:bancone': { t: ["Billy Bob ti versa un «whiskey» del ranch. È succo di mela. Frank non lo sa.", "Sul bancone: una foto di Frank a Dallas nel 1985. Ha gli stessi stivali di oggi."], effetto: { stress: -4 }, unaAlGiorno: true, giaFatto: "«Easy, partner. Un succo al giorno.»" },
+  'ranch-frank:bancone': { t: ["Billy Bob ti versa un «whiskey» del ranch. È succo di mela. Frank non lo sa.", "Sul bancone: una foto di Frank a Dusty Creek nel 1985. Ha gli stessi stivali di oggi."], effetto: { stress: -4 }, unaAlGiorno: true, giaFatto: "«Easy, partner. Un succo al giorno.»" },
   'ranch-frank:corna': { t: ["Le corna di un toro. Frank dice che l'ha preso a mani nude. Billy Bob dice che l'ha comprato su eBay."] },
   'ranch-frank:jukebox': { t: ["Parte «Take me home, country roads». Billy Bob piange. Fuori, un maiale canta.", "Parte una canzone in inglese su un cowboy che perde il cavallo. Ti senti capito."], costo: 1, effetto: { stress: -6 } },
   'ranch-frank:poker': { t: ["Sul tavolo, una partita a poker interrotta. Le carte di Frank: quattro assi. Le altre: quattro assi. Il mazzo è truccato da entrambe le parti."] },

@@ -93,7 +93,7 @@ export const FRASI_PERSONAGGI = {
       "L'altro giorno è entrato uno con le braccia enormi e le gambe da merlo. Ho pensato «questo è Garonio». Era Garonio.",
       "Il segreto di un'alimentari? Il bancone alto. Così la gente si appoggia e parla. E io ascolto mentre affetto. Affetto anche le storie.",
       "Pota, cocco: chi ha rubato i tuoi cachi li ha venduti a me. Non lo sapevo! Erano buonissimi, però. Te ne ho tenuto uno.",
-      "L'Emma del bar mi ha chiesto trenta tartine in più per l'aperitivo. «Viene Garonio», ha detto. Come se arrivasse una grandinata.",
+      "La Loredana del bar mi ha chiesto trenta tartine in più per l'aperitivo. «Viene Garonio», ha detto. Come se arrivasse una grandinata.",
       "Il Kemal mi compra le cipolle a cassette. Gli ho chiesto perché tante. Ha detto «il kebab». Io dico che piange per amore e non vuole che si sappia.",
       "Ho un quaderno dei debiti. Il Tarcisio è a pagina tre. Pagina tre, quattro, cinque. Sei è un disegno: me l'ha fatto per pagare.",
       { t: "Il lunedì arrivano i formaggi freschi. Il lunedì quindi è il giorno più bello della settimana. Non discutere.", giorno: 'lunedi' },
@@ -206,7 +206,7 @@ export const FRASI_PERSONAGGI = {
     chiacchiere: [
       "Lo sai che la mia cascina, una volta, aveva novanta mucche? Poi sessanta. Poi trenta. Poi ho capito che le contavo male. Erano sempre dodici.",
       "Il Gigante mi ha chiesto in prestito un francobollo. Uno. Me l'ha restituito usato. Pota, è un genio. Un genio cattivo, ma un genio.",
-      "Ho visto l'Emma del bar piangere sul buffet dell'aperitivo. Vuoto. Erano le sei e cinque. C'eri passato tu, vero? Non rispondere, lo so già.",
+      "Ho visto la Loredana del bar piangere sul buffet dell'aperitivo. Vuoto. Erano le sei e cinque. C'eri passato tu, vero? Non rispondere, lo so già.",
       "Le tue piante di cachi, quelle rubate. Io ho una teoria. Lunga. Comincia nel 1987 con un uomo col cappello. Te la racconto un'altra volta. Forse adesso.",
       "Il Bubetto ha ricevuto un pacco con scritto «FRAGILE - NON CAPOVOLGERE». Era capovolto. Muggiva. Non faccio domande. Le faccio, ma dopo.",
       "La gente pensa che il postino legga le lettere. Non è vero. Le leggo solo quando sono interessanti. E le cartoline, che sono aperte: quelle sono pubbliche.",
@@ -245,7 +245,7 @@ export const FRASI_PERSONAGGI = {
           finali: ["E così mio padre, con l'ultima moneta, ha chiesto al pozzo «che mio figlio trovi un lavoro». Il giorno dopo mi hanno preso alle poste. Il pozzo funzionava. Ho buttato una moneta anch'io: per te. Vedremo."] },
         { t: "Allora, è una storia di funghi. Cioè, comincia coi funghi. Poi diventa una storia di un'oca. Poi del Sindaco. Ma tu tieni a mente i funghi, che alla fine tornano.",
           finali: ["E i funghi? Te li ricordi i funghi dell'inizio? Ecco. Li ha trovati l'oca. Li ha mangiati l'oca. L'oca ha visto cose. Da allora l'oca non morde più nessuno. Solo i postini. Fine. Bella, eh?"] },
-        { t: "Hai presente l'Emma del bar? Ecco. Lei non c'entra. Ma il buffet, sì. Il buffet di un matrimonio alla mia cascina, una volta. Novanta invitati e una mortadella da trenta chili.",
+        { t: "Hai presente la Loredana del bar? Ecco. Lei non c'entra. Ma il buffet, sì. Il buffet di un matrimonio alla mia cascina, una volta. Novanta invitati e una mortadella da trenta chili.",
           finali: ["Ecco, e questo è il motivo per cui alle sagre non mangio la mortadella. Ti ho fatto una storia lunga per dirti una cosa corta. Ma le cose corte, dette corte, non le ascolta nessuno."] },
       ],
       divagazioni: [

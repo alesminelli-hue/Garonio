@@ -275,7 +275,7 @@ export const OGGETTI = {
   // l'orto con i semi di Mister Rodella (src/consorzio.js): si seminano nell'orto, si raccolgono, si vendono alla cassa
   zucchina: { nome: 'Zucchina', icona: '🥒', effetto: { health: 14 }, combattimento: 'self', vendita: 7 },
   insalata: { nome: 'Cespo d\'Insalata', icona: '🥬', effetto: { health: 10, stress: -4 }, combattimento: 'self', vendita: 5 },
-  zucca:    { nome: 'Zucca Mantovana', icona: '🎃', effetto: { health: 30 }, combattimento: 'self', vendita: 16 },
+  zucca:    { nome: 'Zucca della Bassa', icona: '🎃', effetto: { health: 30 }, combattimento: 'self', vendita: 16 },
   peperone: { nome: 'Peperone', icona: '🫑', effetto: { health: 16, tired: -5 }, combattimento: 'self', vendita: 9 },
   fragola:  { nome: 'Cestino di Fragole', icona: '🍓', effetto: { health: 12, stress: -8 }, combattimento: 'self', vendita: 12 },
   semiZucchina: { nome: 'Semi di Zucchina (bustina Rodella)', icona: '🌱', seme: 'zucchina' },
